@@ -526,6 +526,7 @@ feature-names:
   end-portals-prepare-arrival-platform: "Préparer la plateforme d'arrivée de l'End"
   end-portals-generate-destination-chunks: "Générer les chunks de destination de l'End"
   travel-gates-warps-permission-per-warp: "Permission par warp"
+  rankings: "Classements"
 features:
   manual-portals: "Portails personnels : vue, voyage et commandes de portail de /vportal"
   trips: "Voyages à plusieurs étapes par plusieurs portails"
@@ -558,6 +559,7 @@ features:
   end-portals-prepare-arrival-platform: "Préparer la plateforme d'arrivée dans l'End"
   end-portals-generate-destination-chunks: "Générer les chunks de destination des portails de l'End"
   travel-gates-warps-permission-per-warp: "Chaque warp demande sa propre permission"
+  rankings: "Classements des voyages par portail et des portails construits, pour Vystorm Boards (Core 0.67.0 ou plus récent)"
 placeholder:
   energy: "Énergie de portail du joueur ; vide si l'énergie est désactivée"
   energy_max: "Énergie de portail maximale"
@@ -570,3 +572,10 @@ placeholder:
   portals_owned: "Portails personnels du joueur ; vide si les portails personnels sont désactivés"
   portals_total: "Tous les portails personnels"
   portal_open: "true ou false : le portail indiqué est ouvert"
+rankings:
+  travels:
+    label: "Voyages par portail"
+    description: "Voyages à travers les portails et les portes de voyage"
+  built:
+    label: "Portails construits"
+    description: "Portails appartenant au joueur"

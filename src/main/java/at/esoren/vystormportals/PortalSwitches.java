@@ -27,6 +27,10 @@ final class PortalSwitches {
     /** 1.24.1: the answer for a feature whose own switch is on but which needs another switch; {0} name, {1} path. */
     static final String NEEDS = "feature-needs";
     static final String TRAVEL_GATES = "travel-gates.enabled";
+    /** 1.26.0: the rankings portals:travels and portals:built (need Core 0.67.0) and counting trips for them. */
+    static final String RANKINGS = "rankings.enabled";
+    /** Switches added after 1.24.0. */
+    static final List<String> LATER = List.of(RANKINGS);
 
     static final List<String> NEW = List.of(MANUAL, TRIPS, DESIGNER, MAINTENANCE, HOMES, WARPS, IMPORT, WORLD_LINKS, TUTORIAL);
     /** Switches named enabled before 1.24.0. */
@@ -55,6 +59,7 @@ final class PortalSwitches {
     static List<String> all() {
         java.util.List<String> all = new java.util.ArrayList<>(NEW);
         all.addAll(OLDER);
+        all.addAll(LATER);
         for (String key : DECLARED) if (!all.contains(key)) all.add(key);
         return all;
     }

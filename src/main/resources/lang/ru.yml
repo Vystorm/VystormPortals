@@ -526,6 +526,7 @@ feature-names:
   end-portals-prepare-arrival-platform: "Готовить платформу прибытия в Энде"
   end-portals-generate-destination-chunks: "Создавать чанки назначения в Энде"
   travel-gates-warps-permission-per-warp: "Право на каждый варп"
+  rankings: "Рейтинги"
 features:
   manual-portals: "Свои порталы: вид, перемещение и команды порталов /vportal"
   trips: "Поездки с несколькими остановками через порталы"
@@ -558,6 +559,7 @@ features:
   end-portals-prepare-arrival-platform: "Готовить платформу прибытия в Энде"
   end-portals-generate-destination-chunks: "Создавать чанки назначения порталов Энда"
   travel-gates-warps-permission-per-warp: "Каждому варпу нужно своё право"
+  rankings: "Рейтинги путешествий через порталы и построенных порталов для Vystorm Boards (Core 0.67.0 или новее)"
 placeholder:
   energy: "Энергия порталов игрока; пусто при выключенной энергии"
   energy_max: "Наибольшая энергия порталов"
@@ -570,3 +572,10 @@ placeholder:
   portals_owned: "Свои порталы игрока; пусто при выключенных своих порталах"
   portals_total: "Все свои порталы"
   portal_open: "true или false: указанный портал сейчас открыт"
+rankings:
+  travels:
+    label: "Путешествия через порталы"
+    description: "Путешествия через порталы и врата путешествий"
+  built:
+    label: "Построено порталов"
+    description: "Порталы, принадлежащие игроку"

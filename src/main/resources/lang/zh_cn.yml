@@ -528,6 +528,7 @@ feature-names:
   end-portals-prepare-arrival-platform: "预先准备末地到达平台"
   end-portals-generate-destination-chunks: "生成末地目标区块"
   travel-gates-warps-permission-per-warp: "每个传送点单独权限"
+  rankings: "排行榜"
 features:
   manual-portals: "自建传送门：视图、传送和 /vportal 的传送门命令"
   trips: "经过多个传送门的多站旅程"
@@ -560,6 +561,7 @@ features:
   end-portals-prepare-arrival-platform: "预先准备末地的到达平台"
   end-portals-generate-destination-chunks: "生成末地传送门的目标区块"
   travel-gates-warps-permission-per-warp: "每个传送点都需要单独的权限"
+  rankings: "Vystorm Boards 的传送门旅行和建造传送门排行榜（需要 Core 0.67.0 或更新版本）"
 placeholder:
   energy: "玩家的传送门能量；能量关闭时为空"
   energy_max: "传送门能量上限"
@@ -572,3 +574,10 @@ placeholder:
   portals_owned: "玩家自建的传送门数；自建传送门关闭时为空"
   portals_total: "所有自建传送门"
   portal_open: "true 或 false：指定的传送门当前开放"
+rankings:
+  travels:
+    label: "传送门旅行"
+    description: "通过传送门和旅行门的旅行次数"
+  built:
+    label: "建造的传送门"
+    description: "玩家拥有的传送门"

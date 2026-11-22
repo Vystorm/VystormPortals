@@ -70,6 +70,23 @@ final class PortalsPlaceholders {
         return ns;
     }
 
+    /**
+     * Declares {@code portals:travels} and, with manual portals on, {@code portals:built} while {@code rankings.enabled}
+     * is on, and removes them when a reload switched them off. {@code coreHasRankings} is
+     * {@code CoreApi.has("placeholder-rankings")}: without it nothing is declared and {@link PortalsRankings}, the only
+     * class that mentions Core's ranking types, is never loaded. A refusal (another plugin owns the namespace, an older
+     * Core) is logged and the plugin keeps running.
+     */
+    static void rankings(PlaceholderInterface placeholders, Plugin owner, boolean coreHasRankings, boolean rankingsOn, boolean manualOn,
+                         PlayerCounts counts, java.util.function.Supplier<Map<String, Portal>> portals,
+                         java.util.function.Function<UUID, String> names, Lang lang, java.util.logging.Logger logger) {
+        if (!coreHasRankings || placeholders == null || counts == null) return;
+        try {
+            PortalsRankings.apply(owner, placeholders, rankingsOn, rankingsOn && manualOn, counts, portals, names,
+                    key -> lang == null ? key : lang.ref(key));
+        } catch (RuntimeException | LinkageError refused) { if (logger != null) logger.warning("Rankings not offered: " + refused); }
+    }
+
     private static boolean energy(Source s) { return s.gatesOn() && s.energyOn(); }
 
     private static void add(PlaceholderNamespace ns, Lang lang, PlaceholderValue value) {

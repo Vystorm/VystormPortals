@@ -96,6 +96,8 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         styles.retain(portals.keySet());
         hours = new PortalHours(getDataFolder().toPath().resolve("hours.yml"), core.data().files());
         hours.retain(portals.keySet());
+        counts = new PlayerCounts(getDataFolder().toPath().resolve("players.yml"), core.data().files());
+        if (counts.problem() != null) getLogger().severe(counts.problem());
         getServer().getPluginManager().registerEvents(this, this);
         handleBlockEvents(core.priority().stages());
         handleSharedEvents(core.priority().stages());
@@ -131,6 +133,9 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         entityTravel = new EntityTravel(this, EntityTravel.Options.read(getConfig()));
         tasks = core.tasks().of(this, "portal-visuals");
         tasks.timer(1, 1, this::update);
+        tasks.timer(1200, 1200, this::saveCounts);
+        ownerNames();
+        applyRankings();
         trust = Trust.read(getConfig());
         // the menu object always exists so menu.enabled can be switched at runtime; access checks the switch
         if (lang != null) {
@@ -181,6 +186,10 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         if (entityTravel != null) entityTravel.close();
         if (instantTravel != null) instantTravel.close();
         if (tasks != null) tasks.close();
+        if (counts != null) {
+            try { counts.write(counts.takeChanges()); }
+            catch (java.io.IOException failure) { getLogger().warning("Could not save players.yml: " + failure.getMessage()); }
+        }
         if (endViews != null) endViews.close();
         if (gatewayViews != null) gatewayViews.close();
         if (netherViews != null) netherViews.close();
@@ -222,6 +231,59 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
             pending.clear();
             for (UUID id : List.copyOf(views.keySet())) stopView(id);
         }
+        applyRankings();
+    }
+
+    // ---- rankings portals:travels and portals:built (1.26.0) ---------------------------------------------------------
+
+    private PlayerCounts counts;
+
+    private boolean rankingsOn() { return PortalSwitches.on(getConfig(), PortalSwitches.RANKINGS); }
+
+    /**
+     * Declares the rankings on a Core with the capability {@code placeholder-rankings} (0.67.0); on an older Core
+     * nothing happens. At start and after every reload, so {@code rankings.enabled} and
+     * {@code manual-portals.enabled} apply without a restart.
+     */
+    private void applyRankings() {
+        if (core == null) return;
+        boolean has;
+        try { has = CoreApi.has("placeholder-rankings"); } catch (RuntimeException | LinkageError old) { has = false; }
+        PortalsPlaceholders.rankings(core.placeholders(), this, has, rankingsOn(), PortalSwitches.manual(getConfig()), counts,
+                () -> portals, id -> counts.nameOf(id), lang, getLogger());
+    }
+
+    /** One trip through a manual portal or a travel gate, for portals:travels (counted while rankings.enabled is on). */
+    void travelled(Player player) {
+        if (counts != null && player != null && rankingsOn()) counts.travelled(player.getUniqueId(), player.getName());
+    }
+
+    /** Names for portals:built: owners not yet in players.yml are looked up once at start, never inside the ranking. */
+    private void ownerNames() {
+        if (counts == null || !rankingsOn()) return;
+        for (Portal portal : portals.values()) {
+            if (counts.nameOf(portal.owner()) != null) continue;
+            String name = getServer().getOfflinePlayer(portal.owner()).getName();
+            if (name != null) counts.name(portal.owner(), name);
+        }
+    }
+
+    @EventHandler public void rememberName(PlayerJoinEvent event) {
+        if (counts != null && rankingsOn()) counts.name(event.getPlayer().getUniqueId(), event.getPlayer().getName());
+    }
+
+    /** At most once a minute: writes players.yml off the server thread when something changed. */
+    private void saveCounts() {
+        PlayerCounts store = counts;
+        PlayerCounts.Snapshot changes = store == null ? null : store.takeChanges();
+        if (changes == null) return;
+        tasks.async(() -> {
+            try { store.write(changes); }
+            catch (java.io.IOException failure) {
+                getLogger().warning("Could not save players.yml: " + failure.getMessage());
+                tasks.later(1, store::failed);
+            }
+        });
     }
     /** instant-travel: sets the native dwell time to zero while on, restores the gamerules when it goes off. */
     private void applyInstantTravel() {
@@ -576,6 +638,7 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
             return false;
         }
         cooldown.put(player.getUniqueId(), tick + 40);
+        travelled(player);
         player.setVelocity(new Vector(momentum.x(), momentum.y(), momentum.z()));
         player.setFallDistance(0);
         if (styles != null && PortalSwitches.designer(getConfig())) PortalStyles.arrival(location, styles.of(destination.id()), null);

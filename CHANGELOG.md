@@ -1,3 +1,12 @@
+## 1.26.0 — 2026-11-22
+
+- Rankings for boards: with Vystorm Core 0.67.0 or newer and Vystorm Boards 1.21.0 or newer, a board can show the players with the most portal trips (`portals:travels`) and with the most portals built (`portals:built`), for example `{type: top, source: "portals:travels", rows: 10}` with a `text` element above it as the heading. Both list offline players too and never show a portal's name, place or destination.
+- `portals:travels` counts trips through manual portals and travel gates (homes and warps). Counting starts with this update, so this ranking begins empty. Trips and the players' last known names are kept in the new file `players.yml`, written at most once a minute and when the server stops. Going back to 1.25.1 is fine: older versions ignore the file.
+- `portals:built` counts the manual portals each player owns, private portals included. It is read from `portals.yml`, so it is complete from the first start.
+- The same rankings work as placeholders in every text that shows Vystorm placeholders: `%vystorm_portals_top_travels_1_name%`, `%vystorm_portals_top_built_1_value%`, `%vystorm_portals_rank_travels%` and more, listed in the README. `/vadmin placeholders rankings portals` shows them with their names in seven languages.
+- New switch `rankings.enabled`, on by default and listed in `/vadmin features` in seven languages. Off, both rankings are removed as soon as the settings are reloaded and no trips are counted; the counts already kept stay. With `manual-portals.enabled` off there is no `portals:built`.
+- The plugin still runs with Vystorm Core 0.66.0 or newer. On a Core older than 0.67.0 it offers no rankings and everything else works as before.
+
 ## 1.25.1 — 2026-11-20
 
 - With travel gate energy on (`travel-gates.energy.enabled`), `energy.yml` now keeps only players whose energy bar is not full. A player whose bar has filled up again is left out at the next save and starts full, as before, so nobody sees a different value.

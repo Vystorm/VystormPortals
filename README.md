@@ -37,6 +37,7 @@ Install Vystorm Core **0.66.0+**, then `VystormPortals-<version>.jar` (for this 
 Every feature has its own on/off switch in `config.yml`, listed with a one-line description in all seven languages in `/vadmin features`. A change applies at once: the plugin now has a reload hook, and the portal views and gates read their switches every tick and close when one is off. Only `travel-gates.short-commands` and `tutorial.enabled` need a restart. Core adds new switches to an existing `config.yml` with their comments; a missing switch counts as on.
 
 - New in 1.24.0: `manual-portals.enabled` (master switch for your own portals: views, travel, entity travel, styles, the `/vportal` portal commands and the portal menu), `trips.enabled`, `designer.enabled` (particles, ambient sound, arrival effect and the Style page), `maintenance.enabled` (`/vportal pause` and `resume`; off ignores the pause flags), `travel-gates.homes.enabled`, `travel-gates.warps.enabled`, `import.enabled` (HuskHomes), `use-world-links`, `tutorial.enabled`.
+- New in 1.26.0: `rankings.enabled` (the rankings `portals:travels` and `portals:built` and the trip counting for them, see below).
 - Already there: `end-portals.enabled`, `nether-portals.enabled`, `entity-travel.enabled`, `menu.enabled`, `trust.enabled`, `opening-hours.enabled`, `travel-gates.enabled`, `travel-gates.energy.enabled`, and the declared `instant-travel`, `end-portals.gateways`, `end-portals.return-view`, `entity-travel.objects|projectiles|mobs|vehicles`, `trust.player-menu`, `travel-gates.short-commands`, `travel-gates.warps.take-others-along`.
 - Older keys that now also show in `/vadmin features`: `nether-portals.prepare-counterpart`, `end-portals.prepare-arrival-platform`, `end-portals.generate-destination-chunks`, `travel-gates.warps.permission-per-warp`.
 
@@ -45,6 +46,27 @@ A command of a switched-off feature answers "This feature is switched off on thi
 ## Placeholders (1.24.0)
 
 With Vystorm Core 0.65.0 the plugin registers the namespace `portals`: `energy`, `energy_max`, `energy_percent`, `energy_full_in`, `energy_enabled`, `homes_count`, `homes_max`, `warps_count`, `portals_owned`, `portals_total`, `portal_open` (with a portal name as argument). Each works as `%vystorm_portals_<key>%` (also through PlaceholderAPI) and as `{portals:<key>}` in Vystorm texts; `/vadmin placeholders portals` lists them. Examples: `%vystorm_portals_energy%` and `%vystorm_portals_portal_open_market%`. A value of a switched-off feature is empty. `portals_total` also answers off the server thread; the others answer on the server thread.
+
+## Rankings (1.26.0)
+
+With Vystorm Core 0.67.0 or newer the plugin offers two rankings that Vystorm Boards 1.21.0 or newer can show on a board and that every text with Vystorm placeholders can use. Both list offline players too. No portal name, place or destination is shown.
+
+| Source id | Counts | Needs |
+| --- | --- | --- |
+| `portals:travels` | Trips through manual portals and travel gates (homes and warps). Counting starts with 1.26.0. | `rankings.enabled` |
+| `portals:built` | Manual portals the player owns, private ones included; the same number as `%vystorm_portals_portals_owned%`. Complete from the first start. | `manual-portals.enabled` |
+
+Trips and the players' last known names are kept in `plugins/VystormPortals/players.yml`, written at most once a minute and when the server stops; older versions of the plugin ignore the file. An owner who has not joined since 1.26.0 is named once at start from the server's player cache.
+
+Placeholders (`<key>` is `travels` or `built`, `<n>` is 1 to 100): `%vystorm_portals_top_<key>_<n>_name%`, `%vystorm_portals_top_<key>_<n>_value%`, `%vystorm_portals_top_<key>_<n>_raw%`, `%vystorm_portals_top_<key>_<n>_uuid%`, and for the viewer `%vystorm_portals_rank_<key>%` and `%vystorm_portals_value_<key>%`. Short form in Vystorm texts: `{portals:top_travels:1:name}`, `{portals:rank_built}`. A board in Vystorm Boards:
+
+```yaml
+elements:
+  - {type: text, text: "<gold>Most portal trips", x: 16, y: 12, size: 22}
+  - {type: top, source: "portals:travels", x: 16, y: 48, rows: 10}
+```
+
+`rankings.enabled: false` removes both rankings as soon as the settings are reloaded and stops counting; the counts already kept stay. `/vadmin placeholders rankings portals` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.66.0 or newer.
 
 Use `/vportal help` for portal creation, linking, trust, preview, menu and maintenance commands. Settings live in `config.yml`; portal definitions in `portals.yml`. Localized text is supplied in English, German, French, Italian, Brazilian Portuguese, Russian and Simplified Chinese. Core provides language selection, command aliases and safe fallback dialogs.
 

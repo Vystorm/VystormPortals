@@ -87,6 +87,12 @@ import:
 tutorial:
   enabled: true
 
+# Rankings for Vystorm Boards and placeholders (1.26.0): portals:travels (trips through manual portals and travel
+# gates, counted from 1.26.0 on in players.yml) and portals:built (manual portals each player owns). Needs Vystorm
+# Core 0.67.0 or newer for the rankings themselves. false: no rankings and no counting; the counts already kept stay.
+rankings:
+  enabled: true
+
 # Timed portals: owners set opening hours per portal in the portal menu (days of the week and a daily time window,
 # also past midnight). Outside them the portal refuses travel and tells the next opening time; players near a timed
 # portal see a countdown in the action bar. Portals without hours are always open.

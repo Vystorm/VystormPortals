@@ -404,6 +404,7 @@ final class TravelGates {
         release(player.getUniqueId());
         if (!player.teleport(location, PlayerTeleportEvent.TeleportCause.PLUGIN)) { plugin.say(player, "cancelled"); return false; }
         gate.used = true;
+        plugin.travelled(player);
         player.setFallDistance(0);
         world.spawnParticle(Particle.REVERSE_PORTAL, location.clone().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0.05);
         world.playSound(location, "minecraft:entity.enderman.teleport", 0.5f, 1.3f);
