@@ -120,7 +120,7 @@ final class PortalStyles {
     static void ambient(Vystorm.vystorm_core.visual.ParticlePathsInterface paths, World world, Portal portal, Style style) {
         Particle particle = particle(style.particle());
         if (particle == null || particle.getDataType() != Void.class) return;
-        for (Point3 p : paths.outline(portal.frame(), 4)) world.spawnParticle(particle, p.x(), p.y(), p.z(), 1, 0.05, 0.05, 0.05, 0.0);
+        for (Point3 p : PortalShapes.outline(paths, portal, 4)) world.spawnParticle(particle, p.x(), p.y(), p.z(), 1, 0.05, 0.05, 0.05, 0.0);
     }
 
     static void ambientSound(World world, Portal portal, Style style) {

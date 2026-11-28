@@ -77,6 +77,16 @@ class PortalPanelTest {
         assertNull(PanelTesting.find(doc, "delete"));
         assertNull(PanelTesting.find(doc, "page-next"));
     }
+    @Test void givenTravelMenuAccess_whenRendered_thenTheFooterLeadsToHomesAndWarps() throws Exception {
+        Lang lang = lang();
+        var without = new PortalPanel.Overview(List.of(), null, 0, 1, false, List.of(), null, 0, 1);
+        assertNull(PanelTesting.find(PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), without, mock(PortalPanel.Actions.class))), "travel"));
+        var with = new PortalPanel.Overview(List.of(), null, 0, 1, false, List.of(), null, 0, 1, true);
+        JsonObject button = PanelTesting.find(PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), with, mock(PortalPanel.Actions.class))), "travel");
+        assertNotNull(button);
+        assertEquals("Homes & warps", PanelTesting.plain(button.get("label")));
+        assertTrue(button.toString().contains("travel"), button.toString());
+    }
     @Test void givenEveryLanguage_whenRendered_thenAllTabsValidateWithoutUnresolvedKeysOrPlaceholders() throws Exception {
         for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
             String doc = render(row(true, PortalHours.Schedule.DEFAULT), code).toString();

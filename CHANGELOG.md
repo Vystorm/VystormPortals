@@ -1,3 +1,25 @@
+## 1.28.0 — 2026-11-27
+
+This version also contains the unreleased 1.27.0 below.
+
+- Flat portals: portals can now lie in a floor or a ceiling. Build a flat ring of obsidian (corners free, inside 2 to 8 by 2 to 8) and right-click its inside with flint and steel; a second frame lit within ten minutes is linked with the first, also between the Overworld and the Nether. Admins also make one with `/vportal create NAME` while looking down at the bottom of a closed hole (or up into one). The surface is a swirling Nether portal pane seen from above and below; from above you see the other side. Fall into a floor portal or jump up into a ceiling portal; you come out beside a floor portal facing away, below a ceiling portal or in front of an upright one, without fall damage and without falling back in. A floor hole needs a solid bottom and open space above it and its rim, so a small room never counts as a hole; marking a hole or a door where a protection plugin does not let you build is refused. Items, mobs and vehicles travel too. New permission `vystormportals.flat` (everyone, at most `flat-portals.max-per-player`, default 4), switch `flat-portals.enabled`.
+- Door portals: `/vportal door [NAME]` while looking at a door, or the new "Link door" button of the portal menu, makes it a portal; the next door you mark within ten minutes is linked with it. Walk through an open linked door and come out of the other one; through the open doorway you see the other side (`doors.view`). A closed door is just a door. Switch `doors.enabled`.
+- Spawn: `/spawn` opens a gate to the spawn, `/setspawn` sets it (`vystormportals.spawn.set`, op), also as `/vportal spawn`, `/vportal setspawn` and as buttons in the "Homes and warps" menu. One spawn for the server or one per world (`spawn.scope`); until `/setspawn` is used the world's own spawn point is used. Optional teleports on first join, every join and respawn without a bed are all off. If another plugin already has `/spawn`, Portals leaves it alone and names it in the console. Switch `spawn.enabled`.
+- Precise places: `/spawn`, `/home`, `/warp` and the join and respawn teleports put you exactly on the saved spot, with the saved view direction. Fixed: homes, warps and spawns set on a carpet, slab, farmland, path, snow layer or fence, or at the edge of a block, were refused as "not safe"; now only a really unsafe spot (inside a block, in water, lava or fire, over magma, a campfire or cactus, or with nothing below) is refused, and a spot that has since been built over moves you up to three blocks higher and says so. Places saved without a view direction keep yours.
+- First-join spawn: `/setspawn first` sets an own place where new players start (`/setspawn first clear` removes it), also as buttons next to "Set spawn" in the Homes and warps menu. With `spawn.on-first-join` on, new players go there, or to the spawn while none is set. One for the server or one per world, as the spawn. With `spawn.on-respawn` on, players respawn exactly on the spawn, without Minecraft's spawn radius.
+- Travel gates can look like a door that swings open as you come close: `travel-gates.look: door`.
+- Every part has its own switch now (table in the README); a server can run only the spawn.
+- Fixed: portal views no longer copy ores and ancient debris that are buried in solid rock at the destination into your view (an x-ray client could read them there); such a block shows as the rock around it.
+- Going back to 1.27.0 or older: flat and door portals would load as upright portals there; delete them first.
+- Still runs with Vystorm Core 0.66.0 or newer.
+
+## 1.27.0 — not released on its own, part of 1.28.0
+
+- New menu "Homes and warps": plain `/homes` and `/warps` now open it, the portal menu has a button for it, and it is listed in Core's main menu `/vmenu`. It lists your homes and the warps you may use; a click opens the travel gate, exactly as `/home NAME` and `/warp NAME` do, with the same permissions, home limit, cooldown and portal energy. "Set home here" asks for a name, and every home can be deleted after a confirmation. Players with `vystormportals.warp.manage` also set and delete warps there.
+- The menu works as a Vystorm Screen and as a chest menu (Spigot, Paper 1.20.6, screens off). In the chest, left-click opens the gate and a second right-click deletes; "Set home here" and "Set warp here" ask for the name in a text window.
+- Every typed command keeps working as before: `/home NAME`, `/sethome NAME`, `/delhome NAME`, `/warp NAME`, `/setwarp NAME`, `/delwarp NAME` and the `/vportal` forms. With `menu.enabled: false`, `/homes` and `/warps` print the list in chat as before.
+- Still runs with Vystorm Core 0.66.0 or newer.
+
 ## 1.26.0 — 2026-11-22
 
 - Rankings for boards: with Vystorm Core 0.67.0 or newer and Vystorm Boards 1.21.0 or newer, a board can show the players with the most portal trips (`portals:travels`) and with the most portals built (`portals:built`), for example `{type: top, source: "portals:travels", rows: 10}` with a `text` element above it as the heading. Both list offline players too and never show a portal's name, place or destination.

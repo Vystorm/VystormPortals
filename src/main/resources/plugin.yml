@@ -26,3 +26,9 @@ permissions:
     default: op
   vystormportals.energy.bypass:
     default: false
+  vystormportals.spawn:
+    default: true
+  vystormportals.spawn.set:
+    default: op
+  vystormportals.flat:
+    default: true

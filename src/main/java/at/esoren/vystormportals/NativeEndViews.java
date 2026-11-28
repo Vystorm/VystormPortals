@@ -11,12 +11,14 @@ final class NativeEndViews implements AutoCloseable {
     record Surface(HorizontalFrame frame, Set<BlockPosition> cells) {}
     private record Search(long expires, Surface surface) {}
     private final JavaPlugin plugin;
+    private final PortalView viewsOut;
     private final DestinationChunks chunks;
     private final EndArrivalPlatform platform;
-    private final Map<UUID, PortalPreview> views = new HashMap<>();
+    private final Map<UUID, PortalView.Window> views = new HashMap<>();
     private final Map<UUID, Search> searches = new HashMap<>();
     private final Vystorm.vystorm_core.API core;
-    NativeEndViews(JavaPlugin plugin, Vystorm.vystorm_core.API core, DestinationChunks chunks) {
+    NativeEndViews(JavaPlugin plugin, Vystorm.vystorm_core.API core, DestinationChunks chunks, PortalView viewsOut) {
+        this.viewsOut = viewsOut;
         this.core = core;
         this.plugin = plugin;
         this.chunks = chunks;
@@ -56,10 +58,10 @@ final class NativeEndViews implements AutoCloseable {
         chunks.touch(destination.getWorld().getUID(), target, tick, plugin.getConfig().getBoolean("end-portals.generate-destination-chunks", true));
         if (player.getWorld().getEnvironment() != World.Environment.THE_END) platform.prepare(destination.getWorld(), player);
         HorizontalFrame targetFrame = new HorizontalFrame(destination.getWorld().getUID(), target, surface.frame.halfWidth(), surface.frame.halfDepth());
-        PortalPreview view = views.get(id);
+        PortalView.Window view = views.get(id);
         if (view == null || view.isClosed()) {
             try {
-                view = new PortalPreview(core, plugin, player);
+                view = viewsOut.window(player, Material.BLACK_CONCRETE);
                 views.put(id, view);
             } catch (IllegalStateException busy) {
                 return false;
@@ -144,11 +146,11 @@ final class NativeEndViews implements AutoCloseable {
         return new Surface(new HorizontalFrame(world.getUID(), centre, (maxX - minX + 1) / 2.0, (maxZ - minZ + 1) / 2.0), Set.copyOf(cells));
     }
     boolean covers(UUID player, BlockPosition position) {
-        PortalPreview view = views.get(player);
+        PortalView.Window view = views.get(player);
         return view != null && view.covers(position);
     }
     private void stopView(UUID player) {
-        PortalPreview view = views.remove(player);
+        PortalView.Window view = views.remove(player);
         if (view != null) view.close();
     }
     void close(UUID player) {

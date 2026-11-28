@@ -30,6 +30,7 @@ public final class PortalStore {
                 if (!(s.get(field) instanceof Number)) throw new IOException("Invalid number " + field + " for " + id);
             for (String field : List.of("turns","warmup"))
                 if (!s.isInt(field)) throw new IOException("Invalid integer " + field + " for " + id);
+            if (s.contains("shape") && !s.isString("shape")) throw new IOException("Invalid shape for " + id);
             if (s.contains("paused") && !s.isBoolean("paused")) throw new IOException("Invalid paused state for " + id);
             if (!s.isBoolean("public") || !s.isString("world") || !s.isString("owner")
                     || (s.contains("target") && !s.isString("target"))) throw new IOException("Invalid field type for " + id);
@@ -44,7 +45,7 @@ public final class PortalStore {
                     trusted.add(UUID.fromString(text));
                 }
             }
-            result.put(id,new Portal(id,UUID.fromString(s.getString("owner")),frame,s.getString("target"),s.getBoolean("public"),s.getInt("warmup"),trusted,s.getBoolean("paused",false)));
+            result.put(id,new Portal(id,UUID.fromString(s.getString("owner")),frame,s.getString("target"),s.getBoolean("public"),s.getInt("warmup"),trusted,s.getBoolean("paused",false),shape(s,id)));
         }
         validate(result); return Collections.unmodifiableMap(result);
     }
@@ -58,6 +59,8 @@ public final class PortalStore {
             yaml.set(base+"turns",f.quarterTurns()); yaml.set(base+"half-width",f.halfWidth()); yaml.set(base+"height",f.height());
             yaml.set(base+"target",p.target()); yaml.set(base+"public",p.publicAccess()); yaml.set(base+"warmup",p.warmupTicks());
             yaml.set(base+"paused",p.paused());
+            // 1.28.0: only flat and door portals write a shape; older versions load the file and ignore the key
+            if (p.shape()!=Portal.Shape.UPRIGHT) yaml.set(base+"shape",p.shape().name().toLowerCase(Locale.ROOT));
             if (!p.trusted().isEmpty()) yaml.set(base+"trusted",p.trusted().stream().map(UUID::toString).toList());
         }
         Files.createDirectories(file.toAbsolutePath().getParent());
@@ -69,6 +72,10 @@ public final class PortalStore {
             }
             Files.move(temporary,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
         } finally { Files.deleteIfExists(temporary); }
+    }
+    private static Portal.Shape shape(ConfigurationSection s, String id) throws IOException {
+        try { return Portal.Shape.parse(s.getString("shape")); }
+        catch (IllegalArgumentException unknown) { throw new IOException("Unknown shape for " + id); }
     }
     private static void validate(Map<String,Portal> portals) {
         if (portals.size()>256) throw new PortalInputException("portal-limit","Maximum 256 portals");

@@ -7,6 +7,43 @@
 manual-portals:
   enabled: true
 
+# Flat portals (1.28.0): portals that lie in a floor or a ceiling. A closed hole of 2 to 8 by 2 to 8 blocks becomes one
+# with /vportal create NAME while you look down at its bottom (floor portal: fall in) or up into it (ceiling portal:
+# jump or fly up into it). Players also light them: build a flat ring of obsidian (corners free), and right-click
+# its inside with flint and steel; a second frame lit within ten minutes is linked with the first (permission
+# vystormportals.flat, at most max-per-player each). You come out beside a floor portal, facing away from it, or below
+# a ceiling portal on the first floor within 8 blocks, without fall damage. Needs manual-portals.enabled.
+flat-portals:
+  enabled: true
+  max-per-player: 4
+
+# Door portals (1.28.0): /vportal door [NAME] while you look at a door (both halves of a double door count) makes it
+# a portal; the next door you mark within ten minutes is linked with it. While a linked door is open, everybody who
+# may use the portal and walks through it comes out of the other door. view: the open doorway shows the other
+# side (client-only blocks, as other portal views). A closed door is an ordinary door. Needs manual-portals.enabled.
+doors:
+  enabled: true
+  view: true
+
+# Spawn (1.28.0): /spawn opens a travel gate to the spawn (gate, cooldown and, with energy on, portal energy as for
+# warps; it does not need travel-gates.enabled), /setspawn sets it where you stand (vystormportals.spawn.set).
+# scope: server = one spawn for the whole server; world = one spawn per world, /spawn leads to the spawn of the world
+# you are in. Until /setspawn is used, /spawn leads to the world's own spawn point.
+# short-commands: register /spawn and /setspawn (restart). If another plugin already has /spawn, Portals leaves it
+# alone and says so in the console; /vportal spawn always works.
+# use-gate: false = travel at once without a gate. energy: false = the spawn gate costs no portal energy.
+# The three join switches are off so nothing changes on servers that update.
+spawn:
+  enabled: true
+  short-commands: true
+  scope: server
+  use-gate: true
+  energy: true
+  take-others-along: true
+  on-first-join: false
+  on-join: false
+  on-respawn: false
+
 # Skip manual warmups and set native Nether survival/creative dwell time to zero.
 # Applies to all loaded worlds; previous gamerules are restored on normal disable.
 # World changes may still show Minecraft's loading screen.
@@ -111,6 +148,10 @@ travel-gates:
   enabled: true
   short-commands: true
   lifetime-seconds: 10
+  # Look of the gate (1.28.0): portal = the portal window with a crying obsidian rim; door = a door (door-block) that
+  # stands in the wall or free and swings open when you come within 3.5 blocks. Both are client-only blocks.
+  look: portal
+  door-block: dark_oak_door
   # Seconds between two gates of one player (vystormportals.energy.bypass skips it).
   cooldown-seconds: 3
   homes:

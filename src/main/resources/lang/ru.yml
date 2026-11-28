@@ -16,6 +16,10 @@ errors:
   whole-number: "Введите целое число вместо {0}."
   warmup: "Время ожидания должно быть от 0 до 200 тиков."
   portal-limit: "Допускается не более 256 порталов."
+  door-none: "Посмотри на дверь (не дальше 5 блоков)."
+  door-taken: "Эта дверь уже портал {0}."
+  flat-taken: "Этот проём уже портал {0}."
+  protected: "Здесь тебе нельзя строить."
 trip-list: "<yellow>Ваши маршруты: {0}"
 trip-saved: "<yellow>Маршрут {0} сохранён."
 trip-deleted: "<yellow>Маршрут {0} удалён."
@@ -68,6 +72,12 @@ untrusted: <green>{1} больше не может использовать по
 trusted-list: '<gray>Доверено {0}: <white>{1}'
 trusted-notify: <aqua>{0} дал вам доступ к порталу {1}.
 untrusted-notify: <gray>{0} вернул вам доступ к порталу {1}.
+flat-created: "<green>Плоский портал {0} создан ({1}). Соедините его с /vportal link NAME TARGET."
+flat-lit: "<light_purple>Плоский портал {0} зажжён. <gray>Зажгите второй плоский каркас в течение десяти минут, чтобы соединить их, или используйте /vportal link {0} TARGET."
+flat-linked: "<light_purple>Плоский портал {0} зажжён и соединён с {1}."
+flat-limit: "<red>У вас уже {0} плоских порталов. Удалите один командой /vportal delete NAME."
+door-created: "<green>Портал-дверь {0} создан. <gray>Отметьте вторую дверь командой /vportal door в течение десяти минут, чтобы соединить их, или используйте /vportal link {0} TARGET."
+door-linked: "<green>Портал-дверь {0} создан и соединён с {1}. <gray>Откройте дверь и пройдите."
 menu:
   style: "✦ Стиль"
   style-lore: "Частицы рамки, звук и эффект прибытия этого портала"
@@ -115,6 +125,12 @@ menu:
   create-lore:
   - <gray>Портал 3x3, где вы стоите, обращенный к вашему виду.
   - <yellow>Нажмите и введите имя
+  door: "Связать дверь"
+  door-hint: "Сначала посмотри на дверь; следующая отмеченная дверь будет связана с ней"
+  door-item: "<yellow>Связать дверь, на которую смотришь"
+  door-lore:
+    - "<gray>Следующая дверь, отмеченная за десять минут,"
+    - "<gray>будет связана с ней"
   create-title: Новый портал
   create-question: 'Название нового портала (буквы, цифры, - и _):'
   create-fallback: <gray>Создать портал с /vportal create NAME [WIDTH HEIGHT].
@@ -291,7 +307,7 @@ commands:
       homes:
         name: homes
         aliases: []
-        description: "Список твоих домов"
+        description: "Открыть меню домов и варпов (или список твоих домов)"
 
       warp:
         name: warp
@@ -317,7 +333,7 @@ commands:
       warps:
         name: warps
         aliases: []
-        description: "Список варпов"
+        description: "Открыть меню домов и варпов (или список варпов)"
 
       energy:
         name: energy
@@ -329,6 +345,23 @@ commands:
         description: "Перенести дома и варпы из HuskHomes (админы)"
         args:
           source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "Открыть портал к спавну"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "Установить спавн там, где ты стоишь (админы)"
+        args:
+          point: "first"
+          action: "clear"
+      door:
+        name: door
+        aliases: []
+        description: "Сделать порталом дверь, на которую ты смотришь; следующая отмеченная дверь соединяется с ней"
+        args:
+          name: NAME
   home:
     description: "Открыть портал к одному из твоих домов"
     aliases: []
@@ -345,7 +378,7 @@ commands:
     args:
       home: "ДОМ"
   homes:
-    description: "Список твоих домов"
+    description: "Открыть меню домов и варпов (или список твоих домов)"
     aliases: []
   warp:
     description: "Открыть портал к варпу"
@@ -363,8 +396,17 @@ commands:
     args:
       warp: "ВАРП"
   warps:
-    description: "Список варпов"
+    description: "Открыть меню домов и варпов (или список варпов)"
     aliases: []
+  spawn:
+    description: "Открыть портал к спавну"
+    aliases: []
+  setspawn:
+    description: "Установить спавн там, где ты стоишь (админы)"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
 style:
   title: "Стиль: {name}"
   particle: "Частицы рамки: {value}"
@@ -492,6 +534,15 @@ gate:
   opened-home: "<light_purple>Портал домой ({0}) открыт на {1} с. Заходи!"
   opened-warp: "<light_purple>Портал к варпу {0} открыт на {1} с. Заходи – другие могут пойти следом."
   closing: "<light_purple>Портал закроется через {0} с"
+  opened-spawn: "<light_purple>Портал к спавну открыт на {1} с. Заходи!"
+  spawn-set: "<green>Спавн сервера теперь здесь ({0})."
+  spawn-set-world: "<green>Спавн мира {0} теперь здесь."
+  first-spawn-set: "<green>Новые игроки теперь появляются здесь ({0}). <gray>Работает, пока включён spawn.on-first-join."
+  first-spawn-set-world: "<green>Новые игроки в мире {0} теперь появляются здесь. <gray>Работает, пока включён spawn.on-first-join."
+  first-spawn-cleared: "<yellow>Спавн первого входа удалён: новые игроки идут на спавн."
+  first-spawn-none: "<gray>Спавн первого входа не задан."
+  moved: "<yellow>Сохранённое место было застроено; ты появился на {0} блок(а) выше."
+  setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
 feature-off: "<red>Эта функция отключена на этом сервере."
 feature-needs: "<red>Для этого нужна функция «{0}» ({1}), а она отключена на этом сервере."
 feature-names:
@@ -527,6 +578,17 @@ feature-names:
   end-portals-generate-destination-chunks: "Создавать чанки назначения в Энде"
   travel-gates-warps-permission-per-warp: "Право на каждый варп"
   rankings: "Рейтинги"
+  spawn: "Спавн"
+  flat-portals: "Плоские порталы"
+  doors: "Порталы-двери"
+  spawn-short-commands: "Короткие команды /spawn и /setspawn"
+  spawn-use-gate: "Спавн через портал"
+  spawn-energy: "Портал спавна расходует энергию"
+  spawn-take-others-along: "Портал спавна берёт с собой других"
+  spawn-on-first-join: "Спавн при первом входе"
+  spawn-on-join: "Спавн при каждом входе"
+  spawn-on-respawn: "Спавн при возрождении"
+  doors-view: "Вид через связанные двери"
 features:
   manual-portals: "Свои порталы: вид, перемещение и команды порталов /vportal"
   trips: "Поездки с несколькими остановками через порталы"
@@ -560,6 +622,17 @@ features:
   end-portals-generate-destination-chunks: "Создавать чанки назначения порталов Энда"
   travel-gates-warps-permission-per-warp: "Каждому варпу нужно своё право"
   rankings: "Рейтинги путешествий через порталы и построенных порталов для Vystorm Boards (Core 0.67.0 или новее)"
+  spawn: "/spawn и /setspawn: портал к спавну сервера"
+  flat-portals: "Порталы в полу или потолке, также зажигаются плоским обсидиановым каркасом"
+  doors: "Две настоящие двери как связанная пара порталов"
+  spawn-short-commands: "Короткие команды /spawn и /setspawn; нужен перезапуск"
+  spawn-use-gate: "/spawn открывает портал; выкл.: перемещение сразу"
+  spawn-energy: "Портал спавна расходует энергию порталов, как варп"
+  spawn-take-others-along: "Портал спавна берёт с собой других игроков"
+  spawn-on-first-join: "Новые игроки начинают на спавне"
+  spawn-on-join: "Каждый игрок отправляется на спавн при входе"
+  spawn-on-respawn: "Игроки без кровати или якоря возрождаются на спавне"
+  doors-view: "Открытая связанная дверь показывает другую сторону"
 placeholder:
   energy: "Энергия порталов игрока; пусто при выключенной энергии"
   energy_max: "Наибольшая энергия порталов"
@@ -579,3 +652,85 @@ rankings:
   built:
     label: "Построено порталов"
     description: "Порталы, принадлежащие игроку"
+travel:
+  entry: "Дома и варпы"
+  entry-desc: "Твои дома и варпы: открыть врата, установить или удалить"
+  title: "Дома и варпы"
+  homes: "Дома ({count}/{max})"
+  warps: "Варпы ({count})"
+  set-home: "Установить дом здесь"
+  set-home-hint: "Введи имя; дом будет там, где ты сейчас стоишь"
+  set-warp: "Установить варп здесь"
+  set-warp-hint: "Введи имя; варп будет там, где ты сейчас стоишь"
+  name-hint: "имя"
+  no-homes: "Домов пока нет"
+  no-warps: "Варпов пока нет"
+  home-hint: "Открыть врата к этому дому"
+  warp-hint: "Открыть врата к этому варпу"
+  delete: "Удалить {name}"
+  delete-home-title: "Удалить дом?"
+  delete-home-text: "Дом {name} будет удалён."
+  delete-warp-title: "Удалить варп?"
+  delete-warp-text: "Варп {name} будет удалён для всех."
+  portals: "Порталы"
+  close: "Закрыть"
+  prompt-home-title: "Новый дом"
+  prompt-home: "Имя дома (буквы, цифры, - и _):"
+  prompt-warp-title: "Новый варп"
+  prompt-warp: "Имя варпа (буквы, цифры, - и _):"
+  prompt-failed: "<gray>Введи имя командой {command}."
+  chest-title: "Дома и варпы ({page}/{pages})"
+  home-item: "<green>Дом {name}"
+  warp-item: "<aqua>Варп {name}"
+  travel-lore:
+    - "<yellow>Левый клик: открыть врата"
+  travel-delete-lore:
+    - "<yellow>Левый клик: открыть врата"
+    - "<gray>Два правых клика: удалить"
+  delete-only-lore:
+    - "<gray>Тебе нельзя использовать этот варп"
+    - "<gray>Два правых клика: удалить"
+  armed-lore:
+    - "<red>Ещё один правый клик удалит {name}"
+    - "<gray>Любой другой клик оставит его"
+  empty: "<gray>Домов и варпов пока нет"
+  set-home-item: "<green>Установить дом здесь"
+  set-home-lore:
+    - "<gray>Твои дома: {count}/{max}"
+    - "<yellow>Нажми и введи имя"
+  set-warp-item: "<aqua>Установить варп здесь"
+  set-warp-lore:
+    - "<gray>Для всех, кому можно использовать варпы"
+    - "<yellow>Нажми и введи имя"
+  portals-item: "<yellow>Порталы"
+  spawn-section: "Спавн"
+  spawn: "Спавн"
+  spawn-hint: "Открыть врата к спавну"
+  set-spawn: "Задать спавн"
+  set-spawn-title: "Задать спавн?"
+  set-spawn-text: "Спавн будет там, где ты сейчас стоишь."
+  spawn-item: "<gold>Спавн"
+  spawn-lore:
+    - "<yellow>Клик: открыть врата к спавну"
+  set-spawn-item: "<gold>Задать спавн здесь"
+  set-spawn-lore:
+    - "<gray>Для всех на этом сервере"
+    - "<yellow>Клик: спавн там, где ты стоишь"
+  set-first: "Первый спавн"
+  set-first-hint: "Новые игроки появляются точно там, где ты стоишь"
+  set-first-title: "Задать первый спавн?"
+  set-first-text: "Новые игроки будут появляться там, где ты сейчас."
+  clear-first: "Убрать 1-й"
+  clear-first-title: "Удалить первый спавн?"
+  clear-first-text: "Новые игроки снова будут появляться на спавне."
+  first-item: "<green>Спавн первого входа"
+  first-lore:
+    - "<gray>Где появляются новые игроки"
+    - "<yellow>ЛКМ: задать здесь"
+  first-lore-set:
+    - "<gray>Задан: новые игроки появляются там"
+    - "<yellow>ЛКМ: задать здесь"
+    - "<gray>ПКМ: удалить"
+  menu-item: "<green>Дома и варпы"
+  menu-item-lore:
+    - "<gray>Открыть врата к дому или варпу"

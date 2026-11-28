@@ -64,7 +64,7 @@ final class EntityTravel {
         int moved=0;
         for(Portal portal:portals) {
             Portal destination=plugin.destination(portal);
-            if(!plugin.routeOpen(portal,destination) || !portal.publicAccess() || !destination.publicAccess())continue;
+            if(!plugin.routeOpen(portal,destination) || !portal.publicAccess() || !destination.publicAccess() || !plugin.active(portal) || !plugin.reachable(destination))continue;
             World world=Bukkit.getWorld(portal.frame().world());
             Point3 origin=portal.frame().origin();
             if(world==null || !world.isChunkLoaded((int)Math.floor(origin.x())>>4,(int)Math.floor(origin.z())>>4))continue;
@@ -79,7 +79,7 @@ final class EntityTravel {
                 next.put(entity.getUniqueId(),new Seen(world.getUID(),now));
                 if(before==null || !before.world().equals(world.getUID()) || tick<cooldown.getOrDefault(entity.getUniqueId(),0L))continue;
                 ViewFrame entry=PortalsPlugin.oriented(portal.frame(),before.at());
-                if(!entry.crosses(before.at(),now,entity.getWidth()/2,entity.getHeight()))continue;
+                if(!PortalShapes.crosses(portal,before.at(),now,entity.getWidth()/2,entity.getHeight()))continue;
                 if(moved>=options.perTick())continue;
                 if(send(entity,portal,destination,entry,before.at(),tick)){moved++;next.remove(entity.getUniqueId());}
             }
@@ -91,6 +91,7 @@ final class EntityTravel {
     private boolean send(Entity entity,Portal portal,Portal destination,ViewFrame entry,Point3 from,long tick) {
         World target=Bukkit.getWorld(destination.frame().world());
         if(target==null)return false;
+        if(portal.flat() || destination.flat()) return sendFlat(entity,portal,destination,from,target,tick);
         ViewFrame exitFrame=entry.quarterTurns()==portal.frame().quarterTurns()?destination.frame():PortalsPlugin.reverse(destination.frame());
         Vector v=entity.getVelocity();
         Exit exit=exit(entry,exitFrame,from,new Point3(v.getX(),v.getY(),v.getZ()),entity.getHeight());
@@ -113,6 +114,34 @@ final class EntityTravel {
         if(arrived!=null)arrived.setFallDistance(0);
         target.spawnParticle(Particle.REVERSE_PORTAL,location,6,.15,.15,.15,.02);
         return true;
+    }
+    /**
+     * 1.28.0: into or out of a flat portal an entity comes out where a player would (PortalShapes.exits; the place
+     * must be loaded, free and on a floor) and loses its momentum, so items dropped into a floor portal
+     * lie beside the other end and never fall back and forth.
+     */
+    private boolean sendFlat(Entity entity,Portal portal,Portal destination,Point3 from,World target,long tick) {
+        double height=Math.max(.25,entity.getHeight());
+        List<PortalShapes.Exit> exits=PortalShapes.exits(portal,destination,from,entity.getLocation().getYaw(),height,(p,h)->free(target,p,h));
+        if(exits.isEmpty())return false;
+        PortalShapes.Exit exit=exits.getFirst();
+        Location location=new Location(target,exit.position().x(),exit.position().y(),exit.position().z(),exit.yaw(),0);
+        UUID id=entity.getUniqueId();
+        if(!entity.teleport(location,org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN))return false;
+        cooldown.put(id,tick+20);
+        Entity arrived=Bukkit.getEntity(id);
+        Entity now=arrived==null?entity:arrived;
+        now.setVelocity(new Vector());
+        now.setFallDistance(0);
+        target.spawnParticle(Particle.REVERSE_PORTAL,location,6,.15,.15,.15,.02);
+        return true;
+    }
+    private static boolean free(World world,Point3 p,double height) {
+        int x=(int)Math.floor(p.x()),z=(int)Math.floor(p.z());
+        if(!world.isChunkLoaded(x>>4,z>>4) || p.y()<world.getMinHeight() || p.y()+height>=world.getMaxHeight())return false;
+        if(!world.getWorldBorder().isInside(new Location(world,p.x(),p.y(),p.z())))return false;
+        for(int y=(int)Math.floor(p.y());y<=(int)Math.floor(p.y()+height);y++)if(!world.getBlockAt(x,y,z).isPassable())return false;
+        return world.getBlockAt(x,(int)Math.floor(p.y())-1,z).getType().isSolid();
     }
     private static Point3 toPoint(Vector v){return new Point3(v.getX(),v.getY(),v.getZ());}
     void close(){previous.clear();cooldown.clear();}

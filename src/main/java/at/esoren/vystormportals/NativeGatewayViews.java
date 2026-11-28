@@ -19,10 +19,11 @@ final class NativeGatewayViews implements AutoCloseable {
     static final int RANGE = 4;
     private final JavaPlugin plugin;
     private final DestinationChunks chunks;
-    private final Map<UUID,PortalPreview> views=new HashMap<>();
+    private final Map<UUID, PortalView.Window> views=new HashMap<>();
     private final Map<UUID,Search> searches=new HashMap<>();
     private final Vystorm.vystorm_core.API core;
-    NativeGatewayViews(JavaPlugin plugin,Vystorm.vystorm_core.API core,DestinationChunks chunks) {this.plugin=plugin;this.core=core;this.chunks=chunks;}
+    private final PortalView viewsOut;
+    NativeGatewayViews(JavaPlugin plugin,Vystorm.vystorm_core.API core,DestinationChunks chunks,PortalView viewsOut) {this.viewsOut=viewsOut;this.plugin=plugin;this.core=core;this.chunks=chunks;}
 
     boolean update(Player player,long tick) {
         UUID id=player.getUniqueId();
@@ -40,9 +41,9 @@ final class NativeGatewayViews implements AutoCloseable {
         Sight sight=sight(world.getUID(),cached.gateway,eye,exit.getWorld().getUID(),point(exit));
         if(sight==null) {stopView(id);return false;}
         chunks.touch(sight.exit.world(),sight.exit.origin(),tick,plugin.getConfig().getBoolean("end-portals.generate-destination-chunks",true));
-        PortalPreview view=views.get(id);
+        PortalView.Window view = views.get(id);
         if(view==null || view.isClosed()) {
-            try {view=new PortalPreview(core,plugin,player);views.put(id,view);}
+            try {view=viewsOut.window(player, Material.BLACK_CONCRETE);views.put(id,view);}
             catch(IllegalStateException busy) {return false;}
         }
         view.upright(sight.entry,sight.exit,eye,sight.cell,tick);
@@ -85,8 +86,8 @@ final class NativeGatewayViews implements AutoCloseable {
                 && world.getBlockAt(p.x(),p.y(),p.z()).getType()==Material.END_GATEWAY;
     }
     private static Point3 point(Location location) {return new Point3(location.getX(),location.getY(),location.getZ());}
-    boolean covers(UUID player,BlockPosition position) {PortalPreview view=views.get(player);return view!=null&&view.covers(position);}
-    private void stopView(UUID player) {PortalPreview view=views.remove(player);if(view!=null)view.close();}
+    boolean covers(UUID player,BlockPosition position) {PortalView.Window view = views.get(player);return view!=null&&view.covers(position);}
+    private void stopView(UUID player) {PortalView.Window view = views.remove(player);if(view!=null)view.close();}
     void close(UUID player) {stopView(player);searches.remove(player);}
     @Override public void close() {for(UUID id:List.copyOf(views.keySet()))stopView(id);searches.clear();}
 }

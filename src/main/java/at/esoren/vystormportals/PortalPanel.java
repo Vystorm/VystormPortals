@@ -18,8 +18,16 @@ final class PortalPanel {
     }
     record Row(Portal portal, String world, String owner, boolean editable,
                PortalStyles.Style style, PortalHours.Schedule hours) {}
+    /** {@code travel} (1.27.0): the player may open the homes and warps menu. */
     record Overview(List<Row> rows, Row selected, int page, int pages, boolean create,
-                    List<Row> targets, String target, int targetPage, int targetPages) {}
+                    List<Row> targets, String target, int targetPage, int targetPages, boolean travel, boolean doors) {
+        Overview(List<Row> rows, Row selected, int page, int pages, boolean create, List<Row> targets, String target, int targetPage, int targetPages, boolean travel) {
+            this(rows, selected, page, pages, create, targets, target, targetPage, targetPages, travel, false);
+        }
+        Overview(List<Row> rows, Row selected, int page, int pages, boolean create, List<Row> targets, String target, int targetPage, int targetPages) {
+            this(rows, selected, page, pages, create, targets, target, targetPage, targetPages, false);
+        }
+    }
 
     static int pages(int count) { return Math.max(1, (count + PAGE_SIZE - 1) / PAGE_SIZE); }
     static int page(int wanted, int count) { return Math.clamp(wanted, 0, pages(count) - 1); }
@@ -44,6 +52,10 @@ final class PortalPanel {
         if (o.page() + 1 < o.pages()) panel.footer(pageButton(t, actions, "next", "page", o.page() + 1));
         if (o.create()) panel.footer(Ui.button("create").label(t.get("menu.create")).icon(Ui.item(Material.NETHER_STAR)).primary()
                 .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "create")); return Result.ok(); }));
+        // 1.28.0: look at a door and press this; the next door marked within ten minutes is linked with it
+        if (o.doors()) panel.footer(Ui.button("door").label(t.get("menu.door")).icon(Ui.item(Material.OAK_DOOR)).tooltip(t.get("menu.door-hint"))
+                .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "door")); return Result.ok(); }));
+        if (o.travel()) panel.footer(Ui.button("travel").label(t.get("travel.entry")).icon(Ui.item(Material.RED_BED)).navigate(TravelMenu.NAME, ""));
         return panel.footer(Ui.button("close").label(t.get("menu.close")).ghost()
                 .onClick(a -> { a.closeAndThen(p -> {}); return Result.ok(); }));
     }

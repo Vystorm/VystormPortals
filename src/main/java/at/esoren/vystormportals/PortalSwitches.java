@@ -29,8 +29,14 @@ final class PortalSwitches {
     static final String TRAVEL_GATES = "travel-gates.enabled";
     /** 1.26.0: the rankings portals:travels and portals:built (need Core 0.67.0) and counting trips for them. */
     static final String RANKINGS = "rankings.enabled";
+    /** 1.28.0: /spawn and /setspawn (their own part; they use the travel gate code but not travel-gates.enabled). */
+    static final String SPAWN = "spawn.enabled";
+    /** 1.28.0: flat (lying) manual portals, also lit from a flat obsidian frame. Needs manual-portals.enabled. */
+    static final String FLAT = "flat-portals.enabled";
+    /** 1.28.0: two real doors linked as a portal pair. Needs manual-portals.enabled. */
+    static final String DOORS = "doors.enabled";
     /** Switches added after 1.24.0. */
-    static final List<String> LATER = List.of(RANKINGS);
+    static final List<String> LATER = List.of(RANKINGS, SPAWN, FLAT, DOORS);
 
     static final List<String> NEW = List.of(MANUAL, TRIPS, DESIGNER, MAINTENANCE, HOMES, WARPS, IMPORT, WORLD_LINKS, TUTORIAL);
     /** Switches named enabled before 1.24.0. */
@@ -41,9 +47,10 @@ final class PortalSwitches {
             "entity-travel.objects", "entity-travel.projectiles", "entity-travel.mobs", "entity-travel.vehicles", "trust.player-menu",
             "travel-gates.short-commands", "travel-gates.warps.take-others-along",
             "nether-portals.prepare-counterpart", "end-portals.prepare-arrival-platform", "end-portals.generate-destination-chunks",
-            "travel-gates.warps.permission-per-warp", WORLD_LINKS);
+            "travel-gates.warps.permission-per-warp", WORLD_LINKS, "spawn.short-commands", "spawn.use-gate", "spawn.energy",
+            "spawn.take-others-along", "spawn.on-first-join", "spawn.on-join", "spawn.on-respawn", "doors.view");
     /** Read only at startup: the short root commands are registered once, the tutorial too. */
-    static final List<String> RESTART = List.of("travel-gates.short-commands", TUTORIAL);
+    static final List<String> RESTART = List.of("travel-gates.short-commands", TUTORIAL, "spawn.short-commands");
 
     private PortalSwitches() {}
 
@@ -54,6 +61,11 @@ final class PortalSwitches {
     static boolean menu(ConfigurationSection c) { return (c == null || c.getBoolean("menu.enabled", true)) && manual(c); }
     static boolean designer(ConfigurationSection c) { return on(c, DESIGNER) && manual(c); }
     static boolean maintenance(ConfigurationSection c) { return on(c, MAINTENANCE); }
+    static boolean spawn(ConfigurationSection c) { return on(c, SPAWN); }
+    static boolean flat(ConfigurationSection c) { return on(c, FLAT) && manual(c); }
+    static boolean doors(ConfigurationSection c) { return on(c, DOORS) && manual(c); }
+    /** A boolean that ships OFF (the spawn join teleports): a missing key counts as off. */
+    static boolean onOff(ConfigurationSection c, String key) { return c != null && c.getBoolean(key, false); }
 
     /** Every switch, for descriptions and tests. */
     static List<String> all() {

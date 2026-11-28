@@ -157,7 +157,7 @@ final class PortalTrips implements Listener {
         List<Portal> route = new ArrayList<>();
         for (String id : trip.stops()) {
             Portal portal = plugin.portals().get(id);
-            if (portal == null || portal.paused() || !plugin.hoursOpen(portal) || !plugin.allowed(player, portal) || plugin.getServer().getWorld(portal.frame().world()) == null) return null;
+            if (portal == null || portal.paused() || !plugin.hoursOpen(portal) || !plugin.allowed(player, portal) || plugin.getServer().getWorld(portal.frame().world()) == null || portal.shape() != Portal.Shape.UPRIGHT && !plugin.reachable(portal)) return null;
             route.add(portal);
         }
         return List.copyOf(route);
@@ -215,6 +215,11 @@ final class PortalTrips implements Listener {
             if (now < journey.due) continue;
             World world = plugin.getServer().getWorld(destination.frame().world());
             Point3 point = destination.frame().global(new Point3(0, .05, .8));
+            if (destination.flat()) {   // 1.28.0: beside a floor portal, below a ceiling portal
+                var exits = PortalShapes.exits(destination, destination, point, player.getLocation().getYaw(), player.getHeight(),
+                        (p, h) -> world.isChunkLoaded((int) Math.floor(p.x()) >> 4, (int) Math.floor(p.z()) >> 4) && plugin.safe(new Location(world, p.x(), p.y(), p.z()), h));
+                if (!exits.isEmpty()) point = exits.getFirst().position();
+            }
             Location arrival = new Location(world, point.x(), point.y(), point.z(), player.getLocation().getYaw(), player.getLocation().getPitch());
             if (!world.isChunkLoaded(arrival.getBlockX()>>4, arrival.getBlockZ()>>4)) continue;
             if (!plugin.safe(arrival, player.getHeight())) {

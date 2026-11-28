@@ -54,6 +54,15 @@ final class PortalMenu {
         if(player.hasPermission("vystormportals.create") || player.hasPermission("vystormportals.admin")) {
             inventory.setItem(53,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.NETHER_STAR,"menu.create","menu.create-lore"));
             actions.put(53,click->create(player));
+            if(PortalSwitches.doors(plugin.getConfig())) {   // 1.28.0: link the door the player looks at
+                inventory.setItem(52,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.OAK_DOOR,"menu.door-item","menu.door-lore"));
+                actions.put(52,click->{player.closeInventory();plugin.run(player,"door");});
+            }
+        }
+        TravelMenu travel=plugin.travelMenu();
+        if(travel!=null && travel.access(player)) {   // 1.27.0: homes and warps
+            inventory.setItem(47,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.RED_BED,"travel.menu-item","travel.menu-item-lore"));
+            actions.put(47,click->plugin.openTravel(player));
         }
         if(list.isEmpty()) inventory.setItem(22,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.GRAY_STAINED_GLASS_PANE,"menu.empty","menu.empty-lore"));
         player.openInventory(inventory);
@@ -195,7 +204,7 @@ final class PortalMenu {
         World world=plugin.getServer().getWorld(portal.frame().world());
         if(world==null || !world.equals(player.getWorld())) {lang.send(player,"style.preview-far");return;}
         Particle particle=PortalStyles.particle(style.particle());
-        if(particle!=null && particle.getDataType()==Void.class) plugin.core().particle().visuals().particles(player,particle,plugin.core().particle().paths().outline(portal.frame(),12),null);
+        if(particle!=null && particle.getDataType()==Void.class) plugin.core().particle().visuals().particles(player,particle,PortalShapes.outline(plugin.core().particle().paths(),portal,12),null);
         String sound=PortalStyles.sound(style.sound());
         if(sound!=null) player.playSound(player.getLocation(),sound,0.6f,1.0f);
         PortalStyles.arrival(player.getLocation(),style,player);
@@ -230,7 +239,7 @@ final class PortalMenu {
         }
         long distance=Math.round(player.getLocation().distance(new Location(world,o.x(),o.y(),o.z())));
         lang.send(player,"menu.locate-near","name",portal.id(),"position",position,"distance",distance);
-        plugin.core().particle().visuals().particles(player,Particle.END_ROD,plugin.core().particle().paths().outline(portal.frame(),12),null);
+        plugin.core().particle().visuals().particles(player,Particle.END_ROD,PortalShapes.outline(plugin.core().particle().paths(),portal,12),null);
     }
 
     void create(Player player) {

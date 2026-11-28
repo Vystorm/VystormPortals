@@ -16,6 +16,10 @@ errors:
   whole-number: "Digite um número inteiro em vez de {0}."
   warmup: "A espera deve estar entre 0 e 200 ticks."
   portal-limit: "São permitidos no máximo 256 portais."
+  door-none: "Olhe para uma porta (no máximo 5 blocos)."
+  door-taken: "Essa porta já é o portal {0}."
+  flat-taken: "Esse buraco já é o portal {0}."
+  protected: "Você não pode construir aqui."
 trip-list: "<yellow>Seus itinerários: {0}"
 trip-saved: "<yellow>Itinerário {0} salvo."
 trip-deleted: "<yellow>Itinerário {0} excluído."
@@ -68,6 +72,12 @@ untrusted: <green>{1} não podem mais usar o portal {0}.
 trusted-list: '<gray>Confiado em {0}: <white>{1}'
 trusted-notify: <aqua>{0} lhe deram acesso ao portal {1}.
 untrusted-notify: <gray>{0} recuperaram seu acesso ao portal {1}.
+flat-created: "<green>Portal plano {0} criado ({1}). Conectar com /vportal link NAME TARGET."
+flat-lit: "<light_purple>O portal plano {0} está aceso. <gray>Acenda uma segunda moldura plana em até dez minutos para conectá-los, ou use /vportal link {0} TARGET."
+flat-linked: "<light_purple>O portal plano {0} está aceso e ligado a {1}."
+flat-limit: "<red>Você já tem {0} portais planos. Remova um com /vportal delete NAME."
+door-created: "<green>Portal de porta {0} criado. <gray>Marque uma segunda porta com /vportal door em até dez minutos para conectá-las, ou use /vportal link {0} TARGET."
+door-linked: "<green>Portal de porta {0} criado e ligado a {1}. <gray>Abra a porta e atravesse."
 menu:
   style: "✦ Estilo"
   style-lore: "Partículas da moldura, som e efeito de chegada deste portal"
@@ -115,6 +125,12 @@ menu:
   create-lore:
   - <gray>3x3 portal onde você está, de frente para sua visão.
   - <yellow>Clique e insira um nome
+  door: "Ligar porta"
+  door-hint: "Olhe primeiro para uma porta; a próxima porta marcada é ligada a ela"
+  door-item: "<yellow>Ligar a porta para a qual você olha"
+  door-lore:
+    - "<gray>A próxima porta marcada em dez minutos"
+    - "<gray>é ligada a ela"
   create-title: Novo portal
   create-question: Nome do novo portal.
   create-fallback: <gray>Criar um portal com /vportal create NAME [WIDTH HEIGHT].
@@ -292,7 +308,7 @@ commands:
       homes:
         name: homes
         aliases: []
-        description: "Listar suas casas"
+        description: "Abrir o menu de casas e warps (ou listar suas casas)"
 
       warp:
         name: warp
@@ -318,7 +334,7 @@ commands:
       warps:
         name: warps
         aliases: []
-        description: "Listar os warps"
+        description: "Abrir o menu de casas e warps (ou listar os warps)"
 
       energy:
         name: energy
@@ -330,6 +346,23 @@ commands:
         description: "Copiar homes e warps do HuskHomes (admins)"
         args:
           source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "Abrir um portal para o spawn"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "Definir o spawn onde você está (admins)"
+        args:
+          point: "first"
+          action: "clear"
+      door:
+        name: door
+        aliases: []
+        description: "Transformar a porta que você está olhando em um portal; a próxima porta marcada é ligada a ele"
+        args:
+          name: NAME
   home:
     description: "Abrir um portal para uma das suas casas"
     aliases: []
@@ -346,7 +379,7 @@ commands:
     args:
       home: "CASA"
   homes:
-    description: "Listar suas casas"
+    description: "Abrir o menu de casas e warps (ou listar suas casas)"
     aliases: []
   warp:
     description: "Abrir um portal para um warp"
@@ -364,8 +397,17 @@ commands:
     args:
       warp: "WARP"
   warps:
-    description: "Listar os warps"
+    description: "Abrir o menu de casas e warps (ou listar os warps)"
     aliases: []
+  spawn:
+    description: "Abrir um portal para o spawn"
+    aliases: []
+  setspawn:
+    description: "Definir o spawn onde você está (admins)"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
 style:
   title: "Estilo: {name}"
   particle: "Partículas da moldura: {value}"
@@ -493,6 +535,15 @@ gate:
   opened-home: "<light_purple>O portal para casa ({0}) está aberto por {1} s. Entre!"
   opened-warp: "<light_purple>O portal para o warp {0} está aberto por {1} s. Entre – outros podem seguir."
   closing: "<light_purple>O portal fecha em {0} s"
+  opened-spawn: "<light_purple>O portal para o spawn está aberto por {1} s. Entre!"
+  spawn-set: "<green>O spawn do servidor agora fica aqui ({0})."
+  spawn-set-world: "<green>O spawn do mundo {0} agora fica aqui."
+  first-spawn-set: "<green>Novos jogadores agora começam aqui ({0}). <gray>Usado enquanto spawn.on-first-join estiver ligado."
+  first-spawn-set-world: "<green>Novos jogadores no mundo {0} agora começam aqui. <gray>Usado enquanto spawn.on-first-join estiver ligado."
+  first-spawn-cleared: "<yellow>Spawn do primeiro acesso removido: novos jogadores vão para o spawn."
+  first-spawn-none: "<gray>Nenhum spawn do primeiro acesso definido."
+  moved: "<yellow>Seu lugar salvo estava bloqueado; você chegou {0} bloco(s) mais alto."
+  setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
 feature-off: "<red>Este recurso está desligado neste servidor."
 feature-needs: "<red>Isto precisa de “{0}” ({1}), que está desligado neste servidor."
 feature-names:
@@ -528,6 +579,17 @@ feature-names:
   end-portals-generate-destination-chunks: "Gerar os chunks de destino do End"
   travel-gates-warps-permission-per-warp: "Permissão por warp"
   rankings: "Rankings"
+  spawn: "Spawn"
+  flat-portals: "Portais planos"
+  doors: "Portais de porta"
+  spawn-short-commands: "Comandos curtos /spawn e /setspawn"
+  spawn-use-gate: "Spawn por portal"
+  spawn-energy: "Portal do spawn custa energia"
+  spawn-take-others-along: "Portal do spawn leva outros junto"
+  spawn-on-first-join: "Spawn na primeira entrada"
+  spawn-on-join: "Spawn em toda entrada"
+  spawn-on-respawn: "Spawn ao renascer"
+  doors-view: "Ver através de portas ligadas"
 features:
   manual-portals: "Portais próprios: visão, viagem e os comandos de portal do /vportal"
   trips: "Viagens com várias paradas por vários portais"
@@ -561,6 +623,17 @@ features:
   end-portals-generate-destination-chunks: "Gerar os chunks de destino dos portais do End"
   travel-gates-warps-permission-per-warp: "Cada warp precisa de permissão própria"
   rankings: "Rankings de viagens por portal e portais construídos, para o Vystorm Boards (Core 0.67.0 ou mais recente)"
+  spawn: "/spawn e /setspawn: um portal para o spawn do servidor"
+  flat-portals: "Portais no chão ou no teto, também acesos a partir de uma moldura plana de obsidiana"
+  doors: "Duas portas de verdade ligadas como par de portais"
+  spawn-short-commands: "Comandos curtos /spawn e /setspawn; exige reinício"
+  spawn-use-gate: "/spawn abre um portal; desligado: viaja na hora"
+  spawn-energy: "O portal do spawn custa energia de portal como um warp"
+  spawn-take-others-along: "O portal do spawn leva outros jogadores junto"
+  spawn-on-first-join: "Jogadores novos começam no spawn"
+  spawn-on-join: "Todo jogador é enviado ao spawn ao entrar"
+  spawn-on-respawn: "Jogadores sem cama ou âncora renascem no spawn"
+  doors-view: "Uma porta ligada aberta mostra o outro lado"
 placeholder:
   energy: "Energia de portal do jogador; vazio com energia desligada"
   energy_max: "Energia de portal máxima"
@@ -580,3 +653,85 @@ rankings:
   built:
     label: "Portais construídos"
     description: "Portais que pertencem ao jogador"
+travel:
+  entry: "Casas e warps"
+  entry-desc: "Suas casas e os warps: abrir um portal, definir ou apagar"
+  title: "Casas e warps"
+  homes: "Casas ({count}/{max})"
+  warps: "Warps ({count})"
+  set-home: "Definir casa aqui"
+  set-home-hint: "Digite um nome; a casa é o lugar onde você está agora"
+  set-warp: "Definir warp aqui"
+  set-warp-hint: "Digite um nome; o warp é o lugar onde você está agora"
+  name-hint: "nome"
+  no-homes: "Nenhuma casa ainda"
+  no-warps: "Nenhum warp ainda"
+  home-hint: "Abrir um portal para esta casa"
+  warp-hint: "Abrir um portal para este warp"
+  delete: "Apagar {name}"
+  delete-home-title: "Apagar a casa?"
+  delete-home-text: "A casa {name} será apagada."
+  delete-warp-title: "Apagar o warp?"
+  delete-warp-text: "O warp {name} será apagado para todos."
+  portals: "Portais"
+  close: "Fechar"
+  prompt-home-title: "Nova casa"
+  prompt-home: "Nome da casa (letras, dígitos, - e _):"
+  prompt-warp-title: "Novo warp"
+  prompt-warp: "Nome do warp (letras, dígitos, - e _):"
+  prompt-failed: "<gray>Digite o nome com {command}."
+  chest-title: "Casas e warps ({page}/{pages})"
+  home-item: "<green>Casa {name}"
+  warp-item: "<aqua>Warp {name}"
+  travel-lore:
+    - "<yellow>Clique esquerdo: abrir um portal"
+  travel-delete-lore:
+    - "<yellow>Clique esquerdo: abrir um portal"
+    - "<gray>Dois cliques direitos: apagar"
+  delete-only-lore:
+    - "<gray>Você não pode usar este warp"
+    - "<gray>Dois cliques direitos: apagar"
+  armed-lore:
+    - "<red>Clique direito mais uma vez para apagar {name}"
+    - "<gray>Qualquer outro clique o mantém"
+  empty: "<gray>Nenhuma casa ou warp ainda"
+  set-home-item: "<green>Definir casa aqui"
+  set-home-lore:
+    - "<gray>Suas casas: {count}/{max}"
+    - "<yellow>Clique e digite um nome"
+  set-warp-item: "<aqua>Definir warp aqui"
+  set-warp-lore:
+    - "<gray>Para todos que podem usar warps"
+    - "<yellow>Clique e digite um nome"
+  portals-item: "<yellow>Portais"
+  spawn-section: "Spawn"
+  spawn: "Spawn"
+  spawn-hint: "Abrir um portal para o spawn"
+  set-spawn: "Definir spawn"
+  set-spawn-title: "Definir o spawn?"
+  set-spawn-text: "O spawn ficará onde você está agora."
+  spawn-item: "<gold>Spawn"
+  spawn-lore:
+    - "<yellow>Clique: abrir um portal para o spawn"
+  set-spawn-item: "<gold>Definir spawn aqui"
+  set-spawn-lore:
+    - "<gray>Para todos neste servidor"
+    - "<yellow>Clique: o spawn fica onde você está"
+  set-first: "Primeiro spawn"
+  set-first-hint: "Novos jogadores começam exatamente onde você está"
+  set-first-title: "Definir o primeiro spawn?"
+  set-first-text: "Novos jogadores começarão onde você está agora."
+  clear-first: "Tirar 1º"
+  clear-first-title: "Remover o primeiro spawn?"
+  clear-first-text: "Novos jogadores voltarão a começar no spawn."
+  first-item: "<green>Primeiro spawn"
+  first-lore:
+    - "<gray>Onde novos jogadores começam"
+    - "<yellow>Clique esquerdo: definir aqui"
+  first-lore-set:
+    - "<gray>Definido: novos jogadores começam lá"
+    - "<yellow>Clique esquerdo: definir aqui"
+    - "<gray>Clique direito: remover"
+  menu-item: "<green>Casas e warps"
+  menu-item-lore:
+    - "<gray>Abrir um portal para uma casa ou um warp"

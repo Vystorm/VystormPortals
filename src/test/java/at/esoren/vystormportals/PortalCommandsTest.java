@@ -61,11 +61,11 @@ class PortalCommandsTest {
     void givenLanguages_whenCompleting_thenSubcommandsInPlayersLanguage() throws Exception {
         CommandRegistration r = registration(null);
         String[] none = {""};
-        assertEquals(List.of("list", "nearby", "trip", "menu", "info", "create", "link", "unlink", "delete", "access", "warmup", "trust", "untrust", "rename", "pause", "resume", "home", "sethome", "delhome", "homes", "warp", "setwarp", "delwarp", "warps", "energy", "import", "help"),
+        assertEquals(List.of("list", "nearby", "trip", "menu", "info", "create", "link", "unlink", "delete", "access", "warmup", "trust", "untrust", "rename", "pause", "resume", "home", "sethome", "delhome", "homes", "warp", "setwarp", "delwarp", "warps", "energy", "spawn", "setspawn", "door", "import", "help"),
                 r.suggest(player(Locale.US), "vportal", none));
-        assertEquals(List.of("liste", "umgebung", "reise", "menü", "info", "erstellen", "verbinden", "trennen", "entfernen", "zugang", "wartezeit", "vertrauen", "entziehen", "umbenennen", "pausieren", "fortsetzen", "home", "sethome", "delhome", "homes", "warp", "setwarp", "delwarp", "warps", "energie", "import", "hilfe"),
+        assertEquals(List.of("liste", "umgebung", "reise", "menü", "info", "erstellen", "verbinden", "trennen", "entfernen", "zugang", "wartezeit", "vertrauen", "entziehen", "umbenennen", "pausieren", "fortsetzen", "home", "sethome", "delhome", "homes", "warp", "setwarp", "delwarp", "warps", "energie", "spawn", "setspawn", "tür", "import", "hilfe"),
                 r.suggest(player(Locale.GERMANY), "portale", none));
-        assertEquals(List.of("列表", "附近", "旅程", "菜单", "信息", "创建", "连接", "断开", "删除", "访问", "预热", "信任", "取消信任", "重命名", "暂停", "恢复", "家", "设置家", "删除家", "家列表", "传送点", "设置传送点", "删除传送点", "传送点列表", "能量", "导入", "帮助"),
+        assertEquals(List.of("列表", "附近", "旅程", "菜单", "信息", "创建", "连接", "断开", "删除", "访问", "预热", "信任", "取消信任", "重命名", "暂停", "恢复", "家", "设置家", "删除家", "家列表", "传送点", "设置传送点", "删除传送点", "传送点列表", "能量", "出生点", "设置出生点", "门", "导入", "帮助"),
                 r.suggest(player(Locale.SIMPLIFIED_CHINESE), "传送门", none));
     }
 

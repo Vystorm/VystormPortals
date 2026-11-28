@@ -31,8 +31,14 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
                         .render(ctx -> TrustPanel.panel(text(ctx.player()), trustOverview(ctx.player()), this))
                         .fallback(p -> { Player target = trustTarget(p); if (target != null) TrustMenuEntries.picker(plugin, lang, p, target); })
                         .build());
+        TravelMenu travel = plugin.travelMenu();
+        if (travel != null) panels.register(TravelMenu.NAME, PanelSpec.builder(lang.ref("travel.entry"))
+                .access(travel::access).render(ctx -> TravelMenu.build(travel.view(ctx.player()), text(ctx.player()), travel.actions()))
+                .menu(MenuCategory.WORLD, Material.RED_BED, lang.ref("travel.entry-desc"))
+                .fallback(p -> TravelChest.open(travel, p)).build());
     }
     boolean open(Player player) { return panels.open(player, PortalPanel.NAME) != PanelOpenResult.NONE; }
+    boolean openTravel(Player player) { return plugin.travelMenu() != null && panels.open(player, TravelMenu.NAME) != PanelOpenResult.NONE; }
     boolean openTrust(Player viewer, Player target) {
         trustTargets.put(viewer.getUniqueId(), target.getUniqueId());
         trustSelected.remove(viewer.getUniqueId()); trustPages.remove(viewer.getUniqueId());
@@ -71,8 +77,10 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
         List<PortalPanel.Row> linkRows = PortalPanel.slice(links, linkPage).stream().map(p -> row(player, p)).toList();
         String target = linkRows.stream().map(r -> r.portal().id()).filter(id -> id.equals(targets.get(viewer)))
                 .findFirst().orElse(linkRows.isEmpty() ? null : linkRows.getFirst().portal().id());
+        TravelMenu travel = plugin.travelMenu();
         return new PortalPanel.Overview(rows, chosen, page, PortalPanel.pages(all.size()),
-                player.hasPermission("vystormportals.create") || player.hasPermission("vystormportals.admin"), linkRows, target, linkPage, PortalPanel.pages(links.size()));
+                player.hasPermission("vystormportals.create") || player.hasPermission("vystormportals.admin"), linkRows, target, linkPage, PortalPanel.pages(links.size()),
+                travel != null && travel.access(player), PortalSwitches.doors(plugin.getConfig()) && (player.hasPermission("vystormportals.create") || player.hasPermission("vystormportals.admin")));
     }
     @Override public Result choose(Player player, String scope, String value) {
         if (!access(player)) return denied(player);
@@ -157,6 +165,10 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
     }
     @Override public void leave(Player player, String id, String action) {
         if (!access(player)) return;
+        if (action.equals("door")) {
+            plugin.run(player, "door");
+            return;
+        }
         if (action.equals("create")) {
             if (player.hasPermission("vystormportals.create") || player.hasPermission("vystormportals.admin")) chest.create(player);
             return;

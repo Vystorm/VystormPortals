@@ -41,17 +41,19 @@ final class TravelPoints {
         if (w != null) for (String name : w.getKeys(false)) read(w.getConfigurationSection(name)).ifPresent(p -> warps.put(name, p));
     }
 
-    private static Optional<Point> read(ConfigurationSection s) {
+    /** A saved point; 1.28.0: a point without yaw or pitch (hand-written or imported) keeps the traveller's own view (NaN). */
+    static Optional<Point> read(ConfigurationSection s) {
         if (s == null) return Optional.empty();
         try {
             return Optional.of(new Point(UUID.fromString(s.getString("world", "")), s.getDouble("x"), s.getDouble("y"), s.getDouble("z"),
-                    (float) s.getDouble("yaw"), (float) s.getDouble("pitch")));
+                    s.isSet("yaw") ? (float) s.getDouble("yaw") : Float.NaN, s.isSet("pitch") ? (float) s.getDouble("pitch") : Float.NaN));
         } catch (IllegalArgumentException broken) { return Optional.empty(); }
     }
 
-    private static void write(ConfigurationSection s, Point p) {
+    static void write(ConfigurationSection s, Point p) {
         s.set("world", p.world().toString()); s.set("x", p.x()); s.set("y", p.y()); s.set("z", p.z());
-        s.set("yaw", (double) p.yaw()); s.set("pitch", (double) p.pitch());
+        if (!Float.isNaN(p.yaw())) s.set("yaw", (double) p.yaw());
+        if (!Float.isNaN(p.pitch())) s.set("pitch", (double) p.pitch());
     }
 
     static boolean validName(String name) { return name != null && name.matches(NAME); }

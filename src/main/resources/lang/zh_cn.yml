@@ -16,6 +16,10 @@ errors:
   whole-number: "请输入整数，而不是 {0}。"
   warmup: "预热时间必须在 0 到 200 刻之间。"
   portal-limit: "最多允许 256 个传送门。"
+  door-none: "请看向一扇门（最远 5 格）。"
+  door-taken: "那扇门已经是传送门 {0}。"
+  flat-taken: "那个洞已经是传送门 {0}。"
+  protected: "你不能在这里建造。"
 trip-list: "<yellow>你的旅行路线：{0}"
 trip-saved: "<yellow>已保存路线 {0}。"
 trip-deleted: "<yellow>已删除路线 {0}。"
@@ -64,6 +68,12 @@ untrusted: "<green>{1} 不能再使用传送门 {0}。"
 trusted-list: "<gray>{0} 的信任玩家：<white>{1}"
 trusted-notify: "<aqua>{0} 授予了你传送门 {1} 的使用权限。"
 untrusted-notify: "<gray>{0} 收回了你对传送门 {1} 的使用权限。"
+flat-created: "<green>平面传送门 {0} 已创建（{1}）。用 /vportal link NAME TARGET 将其连接。"
+flat-lit: "<light_purple>平面传送门 {0} 已点亮。<gray>十分钟内点亮第二个平面框架即可将它们连接，或使用 /vportal link {0} TARGET。"
+flat-linked: "<light_purple>平面传送门 {0} 已点亮，并与 {1} 相连。"
+flat-limit: "<red>你已经有 {0} 个平面传送门。用 /vportal delete NAME 移除一个。"
+door-created: "<green>门传送门 {0} 已创建。<gray>十分钟内用 /vportal door 标记第二扇门即可将它们连接，或使用 /vportal link {0} TARGET。"
+door-linked: "<green>门传送门 {0} 已创建，并与 {1} 相连。<gray>打开门走过去吧。"
 menu:
   style: "✦ 样式"
   style-lore: "此传送门的边框粒子、声音和到达效果"
@@ -111,6 +121,12 @@ menu:
   create-lore:
     - "<gray>在你所站位置创建 3x3 传送门，朝向你的视线方向。"
     - "<yellow>点击并输入名称"
+  door: "连接门"
+  door-hint: "先看向一扇门；之后标记的下一扇门会与它连接"
+  door-item: "<yellow>连接你看着的门"
+  door-lore:
+    - "<gray>十分钟内标记的下一扇门"
+    - "<gray>会与它连接"
   create-title: "新传送门"
   create-question: "新传送门的名称（字母、数字、- 和 _）："
   create-fallback: "<gray>使用 /vportal create NAME [WIDTH HEIGHT] 创建传送门。"
@@ -293,7 +309,7 @@ commands:
       homes:
         name: 家列表
         aliases: []
-        description: "列出你的家"
+        description: "打开家与传送点菜单（或列出你的家）"
 
       warp:
         name: 传送点
@@ -319,7 +335,7 @@ commands:
       warps:
         name: 传送点列表
         aliases: []
-        description: "列出传送点"
+        description: "打开家与传送点菜单（或列出传送点）"
 
       energy:
         name: 能量
@@ -331,6 +347,23 @@ commands:
         description: "从 HuskHomes 导入家和传送点（管理员）"
         args:
           source: SOURCE
+      spawn:
+        name: 出生点
+        aliases: []
+        description: "打开通往出生点的传送门"
+      setspawn:
+        name: 设置出生点
+        aliases: []
+        description: "在你站立的位置设置出生点（管理员）"
+        args:
+          point: "first"
+          action: "clear"
+      door:
+        name: 门
+        aliases: []
+        description: "把你看着的门变成传送门；接着标记的下一扇门会与它相连"
+        args:
+          name: NAME
   home:
     description: "打开通往你的家的传送门"
     aliases: []
@@ -347,7 +380,7 @@ commands:
     args:
       home: "家"
   homes:
-    description: "列出你的家"
+    description: "打开家与传送点菜单（或列出你的家）"
     aliases: []
   warp:
     description: "打开通往传送点的传送门"
@@ -365,8 +398,17 @@ commands:
     args:
       warp: "传送点"
   warps:
-    description: "列出传送点"
+    description: "打开家与传送点菜单（或列出传送点）"
     aliases: []
+  spawn:
+    description: "打开通往出生点的传送门"
+    aliases: []
+  setspawn:
+    description: "在你站立的位置设置出生点（管理员）"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
 style:
   title: "样式：{name}"
   particle: "边框粒子：{value}"
@@ -494,6 +536,15 @@ gate:
   opened-home: "<light_purple>回家传送门（{0}）开启 {1} 秒。走进去！"
   opened-warp: "<light_purple>通往传送点 {0} 的传送门开启 {1} 秒。走进去——其他人也可以跟上。"
   closing: "<light_purple>传送门将在 {0} 秒后关闭"
+  opened-spawn: "<light_purple>通往出生点的传送门开启 {1} 秒。走进去！"
+  spawn-set: "<green>服务器出生点现在设在这里（{0}）。"
+  spawn-set-world: "<green>世界 {0} 的出生点现在设在这里。"
+  first-spawn-set: "<green>新玩家现在从这里开始（{0}）。<gray>在 spawn.on-first-join 开启时使用。"
+  first-spawn-set-world: "<green>世界 {0} 的新玩家现在从这里开始。<gray>在 spawn.on-first-join 开启时使用。"
+  first-spawn-cleared: "<yellow>首次出生点已移除：新玩家前往出生点。"
+  first-spawn-none: "<gray>没有设置首次出生点。"
+  moved: "<yellow>你保存的位置被挡住了；你在高 {0} 格的地方到达。"
+  setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
 feature-off: "<red>此功能已在本服务器上关闭。"
 feature-needs: "<red>这需要 “{0}”（{1}），但它已在本服务器上关闭。"
 feature-names:
@@ -529,6 +580,17 @@ feature-names:
   end-portals-generate-destination-chunks: "生成末地目标区块"
   travel-gates-warps-permission-per-warp: "每个传送点单独权限"
   rankings: "排行榜"
+  spawn: "出生点"
+  flat-portals: "平面传送门"
+  doors: "门传送门"
+  spawn-short-commands: "快捷命令 /spawn 和 /setspawn"
+  spawn-use-gate: "通过传送门前往出生点"
+  spawn-energy: "出生点传送门消耗能量"
+  spawn-take-others-along: "出生点传送门带上其他人"
+  spawn-on-first-join: "首次加入时前往出生点"
+  spawn-on-join: "每次加入时前往出生点"
+  spawn-on-respawn: "重生时前往出生点"
+  doors-view: "透过相连的门观看"
 features:
   manual-portals: "自建传送门：视图、传送和 /vportal 的传送门命令"
   trips: "经过多个传送门的多站旅程"
@@ -562,6 +624,17 @@ features:
   end-portals-generate-destination-chunks: "生成末地传送门的目标区块"
   travel-gates-warps-permission-per-warp: "每个传送点都需要单独的权限"
   rankings: "Vystorm Boards 的传送门旅行和建造传送门排行榜（需要 Core 0.67.0 或更新版本）"
+  spawn: "/spawn 和 /setspawn：通往服务器出生点的传送门"
+  flat-portals: "位于地面或天花板的传送门，也可由平放的黑曜石框架点亮"
+  doors: "两扇真实的门组成一对相连的传送门"
+  spawn-short-commands: "快捷命令 /spawn 和 /setspawn；需要重启"
+  spawn-use-gate: "/spawn 会打开传送门；关闭：立即传送"
+  spawn-energy: "出生点传送门像传送点一样消耗传送门能量"
+  spawn-take-others-along: "出生点传送门会带上其他玩家"
+  spawn-on-first-join: "新玩家从出生点开始"
+  spawn-on-join: "每位玩家加入时都会被送到出生点"
+  spawn-on-respawn: "没有床或重生锚的玩家会在出生点重生"
+  doors-view: "打开的相连门会显示另一侧"
 placeholder:
   energy: "玩家的传送门能量；能量关闭时为空"
   energy_max: "传送门能量上限"
@@ -581,3 +654,85 @@ rankings:
   built:
     label: "建造的传送门"
     description: "玩家拥有的传送门"
+travel:
+  entry: "家与传送点"
+  entry-desc: "你的家和传送点：打开传送门、设置或删除"
+  title: "家与传送点"
+  homes: "家（{count}/{max}）"
+  warps: "传送点（{count}）"
+  set-home: "在此设置家"
+  set-home-hint: "输入名称；家就是你现在站立的位置"
+  set-warp: "在此设置传送点"
+  set-warp-hint: "输入名称；传送点就是你现在站立的位置"
+  name-hint: "名称"
+  no-homes: "还没有家"
+  no-warps: "还没有传送点"
+  home-hint: "打开通往这个家的传送门"
+  warp-hint: "打开通往这个传送点的传送门"
+  delete: "删除 {name}"
+  delete-home-title: "删除家？"
+  delete-home-text: "家 {name} 将被删除。"
+  delete-warp-title: "删除传送点？"
+  delete-warp-text: "传送点 {name} 将为所有人删除。"
+  portals: "传送门"
+  close: "关闭"
+  prompt-home-title: "新的家"
+  prompt-home: "家的名称（字母、数字、- 和 _）："
+  prompt-warp-title: "新的传送点"
+  prompt-warp: "传送点的名称（字母、数字、- 和 _）："
+  prompt-failed: "<gray>请用 {command} 输入名称。"
+  chest-title: "家与传送点（{page}/{pages}）"
+  home-item: "<green>家 {name}"
+  warp-item: "<aqua>传送点 {name}"
+  travel-lore:
+    - "<yellow>左键：打开传送门"
+  travel-delete-lore:
+    - "<yellow>左键：打开传送门"
+    - "<gray>右键两次：删除"
+  delete-only-lore:
+    - "<gray>你不能使用这个传送点"
+    - "<gray>右键两次：删除"
+  armed-lore:
+    - "<red>再右键一次删除 {name}"
+    - "<gray>其他任何点击都会保留它"
+  empty: "<gray>还没有家或传送点"
+  set-home-item: "<green>在此设置家"
+  set-home-lore:
+    - "<gray>你的家：{count}/{max}"
+    - "<yellow>点击并输入名称"
+  set-warp-item: "<aqua>在此设置传送点"
+  set-warp-lore:
+    - "<gray>供所有可以使用传送点的人"
+    - "<yellow>点击并输入名称"
+  portals-item: "<yellow>传送门"
+  spawn-section: "出生点"
+  spawn: "出生点"
+  spawn-hint: "打开通往出生点的传送门"
+  set-spawn: "设置出生点"
+  set-spawn-title: "设置出生点？"
+  set-spawn-text: "出生点将设在你现在站立的位置。"
+  spawn-item: "<gold>出生点"
+  spawn-lore:
+    - "<yellow>点击：打开通往出生点的传送门"
+  set-spawn-item: "<gold>在此设置出生点"
+  set-spawn-lore:
+    - "<gray>对本服务器所有人生效"
+    - "<yellow>点击：出生点设在你站立的位置"
+  set-first: "首次出生点"
+  set-first-hint: "新玩家正好从你站的位置开始"
+  set-first-title: "设置首次出生点？"
+  set-first-text: "新玩家将从你现在站的位置开始。"
+  clear-first: "清除首次"
+  clear-first-title: "清除首次出生点？"
+  clear-first-text: "新玩家将再次从出生点开始。"
+  first-item: "<green>首次出生点"
+  first-lore:
+    - "<gray>新玩家开始的位置"
+    - "<yellow>左键：设在这里"
+  first-lore-set:
+    - "<gray>已设置：新玩家从那里开始"
+    - "<yellow>左键：设在这里"
+    - "<gray>右键：清除"
+  menu-item: "<green>家与传送点"
+  menu-item-lore:
+    - "<gray>打开通往家或传送点的传送门"

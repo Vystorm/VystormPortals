@@ -40,6 +40,8 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
     private PortalPanels panelMenus;
     private PortalTrips trips;
     TravelGates gates;
+    /** The homes and warps menu (1.27.0); null without the language system. */
+    private TravelMenu travel;
     private Trust trust = new Trust(true, 16, true);
     private long tick;
     /** trust.* config: trusted players may use a private portal. Disabled = saved lists are kept but ignored. */
@@ -48,7 +50,10 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
             return new Trust(c.getBoolean("trust.enabled", true), Math.clamp(c.getInt("trust.max-per-portal", 16), 1, Portal.MAX_TRUSTED), c.getBoolean("trust.player-menu", true));
         }
     }
-    private record ActiveView(String portal, PortalPreview view) {}
+    private record ActiveView(String portal, PortalView.Window view) {}
+    /** Everything shown that is not a real block (1.28.0 seam, see {@link PortalView}). */
+    private PortalView shown;
+    PortalView views() { return shown; }
     private record Passage(String portal, String target, Location start, long due, PlayerMoveEvent admission) {}
     /** The Core hub; set first thing in onEnable. */
     private Vystorm.vystorm_core.API core;
@@ -62,6 +67,7 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
             return;
         }
         core = CoreApi.api().orElseThrow();
+        shown = new CoreViews(core, this);
         core.admin().updates().spigot(this, 139879);
         saveDefaultConfig();
         YamlCheck.readConfig(this, false);   // a broken config.yml: reported with line and column, jar defaults, never saved over
@@ -110,6 +116,22 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
                     getLogger().info("/" + spec.name() + " not registered (" + taken.getMessage() + "); /vportal " + spec.name() + " still works");
                 }
             }
+        // 1.28.0: /spawn and /setspawn are left to another plugin that already has them (EssentialsX-like); the console says so
+        if (PortalSwitches.spawn(getConfig()) && getConfig().getBoolean("spawn.short-commands", true))
+            for (CommandSpec spec : spawnCommands(this)) {
+                String owner = foreignOwner(spec.name());
+                if (owner != null) {
+                    getLogger().info("/" + spec.name() + " belongs to " + owner + "; Vystorm Portals leaves it alone, use /vportal " + spec.name());
+                    continue;
+                }
+                try {
+                    var registration = core.command().register(this, lang, spec);
+                    String conflict = registration == null ? null : registration.labelConflict();
+                    if (conflict != null) getLogger().info("/" + spec.name() + " is taken (" + conflict + "); use /vportal " + spec.name() + " or /vystormportals:" + spec.name());
+                } catch (RuntimeException | LinkageError taken) {
+                    getLogger().info("/" + spec.name() + " not registered (" + taken.getMessage() + "); /vportal " + spec.name() + " still works");
+                }
+            }
         destinationChunks = new DestinationChunks(this, core.compat().platform());
         getServer().getPluginManager().registerEvents(destinationChunks, this);
         gates = new TravelGates(this, destinationChunks, System::currentTimeMillis);
@@ -125,9 +147,9 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         } catch (Exception failure) {
             getLogger().severe("Portal itineraries unavailable; preserving trips.yml: " + failure);
         }
-        endViews = new NativeEndViews(this, core, destinationChunks);
-        netherViews = new NativeNetherViews(this, core, destinationChunks);
-        gatewayViews = new NativeGatewayViews(this, core, destinationChunks);
+        endViews = new NativeEndViews(this, core, destinationChunks, shown);
+        netherViews = new NativeNetherViews(this, core, destinationChunks, shown);
+        gatewayViews = new NativeGatewayViews(this, core, destinationChunks, shown);
         getServer().getPluginManager().registerEvents(netherViews, this);
         applyInstantTravel();
         entityTravel = new EntityTravel(this, EntityTravel.Options.read(getConfig()));
@@ -140,6 +162,7 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         // the menu object always exists so menu.enabled can be switched at runtime; access checks the switch
         if (lang != null) {
             menu = new PortalMenu(this, lang);
+            travel = new TravelMenu(this, lang);
         }
         if (lang != null) {
             try {
@@ -162,6 +185,14 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
                     Vystorm.vystorm_core._uiMethods.menu.MenuCategory.WORLD.group(), lang.ref("menu.entry-desc"));
                 } catch (RuntimeException unavailable) {
                 getLogger().info("Core main menu unavailable; /vportal menu still works");
+            }
+        }
+        if (travel != null && panelMenus == null) {
+            try {
+                core.gui().registerMenu(this, TravelMenu.NAME, lang.ref("travel.entry"), Material.RED_BED, travel::access,
+                    p -> TravelChest.open(travel, p), Vystorm.vystorm_core._uiMethods.menu.MenuCategory.WORLD.group(), lang.ref("travel.entry-desc"));
+            } catch (RuntimeException unavailable) {
+                getLogger().info("Core main menu unavailable; /homes and /warps still work");
             }
         }
         // always registered; the entry is only shown while trust.enabled, trust.player-menu and manual portals are on
@@ -194,6 +225,7 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         if (gatewayViews != null) gatewayViews.close();
         if (netherViews != null) netherViews.close();
         if (destinationChunks != null) destinationChunks.close();
+        if (shown != null) shown.close();
         if (core != null) core.particle().visuals().release(this);
         views.clear();
         pending.clear();
@@ -299,6 +331,271 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         }
     }
     boolean manualOn() { return PortalSwitches.manual(getConfig()); }
+
+    // ---- flat and door portals (1.28.0) -------------------------------------------------------------------------------
+
+    private record HoleState(long tick, boolean open) {}
+    private final Map<String, HoleState> holes = new HashMap<>();
+
+    /**
+     * Whether a portal works now: upright always; a flat portal while flat-portals.enabled is on and every cell of its
+     * hole is still open (read at most once a second); a door portal while doors.enabled is on and its door is there
+     * and open (read every time, after the cheap checks).
+     */
+    boolean active(Portal portal) {
+        return switch (portal.shape()) {
+            case UPRIGHT -> true;
+            case FLOOR, CEILING -> PortalSwitches.flat(getConfig()) && holeOpen(portal);
+            case DOOR -> PortalSwitches.doors(getConfig()) && doorOpen(portal);
+        };
+    }
+
+    private boolean holeOpen(Portal portal) {
+        HoleState seen = holes.get(portal.id());
+        if (seen != null && tick - seen.tick() < 20) return seen.open();
+        World world = getServer().getWorld(portal.frame().world());
+        boolean open = world != null;
+        if (open) {
+            FlatPortals.Probe probe = flatProbe(world);
+            for (BlockPosition p : FlatPortals.Hole.of(portal.frame()).cells()) if (!probe.open(p.x(), p.y(), p.z())) { open = false; break; }
+        }
+        holes.put(portal.id(), new HoleState(tick, open));
+        return open;
+    }
+
+    private boolean doorOpen(Portal portal) {
+        World world = getServer().getWorld(portal.frame().world());
+        return world != null && DoorPortals.open(portal.frame(), doorProbe(world));
+    }
+
+    /** Whether the player gets the window of this portal: flat ones only from above, doors while open and doors.view is on. */
+    private boolean viewable(Portal portal, Point3 eye) {
+        if (portal.shape() == Portal.Shape.UPRIGHT) return true;
+        if (portal.shape() == Portal.Shape.DOOR) return getConfig().getBoolean("doors.view", true) && active(portal);
+        return eye.y() > portal.frame().origin().y() + FlatPortals.PLANE && active(portal);
+    }
+
+    /** The destination plane a flat opening looks down into: the other flat hole, or the foot of an upright portal. */
+    static HorizontalFrame flatTarget(Portal entrance, Portal destination) {
+        HorizontalFrame entry = entrance.horizontal();
+        Point3 at;
+        if (destination.flat()) at = destination.horizontal().origin();
+        else {
+            Point3 foot = destination.frame().global(new Point3(0, .05, .8));
+            at = new Point3(foot.x(), Math.floor(foot.y()) + FlatPortals.PLANE, foot.z());
+        }
+        return new HorizontalFrame(destination.frame().world(), at, entry.halfWidth(), entry.halfDepth());
+    }
+
+    /** The window counterpart when an upright opening leads into a flat portal: what the player sees after arriving. */
+    static ViewFrame uprightTarget(Portal destination, ViewFrame entry) {
+        int q = Math.floorMod(entry.quarterTurns() + 2, 4);
+        FlatPortals.Hole hole = FlatPortals.Hole.of(destination.frame());
+        Point3 at = destination.shape() == Portal.Shape.FLOOR ? FlatPortals.floorSpots(hole, q).getFirst().at()
+                : new Point3(hole.centre().x(), hole.y() - 2, hole.centre().z());
+        int[] f = TravelGate.forward(q);
+        return new ViewFrame(destination.frame().world(), new Point3(at.x() - f[0] * .8, at.y(), at.z() - f[1] * .8), q, entry.halfWidth(), entry.height());
+    }
+
+    static FlatPortals.Probe flatProbe(World world) {
+        return new FlatPortals.Probe() {
+            private org.bukkit.block.Block at(int x, int y, int z) {
+                if (y < world.getMinHeight() || y >= world.getMaxHeight() || !world.isChunkLoaded(x >> 4, z >> 4)) return null;
+                return world.getBlockAt(x, y, z);
+            }
+            @Override public boolean open(int x, int y, int z) {
+                var b = at(x, y, z);
+                return b != null && b.isPassable() && !b.isLiquid() && b.getType() != Material.FIRE && b.getType() != Material.SOUL_FIRE;
+            }
+            @Override public boolean solid(int x, int y, int z) {
+                var b = at(x, y, z);
+                return b != null && b.getType().isSolid();
+            }
+        };
+    }
+
+    static DoorPortals.Probe doorProbe(World world) {
+        return (x, y, z) -> {
+            if (y < world.getMinHeight() || y >= world.getMaxHeight() || !world.isChunkLoaded(x >> 4, z >> 4)) return null;
+            if (!(world.getBlockAt(x, y, z).getBlockData() instanceof org.bukkit.block.data.type.Door door)) return null;
+            int lower = door.getHalf() == org.bukkit.block.data.Bisected.Half.TOP ? y - 1 : y;
+            return new DoorPortals.Door(x, lower, z, quarter(door.getFacing()), door.getHinge() == org.bukkit.block.data.type.Door.Hinge.RIGHT, door.isOpen());
+        };
+    }
+
+    static int quarter(org.bukkit.block.BlockFace face) {
+        return switch (face) { case WEST -> 1; case NORTH -> 2; case EAST -> 3; default -> 0; };
+    }
+
+    /**
+     * Once a second: the lying surface of every flat portal that works and is linked, open and watched (a player within
+     * 48 blocks in its world); every other surface goes. With manual portals off nothing is looked at.
+     */
+    private void syncSurfaces() {
+        if (shown == null) return;
+        if (!PortalSwitches.flat(getConfig())) { shown.retainSurfaces(Set.of()); return; }
+        Set<String> keep = new HashSet<>();
+        for (Portal portal : portals.values()) {
+            if (!portal.flat()) continue;
+            World world = getServer().getWorld(portal.frame().world());
+            Point3 c = portal.frame().origin();
+            boolean show = world != null && world.isChunkLoaded((int) Math.floor(c.x()) >> 4, (int) Math.floor(c.z()) >> 4)
+                    && routeOpen(portal, target(portal)) && active(portal) && watched(world, c, 48);
+            if (show) {
+                keep.add(portal.id());
+                Location at = new Location(world, c.x(), c.y() + FlatPortals.PLANE, c.z());
+                world.spawnParticle(Particle.PORTAL, at, 6, portal.frame().halfWidth() / 2, .1, portal.frame().height() / 4, .2);
+                if (tick % 80 == 0) world.playSound(at, "minecraft:block.portal.ambient", 0.25f, 1.0f);
+            }
+            shown.surface(portal, show);
+        }
+        shown.retainSurfaces(keep);
+    }
+
+    /** The closed hole the player looks into: at the top face of its bottom block (looking down) or the bottom face of the block above (looking up). */
+    private FlatPortals.Hole lookedAtHole(Player player) {
+        org.bukkit.util.RayTraceResult hit;
+        try { hit = player.rayTraceBlocks(6); } catch (RuntimeException noTrace) { return null; }
+        if (hit == null || hit.getHitBlock() == null || hit.getHitBlockFace() == null) return null;
+        org.bukkit.block.BlockFace face = hit.getHitBlockFace();
+        if (face != org.bukkit.block.BlockFace.UP && face != org.bukkit.block.BlockFace.DOWN) return null;
+        org.bukkit.block.Block cell = hit.getHitBlock().getRelative(face);
+        FlatPortals.Probe probe = flatProbe(player.getWorld());
+        FlatPortals.Hole hole = FlatPortals.detect(cell.getX(), cell.getY(), cell.getZ(), probe);
+        if (hole == null || !FlatPortals.standalone(hole, face == org.bukkit.block.BlockFace.UP, probe)) return null;
+        Location feet = player.getLocation();
+        if (feet.getBlockY() == hole.y() && hole.inside(feet.getX(), feet.getZ())) return null;   // never a hole you stand in
+        if (!mayBuild(player, hit.getHitBlock())) throw new PortalInputException("protected", "You may not build here");
+        return hole;
+    }
+
+    /**
+     * Review fix: whether the player may build at a block, asked the way protection plugins answer it: a right click on
+     * the block (claims and regions deny it there). The test event is handed to the other plugins only; nothing in the
+     * world changes.
+     */
+    boolean mayBuild(Player player, org.bukkit.block.Block block) {
+        if (player.hasPermission("vystormportals.admin")) return true;
+        PlayerInteractEvent probe = new PlayerInteractEvent(player, org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK, null, block, org.bukkit.block.BlockFace.UP);
+        try { getServer().getPluginManager().callEvent(probe); }
+        catch (RuntimeException failure) { getLogger().fine("Build check failed: " + failure); return false; }
+        return probe.useInteractedBlock() != Event.Result.DENY;
+    }
+
+    /**
+     * Whether a portal can be arrived at now: flat and door portals need their part switched on, a flat portal its
+     * hole open, a door portal its door still there (open or closed: you come out beside it).
+     */
+    boolean reachable(Portal portal) {
+        return switch (portal.shape()) {
+            case UPRIGHT -> true;
+            case FLOOR, CEILING -> active(portal);
+            case DOOR -> {
+                World world = PortalSwitches.doors(getConfig()) ? getServer().getWorld(portal.frame().world()) : null;
+                yield world != null && DoorPortals.intact(portal.frame(), doorProbe(world));
+            }
+        };
+    }
+
+    /** A new flat portal of the hole: a floor portal when looked into from above, a ceiling portal from below. */
+    private Portal flatPortal(String id, Player player, FlatPortals.Hole hole) {
+        for (Portal other : portals.values())
+            if (other.flat() && other.frame().world().equals(player.getWorld().getUID()) && FlatPortals.Hole.of(other.frame()).equals(hole))
+                throw new PortalInputException("flat-taken", "That hole is already portal " + other.id(), other.id());
+        boolean floor = player.getEyeLocation().getY() > hole.y() + FlatPortals.PLANE;
+        return new Portal(id, player.getUniqueId(), hole.frame(player.getWorld().getUID()), null, true, 0, Set.of(), false,
+                floor ? Portal.Shape.FLOOR : Portal.Shape.CEILING);
+    }
+
+    /** {@code prefix} with the lowest free number (flat-1, door-2 ...). */
+    static String freeName(Map<String, Portal> portals, String prefix) {
+        for (int n = 1; ; n++) if (!portals.containsKey(prefix + n)) return prefix + n;
+    }
+
+    /** The player's last new unlinked flat or door portal of the last ten minutes, to link a new one with. */
+    private record Pairing(String id, long until) {}
+    private final Map<UUID, Pairing> pairing = new HashMap<>();
+
+    /**
+     * Pairs a new flat or door portal: when the player made another one of the same kind in the last ten minutes that
+     * is still unlinked, returns its id (the caller links both); else remembers the new one and returns null.
+     */
+    String pairWith(Player player, String id, Map<String, Portal> next) {
+        Pairing last = pairing.remove(player.getUniqueId());
+        Portal made = next.get(id), other = last == null ? null : next.get(last.id());
+        if (other != null && System.currentTimeMillis() < last.until() && other.target() == null && !other.id().equals(id)
+                && other.owner().equals(player.getUniqueId()) && (other.shape() == Portal.Shape.DOOR) == (made.shape() == Portal.Shape.DOOR)) return other.id();
+        pairing.put(player.getUniqueId(), new Pairing(id, System.currentTimeMillis() + 600_000));
+        return null;
+    }
+
+    /**
+     * 1.28.0: flint and steel on the inside of a flat obsidian frame (the four sides of a closed 2..8 hole are
+     * obsidian) lights a flat portal instead of a fire: floor or ceiling by the clicked face, named flat-N, owned by
+     * the player. A second frame lit by the same player within ten minutes is linked with the first. Stage ACT: a click
+     * that a protection plugin refused never gets here. Needs flat-portals.enabled, vystormportals.flat and room under
+     * flat-portals.max-per-player.
+     */
+    public void light(PlayerInteractEvent event) {
+        if (!PortalSwitches.flat(getConfig())) return;   // switched off: not even the event is looked at
+        if (event.getAction() != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK || event.getItem() == null || event.getItem().getType() != Material.FLINT_AND_STEEL
+                || event.getClickedBlock() == null || event.useInteractedBlock() == Event.Result.DENY || event.useItemInHand() == Event.Result.DENY
+                || event.getHand() == org.bukkit.inventory.EquipmentSlot.OFF_HAND) return;
+        org.bukkit.block.BlockFace face = event.getBlockFace();
+        if (face != org.bukkit.block.BlockFace.UP && face != org.bukkit.block.BlockFace.DOWN) return;
+        org.bukkit.block.Block cell = event.getClickedBlock().getRelative(face);
+        Player player = event.getPlayer();
+        World world = player.getWorld();
+        FlatPortals.Probe probe = flatProbe(world);
+        FlatPortals.Hole hole = FlatPortals.detect(cell.getX(), cell.getY(), cell.getZ(), probe);
+        if (hole == null || !FlatPortals.standalone(hole, face == org.bukkit.block.BlockFace.UP, probe)) return;
+        for (BlockPosition side : hole.sides()) if (world.getBlockAt(side.x(), side.y(), side.z()).getType() != Material.OBSIDIAN) return;
+        event.setCancelled(true);   // no fire inside the frame
+        if (!player.hasPermission("vystormportals.flat") || !player.hasPermission("vystormportals.use")) { say(player, "denied"); return; }
+        int max = Math.clamp(getConfig().getInt("flat-portals.max-per-player", 4), 0, 64);
+        long mine = portals.values().stream().filter(p -> p.flat() && p.owner().equals(player.getUniqueId())).count();
+        if (mine >= max && !player.hasPermission("vystormportals.admin")) { say(player, "flat-limit", max); return; }
+        try {
+            Map<String, Portal> next = new TreeMap<>(portals);
+            String id = freeName(next, "flat-");
+            Portal made = flatPortal(id, player, hole);
+            made = new Portal(id, made.owner(), made.frame(), null, true, 0, Set.of(), false, face == org.bukkit.block.BlockFace.UP ? Portal.Shape.FLOOR : Portal.Shape.CEILING);
+            next.put(id, made);
+            String partner = pairWith(player, id, next);
+            if (partner != null) next = linked(next, id, partner);
+            commit(next);
+            if (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE) wear(event.getItem(), player);
+            Point3 c = hole.centre();
+            Location at = new Location(world, c.x(), c.y() + FlatPortals.PLANE, c.z());
+            world.playSound(at, "minecraft:block.portal.trigger", 0.4f, 1.4f);
+            world.spawnParticle(Particle.PORTAL, at, 40, hole.width() / 3.0, .2, hole.depth() / 3.0, .3);
+            if (partner != null) say(player, "flat-linked", id, partner);
+            else say(player, "flat-lit", id);
+        } catch (IllegalArgumentException refused) {
+            say(player, "invalid", refused instanceof PortalInputException input ? input.translated(lang, player) : refused.getMessage());
+        } catch (Exception failure) {
+            getLogger().severe("Portal update failed; runtime state retained: " + failure);
+            say(player, "failed");
+        }
+    }
+
+    /** One use of durability, as vanilla lighting costs. */
+    private static void wear(org.bukkit.inventory.ItemStack item, Player player) {
+        if (!(item.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable meta)) return;
+        int damage = meta.getDamage() + 1;
+        if (damage >= item.getType().getMaxDurability()) { item.setAmount(0); player.playSound(player.getLocation(), "minecraft:entity.item.break", 1f, 1f); return; }
+        meta.setDamage(damage);
+        item.setItemMeta(meta);
+    }
+
+    private static boolean watched(World world, Point3 c, double range) {
+        for (Player p : world.getPlayers()) {
+            Location l = p.getLocation();
+            double dx = l.getX() - c.x(), dy = l.getY() - c.y(), dz = l.getZ() - c.z();
+            if (dx * dx + dy * dy + dz * dz <= range * range) return true;
+        }
+        return false;
+    }
     /** What the portals placeholders read, looked up at call time (gates is null while the plugin is off). */
     PortalsPlaceholders.Source placeholderSource() {
         return new PortalsPlaceholders.Source() {
@@ -338,6 +635,32 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
             }
         }
         menu.open(player);
+    }
+    TravelGates travelGates() { return gates; }
+    TravelMenu travelMenu() { return travel; }
+    /**
+     * Opens the homes and warps menu (1.27.0): as a screen when the player can get one, else as the chest. False when
+     * the player may not open it (menu.enabled off, travel gates off, no permission).
+     */
+    boolean openTravel(Player player) {
+        if (travel == null || !travel.access(player)) return false;
+        if (panelMenus != null) {
+            try {
+                if (panelMenus.openTravel(player)) return true;
+            } catch (RuntimeException unavailable) {
+                getLogger().fine("Travel panel unavailable: " + unavailable);
+            }
+        }
+        TravelChest.open(travel, player);
+        return true;
+    }
+    /** Plain {@code /homes} and {@code /warps} (1.27.0): the menu for players who may open it, else the chat list as before. */
+    void travelList(Player player, TravelGates.Kind kind) {
+        gates(g -> {
+            boolean part = travel != null && (kind == TravelGates.Kind.HOME ? travel.homes(player) : travel.warps(player));
+            if (part && openTravel(player)) return;
+            if (kind == TravelGates.Kind.HOME) g.homes(player); else g.warps(player);
+        }, player);
     }
     void openTrust(Player viewer, Player target) {
         if (!isEnabled() || !trust.playerMenu() || !target.isOnline() || !TrustMenuEntries.visible(this, viewer, target)) return;
@@ -482,6 +805,7 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         destinationChunks.expire(tick);
         if (styles != null && tick % 10 == 0) ambient();
         if (tick % 20 == 0) hoursBar();
+        if (tick % 20 == 0) syncSurfaces();
         int viewers = 0;
         for (Player player : getServer().getOnlinePlayers()) {
             Portal nearest = null;
@@ -492,7 +816,7 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
                 Portal destination = target(portal);
                 if (!routeOpen(portal, destination) || !portal.frame().world().equals(player.getWorld().getUID()) || !allowed(player, portal) || !allowed(player, destination)) continue;
                 double d = eye.distanceSquared(portal.frame().origin());
-                if (d < best && Math.abs(portal.frame().local(eye).z()) > .05) {
+                if (d < best && PortalShapes.beside(portal, eye) && viewable(portal, eye)) {
                     best = d;
                     nearest = portal;
                 }
@@ -545,17 +869,29 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
             if (view == null || view.view.isClosed() || !view.portal.equals(nearest.id())) {
                 stopView(player.getUniqueId());
                 try {
-                    view = new ActiveView(nearest.id(), new PortalPreview(core, this, player));
+                    // flat and door portals draw no client-only rim: their own frame or door is the rim
+                    view = new ActiveView(nearest.id(), shown.window(player, nearest.shape() == Portal.Shape.UPRIGHT ? Material.BLACK_CONCRETE : null));
                     views.put(player.getUniqueId(), view);
                 } catch (IllegalStateException busy) {
                     continue;
                 }
             }
             try {
-                ViewFrame entryFrame = oriented(nearest.frame(), eye);
-                ViewFrame exitFrame = entryFrame.quarterTurns() == nearest.frame().quarterTurns() ? target(nearest).frame() : reverse(target(nearest).frame());
-                view.view.upright(entryFrame, exitFrame, eye, Set.of(), tick);
-                if (tick % 20 == 0) core.particle().visuals().particles(player, Particle.END_ROD, core.particle().paths().outline(nearest.frame(), 8), null);
+                Portal destination = target(nearest);
+                if (nearest.flat()) {
+                    if (!view.view.horizontal(nearest.horizontal(), flatTarget(nearest, destination), eye, FlatPortals.Hole.of(nearest.frame()).cells(), tick)) {
+                        stopView(player.getUniqueId());
+                        continue;
+                    }
+                } else {
+                    ViewFrame entryFrame = oriented(nearest.frame(), eye);
+                    ViewFrame exitFrame = entryFrame.quarterTurns() == nearest.frame().quarterTurns() ? destination.frame() : reverse(destination.frame());
+                    if (destination.flat()) exitFrame = uprightTarget(destination, entryFrame);
+                    if (nearest.shape() == Portal.Shape.DOOR) view.view.doorway(entryFrame, exitFrame, eye, Set.copyOf(DoorPortals.cells(nearest.frame())), tick);
+                    else view.view.upright(entryFrame, exitFrame, eye, Set.of(), tick);
+                }
+                if (tick % 20 == 0 && nearest.shape() != Portal.Shape.DOOR)
+                    core.particle().visuals().particles(player, Particle.END_ROD, PortalShapes.outline(core.particle().paths(), nearest, 8), null);
             } catch (RuntimeException failure) {
                 stopView(player.getUniqueId());
                 getLogger().warning("View failed for " + player.getName() + ": " + failure.getMessage());
@@ -581,26 +917,34 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
             if (dx * dx + dy * dy + dz * dz > reach * reach) continue;
             Portal destination = target(portal);
             if (destination == null) continue;
-            if (!oriented(portal.frame(), point(event.getFrom())).crosses(point(event.getFrom()), point(event.getTo()), .3, player.getHeight())) continue;
+            if (!PortalShapes.crosses(portal, point(event.getFrom()), point(event.getTo()), .3, player.getHeight())) continue;
+            if (!active(portal)) continue;   // 1.28.0: a closed door is a door, a filled hole or a switched-off part is no portal
+            // A falling or jumping player cannot be held at a flat opening, and a door refuses nobody: they pass on.
+            boolean holdBack = portal.shape() == Portal.Shape.UPRIGHT;
             if (!allowed(player, portal) || !allowed(player, destination)) {
-                event.setTo(event.getFrom());
+                if (portal.shape() == Portal.Shape.DOOR) continue;
+                if (holdBack) event.setTo(event.getFrom()); else tripCooldown(player);
                 say(player, "denied");
                 return;
             }
             if (!routeOpenNow(portal, destination)) {
-                event.setTo(event.getFrom());
+                if (portal.shape() == Portal.Shape.DOOR) continue;
+                if (holdBack) event.setTo(event.getFrom()); else tripCooldown(player);
                 say(player, "route-paused");
                 return;
             }
             if (!hoursOpen(portal) || !hoursOpen(destination)) {
-                event.setTo(event.getFrom());
+                if (holdBack) event.setTo(event.getFrom());
                 Portal closed = hoursOpen(portal) ? destination : portal;
                 if (lang != null) lang.send(player, "hours.closed", "name", closed.id(), "time", nextOpening(closed));
                 tripCooldown(player);
                 return;
             }
-            if (getConfig().getBoolean("instant-travel", true)) {
-                if (!travel(player, new Passage(portal.id(), destination.id(), event.getFrom().clone(), tick, event))) event.setTo(event.getFrom());
+            // flat and door portals travel at once: nobody can wait inside a hole or a doorway
+            if (getConfig().getBoolean("instant-travel", true) || !holdBack) {
+                if (!travel(player, new Passage(portal.id(), destination.id(), event.getFrom().clone(), tick, event))) {
+                    if (holdBack) event.setTo(event.getFrom()); else tripCooldown(player);
+                }
                 return;
             }
             event.setTo(event.getFrom());
@@ -612,27 +956,31 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
     }
     private boolean travel(Player player, Passage passage) {
         Portal entrance = portals.get(passage.portal), destination = portals.get(passage.target);
-        if (entrance == null || !PortalSwitches.manual(getConfig()) || !routeOpenNow(entrance, destination) || !Objects.equals(entrance.target(), destination.id()) || !allowed(player, entrance) || !allowed(player, destination)) return false;
+        if (entrance == null || !PortalSwitches.manual(getConfig()) || !routeOpenNow(entrance, destination) || !Objects.equals(entrance.target(), destination.id()) || !allowed(player, entrance) || !allowed(player, destination)
+                || !active(entrance) || !reachable(destination)) return false;
         World world = getServer().getWorld(destination.frame().world());
         if (world == null) {
             say(player, "unavailable");
             return false;
         }
-        ViewFrame entryFrame = oriented(entrance.frame(), point(passage.start));
-        ViewFrame exitFrame = entryFrame.quarterTurns() == entrance.frame().quarterTurns() ? destination.frame() : reverse(destination.frame());
-        Point3 local = entryFrame.local(point(passage.start));
-        Point3 exit = exitFrame.global(new Point3(-local.x(), Math.max(.05, local.y()), .8));
-        Location location = new Location(world, exit.x(), exit.y(), exit.z(), player.getLocation().getYaw(), player.getLocation().getPitch());
-        Vector currentDirection = player.getLocation().getDirection();
-        Point3 direction = entryFrame.directionTo(exitFrame, new Point3(currentDirection.getX(), currentDirection.getY(), currentDirection.getZ()));
-        location.setDirection(new Vector(direction.x(), direction.y(), direction.z()));
-        if (!safe(location, player.getHeight())) {
+        // 1.28.0: where to come out depends on how both openings lie (PortalShapes.exits); upright to upright as before
+        List<PortalShapes.Exit> exits = PortalShapes.exits(entrance, destination, point(passage.start), player.getLocation().getYaw(), player.getHeight(),
+                (p, h) -> safe(new Location(world, p.x(), p.y(), p.z()), h));
+        if (exits.isEmpty()) {
             say(player, "unsafe");
             return false;
         }
+        PortalShapes.Exit exit = exits.getFirst();
+        Location location = new Location(world, exit.position().x(), exit.position().y(), exit.position().z(), exit.yaw(), player.getLocation().getPitch());
+        Point3 momentum = new Point3(0, 0, 0);
+        if (exit.keepsMomentum()) {
+            Vector currentDirection = player.getLocation().getDirection();
+            Point3 direction = exit.entry().directionTo(exit.exit(), new Point3(currentDirection.getX(), currentDirection.getY(), currentDirection.getZ()));
+            location.setDirection(new Vector(direction.x(), direction.y(), direction.z()));
+            Vector velocity = player.getVelocity();
+            momentum = exit.entry().directionTo(exit.exit(), new Point3(velocity.getX(), velocity.getY(), velocity.getZ()));
+        }
         stopView(player.getUniqueId());
-        Vector velocity = player.getVelocity();
-        Point3 momentum = entryFrame.directionTo(exitFrame, new Point3(velocity.getX(), velocity.getY(), velocity.getZ()));
         if (!player.teleport(location, PlayerTeleportEvent.TeleportCause.PLUGIN)) {
             say(player, "cancelled");
             return false;
@@ -667,6 +1015,34 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         }
         return true;
     }
+    /**
+     * Precise arrival (1.28.0) at a stored point of spawn, first spawn, homes and warps: the exact point when it is safe
+     * (PreciseArrival), else the first safe point up to three blocks straight above it (the caller says so with
+     * "gate.moved"), else null. Loads the chunk of the point first; yaw and pitch stay as stored.
+     */
+    Location settle(Location exact, double height) {
+        World world = exact.getWorld();
+        if (world == null || !world.getWorldBorder().isInside(exact) || exact.getY() < world.getMinHeight() + 1 || exact.getY() + height >= world.getMaxHeight()) return null;
+        world.getChunkAt(exact.getBlockX() >> 4, exact.getBlockZ() >> 4);
+        double y = PreciseArrival.settle(exact.getX(), exact.getY(), exact.getZ(), height, arrivalProbe(world));
+        if (Double.isNaN(y)) return null;
+        Location at = exact.clone();
+        at.setY(y);
+        return at;
+    }
+
+    static PreciseArrival.Probe arrivalProbe(World world) {
+        return (x, y, z) -> {
+            if (y < world.getMinHeight() || y >= world.getMaxHeight() || !world.isChunkLoaded(x >> 4, z >> 4)) return PreciseArrival.Cell.UNLOADED;
+            org.bukkit.block.Block b = world.getBlockAt(x, y, z);
+            Material type = b.getType();
+            boolean inside = type == Material.FIRE || type == Material.SOUL_FIRE || type == Material.POWDER_SNOW || type == Material.SWEET_BERRY_BUSH;
+            boolean floor = type == Material.MAGMA_BLOCK || type == Material.CAMPFIRE || type == Material.SOUL_CAMPFIRE || type == Material.CACTUS;
+            double top = -1;
+            if (!b.isPassable()) for (org.bukkit.util.BoundingBox box : b.getCollisionShape().getBoundingBoxes()) top = Math.max(top, box.getMaxY());
+            return new PreciseArrival.Cell(true, b.isLiquid(), inside, floor, top);
+        };
+    }
     @EventHandler public void quit(PlayerQuitEvent event) {
         if (gates != null) gates.close(event.getPlayer().getUniqueId(), true);
         cleanup(event.getPlayer());
@@ -678,6 +1054,36 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
     @EventHandler public void respawn(PlayerRespawnEvent event) {
         cleanup(event.getPlayer());
     }
+    /** spawn.on-respawn (1.28.0, off by default): a player without a bed or anchor respawns at the spawn of /setspawn. */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void respawnAtSpawn(PlayerRespawnEvent event) {
+        if (gates == null) return;
+        Location to = gates.respawnSpawn(event.getRespawnLocation().getWorld(), event.isBedSpawn() || event.isAnchorSpawn());
+        if (to == null) return;
+        Location exact = to.clone();
+        if (Float.isNaN(exact.getYaw())) exact.setYaw(event.getRespawnLocation().getYaw());
+        if (Float.isNaN(exact.getPitch())) exact.setPitch(event.getRespawnLocation().getPitch());
+        Location at = settle(exact, event.getPlayer().getHeight());
+        if (at == null) { getLogger().warning("spawn.on-respawn: the spawn is not safe, " + event.getPlayer().getName() + " respawns where Minecraft chose"); return; }
+        event.setRespawnLocation(at);   // a plugin respawn location is used as it is: no vanilla spawn radius
+    }
+    /** spawn.on-first-join and spawn.on-join (1.28.0, off by default): one tick after the join, without gate or energy. */
+    @EventHandler public void joinAtSpawn(PlayerJoinEvent event) {
+        if (gates == null) return;
+        Player player = event.getPlayer();
+        Location to = gates.joinSpawn(player, !player.hasPlayedBefore());
+        if (to == null) return;
+        getServer().getScheduler().runTask(this, () -> {
+            if (!player.isOnline()) return;
+            Location exact = to.clone();
+            if (Float.isNaN(exact.getYaw())) exact.setYaw(player.getLocation().getYaw());
+            if (Float.isNaN(exact.getPitch())) exact.setPitch(player.getLocation().getPitch());
+            Location at = settle(exact, player.getHeight());
+            if (at == null) { say(player, "unsafe"); return; }
+            if (at.getY() != exact.getY()) say(player, "gate.moved", (int) Math.round(at.getY() - exact.getY()));
+            player.teleport(at, PlayerTeleportEvent.TeleportCause.PLUGIN);
+        });
+    }
     /**
      * Clicks and teleports go through Core's stages, so Core decides when they run among all Vystorm plugins.
      * A click on a block that is only shown to the player is denied in PROTECT, like breaking and placing there.
@@ -687,6 +1093,7 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
      */
     void handleSharedEvents(EventStages stages) {
         stages.handle(this, PlayerInteractEvent.class, EventStage.PROTECT, this::interact);
+        stages.handle(this, PlayerInteractEvent.class, EventStage.ACT, this::light);   // 1.28.0 flat obsidian frames
         stages.handle(this, PlayerTeleportEvent.class, EventStage.OBSERVE, this::teleport);
     }
     /** Stage OBSERVE, registered in {@link #handleSharedEvents}. */
@@ -749,6 +1156,8 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         corrections.clear();
         if (styles != null) styles.retain(portals.keySet());
         if (hours != null) hours.retain(portals.keySet());
+        holes.clear();
+        if (shown != null) shown.retainSurfaces(portals.keySet());
         for (UUID id : List.copyOf(views.keySet())) stopView(id);
     }
     private Portal editable(Player p, String id) {
@@ -835,6 +1244,16 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
                     }
                     String id = args[1].toLowerCase(Locale.ROOT);
                     if (next.containsKey(id)) throw new PortalInputException("name-exists", "Name already exists");
+                    // 1.28.0: looking down at the bottom of a closed hole (or up into one) makes a flat portal of that hole
+                    FlatPortals.Hole hole = PortalSwitches.flat(getConfig()) ? lookedAtHole(player) : null;
+                    if (hole != null) {
+                        Portal flat = flatPortal(id, player, hole);
+                        next.put(id, flat);
+                        commit(next);
+                        say(sender, "flat-created", id, hole.width() + "x" + hole.depth());
+                        core.particle().visuals().particles(player, Particle.END_ROD, FlatPortals.outline(hole, 12), null);
+                        break;
+                    }
                     int width = args.length > 2 ? number(args[2], "width") : 3, height = args.length > 3 ? number(args[3], "height") : 3;
                     if (width < 2 || width > 8 || height < 2 || height > 8) throw new PortalInputException("dimensions", "Dimensions must be 2..8");
                     int facing = Math.floorMod(Math.round(player.getLocation().getYaw() / 90f) + 2, 4);
@@ -848,6 +1267,27 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
                     commit(next);
                     say(sender, "created", id);
                     core.particle().visuals().particles(player, Particle.END_ROD, core.particle().paths().outline(frame, 12), null);
+                }
+                case "door" -> {
+                    if (args.length > 2) {
+                        say(sender, "usage");
+                        break;
+                    }
+                    org.bukkit.block.Block looked = player.getTargetBlockExact(5);
+                    ViewFrame frame = looked == null ? null : DoorPortals.frame(player.getWorld().getUID(), looked.getX(), looked.getY(), looked.getZ(), doorProbe(player.getWorld()));
+                    if (frame == null) throw new PortalInputException("door-none", "Look at a door");
+                    if (!mayBuild(player, looked)) throw new PortalInputException("protected", "You may not build here");
+                    for (Portal other : next.values())
+                        if (other.shape() == Portal.Shape.DOOR && other.frame().world().equals(frame.world()) && other.frame().origin().distanceSquared(frame.origin()) < .25)
+                            throw new PortalInputException("door-taken", "That door is already portal " + other.id(), other.id());
+                    String id = args.length == 2 ? args[1].toLowerCase(Locale.ROOT) : freeName(next, "door-");
+                    if (next.containsKey(id)) throw new PortalInputException("name-exists", "Name already exists");
+                    next.put(id, new Portal(id, player.getUniqueId(), frame, null, true, 0, Set.of(), false, Portal.Shape.DOOR));
+                    String partner = pairWith(player, id, next);
+                    if (partner != null) next = linked(next, id, partner);
+                    commit(next);
+                    if (partner != null) say(sender, "door-linked", id, partner);
+                    else say(sender, "door-created", id);
                 }
                 case "link" -> {
                     if (args.length != 3) {
@@ -957,9 +1397,10 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
      * manual-portals.enabled; pause and resume also need maintenance.enabled. The menu has its own check.
      */
     String switchOf(String action) {
-        if (Set.of("list", "nearby", "info", "create", "link", "unlink", "delete", "access", "warmup", "trust", "untrust", "rename", "pause", "resume").contains(action) && !PortalSwitches.manual(getConfig()))
+        if (Set.of("list", "nearby", "info", "create", "link", "unlink", "delete", "access", "warmup", "trust", "untrust", "rename", "pause", "resume", "door").contains(action) && !PortalSwitches.manual(getConfig()))
             return PortalSwitches.MANUAL;
         if ((action.equals("pause") || action.equals("resume")) && !PortalSwitches.maintenance(getConfig())) return PortalSwitches.MAINTENANCE;
+        if (action.equals("door") && !PortalSwitches.doors(getConfig())) return PortalSwitches.DOORS;
         return null;
     }
     /** Links a and b both ways; former partners of either side lose their now one-way link back. */
@@ -1075,6 +1516,21 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
         }
         core.compat().platform().sendMessage(sender, net.kyori.adventure.text.Component.text("[VystormPortals] ", net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY).append(lang.component(sender, key, pairs)));
     }
+    /** The text {@link #say} sends, as plain text without the prefix (1.27.0: the status line of the homes and warps screen). */
+    String sayText(CommandSender sender, String key, Object... args) {
+        String custom = getConfig().getString("messages." + key);
+        if (custom != null && !custom.equals(OLD_DEFAULTS.get(key)) || lang == null) {
+            String text = custom == null ? key : custom;
+            for (int i = 0; i < args.length; i++) text = text.replace("{" + i + "}", String.valueOf(args[i]));
+            return text;
+        }
+        Object[] pairs = new Object[args.length * 2];
+        for (int i = 0; i < args.length; i++) {
+            pairs[2 * i] = Integer.toString(i);
+            pairs[2 * i + 1] = args[i];
+        }
+        return lang.plain(sender, key, pairs);
+    }
     /** "This needs <name> (<path>), which is switched off on this server." for a feature that depends on {@code path} (1.24.1). */
     void needs(CommandSender sender, String path) {
         say(sender, PortalSwitches.NEEDS, plain(sender, PortalSwitches.labelKey(path)), path);
@@ -1144,7 +1600,7 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
     /** Every node whose listing follows a switch. */
     static final List<String> SWITCHED = List.of("list", "nearby", "info", "create", "link", "unlink", "delete", "access",
             "warmup", "trust", "untrust", "rename", "pause", "resume", "menu", "trip", "home", "sethome", "delhome", "homes",
-            "warp", "setwarp", "delwarp", "warps", "energy", "import");
+            "warp", "setwarp", "delwarp", "warps", "energy", "import", "spawn", "setspawn", "door");
     /** What tab completion lists now; a reload that changes it sends the players their command lists again. */
     List<Boolean> listing() {
         return SWITCHED.stream().map(this::offNow).toList();
@@ -1160,6 +1616,7 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
             case "warp", "setwarp", "delwarp", "warps" -> !c.getBoolean("travel-gates.enabled", true) || !PortalSwitches.on(c, PortalSwitches.WARPS);
             case "energy" -> !c.getBoolean("travel-gates.enabled", true) || !c.getBoolean("travel-gates.energy.enabled", false);
             case "import" -> !PortalSwitches.on(c, PortalSwitches.IMPORT);
+            case "spawn", "setspawn" -> !PortalSwitches.spawn(c);
             default -> false;
         };
     }
@@ -1202,12 +1659,16 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
                 .sub("home", s -> gateHome(p, hide(p, "home", s)))
                 .sub("sethome", s -> gateSetHome(p, hide(p, "sethome", s)))
                 .sub("delhome", s -> gateDelHome(p, hide(p, "delhome", s)))
-                .sub("homes", s -> hide(p, "homes", s).playerOnly().executes(ctx -> p.gates(g -> g.homes(ctx.player()), ctx.player())))
+                .sub("homes", s -> hide(p, "homes", s).playerOnly().executes(ctx -> p.travelList(ctx.player(), TravelGates.Kind.HOME)))
                 .sub("warp", s -> gateWarp(p, hide(p, "warp", s)))
                 .sub("setwarp", s -> gateSetWarp(p, hide(p, "setwarp", s)))
                 .sub("delwarp", s -> gateDelWarp(p, hide(p, "delwarp", s)))
-                .sub("warps", s -> hide(p, "warps", s).playerOnly().executes(ctx -> p.gates(g -> g.warps(ctx.player()), ctx.player())))
+                .sub("warps", s -> hide(p, "warps", s).playerOnly().executes(ctx -> p.travelList(ctx.player(), TravelGates.Kind.WARP)))
                 .sub("energy", s -> hide(p, "energy", s).playerOnly().executes(ctx -> p.gates(g -> g.energy(ctx.player()), ctx.player())))
+                .sub("spawn", s -> hide(p, "spawn", s).playerOnly().executes(ctx -> p.spawnCommand(ctx.player())))
+                .sub("setspawn", s -> hide(p, "setspawn", s).playerOnly().arg(spawnPoint(p)).arg(spawnAction(p)).executes(ctx -> p.setSpawnCommand(ctx.player(), ctx.input("point"), ctx.input("action"))))
+                .sub("door", s -> hide(p, "door", s).playerOnly().arg(Arg.word("name").optional())
+                        .executes(ctx -> p.run(ctx.player(), args("door", ctx.get("name")))))
                 .sub("import", s -> hide(p, "import", s).permission("vystormportals.admin").arg(Arg.choice("source", "huskhomes"))
                         .executes(ctx -> p.importHuskHomes(ctx.sender())))
                 .build();
@@ -1289,17 +1750,64 @@ public final class PortalsPlugin extends JavaPlugin implements Listener {
     private static CommandSpec.Builder gateDelWarp(PortalsPlugin p, CommandSpec.Builder s) {
         return s.playerOnly().arg(warpName(p)).executes(ctx -> p.gates(g -> g.deleteWarp(ctx.player(), ctx.get("warp")), ctx.player()));
     }
+    /**
+     * The other plugin that names the root command {@code label} (or an alias of it) in its plugin.yml, or null. The
+     * descriptions are read, not the command map: a plugin that enables after Portals has not registered its commands
+     * yet, but its plugin.yml is known from load on (review fix).
+     */
+    String foreignOwner(String label) {
+        for (org.bukkit.plugin.Plugin other : getServer().getPluginManager().getPlugins()) {
+            if (other == this) continue;
+            Map<String, Map<String, Object>> commands = other.getDescription().getCommands();
+            if (commands == null) continue;
+            for (var entry : commands.entrySet()) {
+                if (entry.getKey().equalsIgnoreCase(label)) return other.getName();
+                Object aliases = entry.getValue() == null ? null : entry.getValue().get("aliases");
+                if (aliases instanceof String alias && alias.equalsIgnoreCase(label)) return other.getName();
+                if (aliases instanceof List<?> list && list.stream().anyMatch(a -> label.equalsIgnoreCase(String.valueOf(a)))) return other.getName();
+            }
+        }
+        return null;
+    }
+    /** {@code /spawn} and {@code /vportal spawn} (1.28.0). */
+    void spawnCommand(Player player) {
+        if (gates == null) say(player, PortalSwitches.OFF);
+        else gates.spawn(player);
+    }
+    void setSpawnCommand(Player player) { setSpawnCommand(player, null, null); }
+    /** {@code /setspawn [first [clear]]} (1.28.0): the spawn, or the first-join spawn, or clear the first-join spawn. */
+    void setSpawnCommand(Player player, String point, String action) {
+        if (gates == null) { say(player, PortalSwitches.OFF); return; }
+        boolean first = point != null && point.equalsIgnoreCase("first");
+        if (point != null && !first || action != null && !(first && action.equalsIgnoreCase("clear"))) { say(player, "gate.setspawn-usage"); return; }
+        TravelGates.Msg msg = !first ? gates.setSpawnMsg(player) : action == null ? gates.setSpawnMsg(player, SpawnPoints.Kind.FIRST) : gates.clearFirstSpawnMsg(player);
+        say(player, msg.key(), msg.args());
+    }
+    /** {@code first} for /setspawn (1.28.0). */
+    private static Arg<String> spawnPoint(PortalsPlugin p) {
+        return Arg.word("point").optional().suggests((ctx, prefix) -> "first".startsWith(prefix.toLowerCase(Locale.ROOT)) ? List.of("first") : List.of());
+    }
+    /** {@code clear} after /setspawn first (1.28.0). */
+    private static Arg<String> spawnAction(PortalsPlugin p) {
+        return Arg.word("action").optional().suggests((ctx, prefix) -> "clear".startsWith(prefix.toLowerCase(Locale.ROOT)) ? List.of("clear") : List.of());
+    }
+    /** Short root commands /spawn and /setspawn (spawn.short-commands, 1.28.0). */
+    static List<CommandSpec> spawnCommands(PortalsPlugin p) {
+        return List.of(
+                hide(p, "spawn", CommandSpec.command("spawn")).playerOnly().executes(ctx -> p.spawnCommand(ctx.player())).build(),
+                hide(p, "setspawn", CommandSpec.command("setspawn")).playerOnly().arg(spawnPoint(p)).arg(spawnAction(p)).executes(ctx -> p.setSpawnCommand(ctx.player(), ctx.input("point"), ctx.input("action"))).build());
+    }
     /** Short root commands /home, /sethome, /delhome, /homes, /warp, /setwarp, /delwarp, /warps (travel-gates.short-commands). */
     static List<CommandSpec> gateCommands(PortalsPlugin p) {
         return List.of(
                 gateHome(p, hide(p, "home", CommandSpec.command("home"))).build(),
                 gateSetHome(p, hide(p, "sethome", CommandSpec.command("sethome"))).build(),
                 gateDelHome(p, hide(p, "delhome", CommandSpec.command("delhome"))).build(),
-                hide(p, "homes", CommandSpec.command("homes")).playerOnly().executes(ctx -> p.gates(g -> g.homes(ctx.player()), ctx.player())).build(),
+                hide(p, "homes", CommandSpec.command("homes")).playerOnly().executes(ctx -> p.travelList(ctx.player(), TravelGates.Kind.HOME)).build(),
                 gateWarp(p, hide(p, "warp", CommandSpec.command("warp"))).build(),
                 gateSetWarp(p, hide(p, "setwarp", CommandSpec.command("setwarp"))).build(),
                 gateDelWarp(p, hide(p, "delwarp", CommandSpec.command("delwarp"))).build(),
-                hide(p, "warps", CommandSpec.command("warps")).playerOnly().executes(ctx -> p.gates(g -> g.warps(ctx.player()), ctx.player())).build());
+                hide(p, "warps", CommandSpec.command("warps")).playerOnly().executes(ctx -> p.travelList(ctx.player(), TravelGates.Kind.WARP)).build());
     }
     private static Arg<String> portal(PortalsPlugin p, String action) {
         return Arg.word("name").suggests((ctx, prefix) -> p.complete(ctx.player(), action, prefix));

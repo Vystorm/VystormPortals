@@ -16,6 +16,10 @@ errors:
   whole-number: "Enter a whole number instead of {0}."
   warmup: "Warmup must be between 0 and 200 ticks."
   portal-limit: "At most 256 portals are allowed."
+  door-none: "Look at a door (5 blocks at most)."
+  door-taken: "That door is already portal {0}."
+  flat-taken: "That hole is already portal {0}."
+  protected: "You may not build here."
 trip-list: "<yellow>Your itineraries: {0}"
 trip-saved: "<yellow>Saved itinerary {0}."
 trip-deleted: "<yellow>Deleted itinerary {0}."
@@ -64,6 +68,12 @@ untrusted: "<green>{1} may no longer use portal {0}."
 trusted-list: "<gray>Trusted on {0}: <white>{1}"
 trusted-notify: "<aqua>{0} gave you access to portal {1}."
 untrusted-notify: "<gray>{0} took back your access to portal {1}."
+flat-created: "<green>Flat portal {0} created ({1}). Connect it with /vportal link NAME TARGET."
+flat-lit: "<light_purple>Flat portal {0} is lit. <gray>Light a second flat frame within ten minutes to connect them, or use /vportal link {0} TARGET."
+flat-linked: "<light_purple>Flat portal {0} is lit and linked with {1}."
+flat-limit: "<red>You already have {0} flat portals. Remove one with /vportal delete NAME."
+door-created: "<green>Door portal {0} created. <gray>Mark a second door with /vportal door within ten minutes to connect them, or use /vportal link {0} TARGET."
+door-linked: "<green>Door portal {0} created and linked with {1}. <gray>Open the door and walk through."
 menu:
   style: "✦ Style"
   style-lore: "Frame particles, sound and arrival effect of this portal"
@@ -111,6 +121,12 @@ menu:
   create-lore:
     - "<gray>3x3 portal where you stand, facing your view."
     - "<yellow>Click and enter a name"
+  door: "Link door"
+  door-hint: "Look at a door first; the next door you mark is linked with it"
+  door-item: "<yellow>Link the door you look at"
+  door-lore:
+    - "<gray>The next door you mark within ten minutes"
+    - "<gray>is linked with it"
   create-title: "New portal"
   create-question: "Name of the new portal (letters, digits, - and _):"
   create-fallback: "<gray>Create a portal with /vportal create NAME [WIDTH HEIGHT]."
@@ -293,7 +309,7 @@ commands:
       homes:
         name: homes
         aliases: []
-        description: "List your homes"
+        description: "Open the homes and warps menu (or list your homes)"
 
       warp:
         name: warp
@@ -319,7 +335,7 @@ commands:
       warps:
         name: warps
         aliases: []
-        description: "List the warps"
+        description: "Open the homes and warps menu (or list the warps)"
 
       energy:
         name: energy
@@ -331,6 +347,23 @@ commands:
         description: "Copy homes and warps from HuskHomes (admins)"
         args:
           source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "Open a gate to the spawn"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "Set the spawn where you stand (admins)"
+        args:
+          point: "first"
+          action: "clear"
+      door:
+        name: door
+        aliases: []
+        description: "Make the door you look at a portal; the next door you mark is linked with it"
+        args:
+          name: NAME
   home:
     description: "Open a gate to one of your homes"
     aliases: []
@@ -347,7 +380,7 @@ commands:
     args:
       home: "HOME"
   homes:
-    description: "List your homes"
+    description: "Open the homes and warps menu (or list your homes)"
     aliases: []
   warp:
     description: "Open a gate to a warp"
@@ -365,8 +398,17 @@ commands:
     args:
       warp: "WARP"
   warps:
-    description: "List the warps"
+    description: "Open the homes and warps menu (or list the warps)"
     aliases: []
+  spawn:
+    description: "Open a gate to the spawn"
+    aliases: []
+  setspawn:
+    description: "Set the spawn where you stand (admins)"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
 style:
   title: "Style: {name}"
   particle: "Frame particles: {value}"
@@ -494,6 +536,15 @@ gate:
   opened-home: "<light_purple>Home gate ({0}) is open for {1} s. Walk in!"
   opened-warp: "<light_purple>Gate to warp {0} is open for {1} s. Walk in – others can follow."
   closing: "<light_purple>Gate closes in {0} s"
+  opened-spawn: "<light_purple>Gate to the spawn is open for {1} s. Walk in!"
+  spawn-set: "<green>The spawn of the server is now here ({0})."
+  spawn-set-world: "<green>The spawn of world {0} is now here."
+  first-spawn-set: "<green>New players now start here ({0}). <gray>Used while spawn.on-first-join is on."
+  first-spawn-set-world: "<green>New players in world {0} now start here. <gray>Used while spawn.on-first-join is on."
+  first-spawn-cleared: "<yellow>First-join spawn removed: new players go to the spawn."
+  first-spawn-none: "<gray>No first-join spawn is set."
+  moved: "<yellow>Your saved place was blocked; you arrived {0} block(s) higher."
+  setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
 feature-off: "<red>This feature is switched off on this server."
 feature-needs: "<red>This needs “{0}” ({1}), which is switched off on this server."
 feature-names:
@@ -529,6 +580,17 @@ feature-names:
   end-portals-generate-destination-chunks: "Generate End destination chunks"
   travel-gates-warps-permission-per-warp: "Permission per warp"
   rankings: "Rankings"
+  spawn: "Spawn"
+  flat-portals: "Flat portals"
+  doors: "Door portals"
+  spawn-short-commands: "Short commands /spawn and /setspawn"
+  spawn-use-gate: "Spawn through a gate"
+  spawn-energy: "Spawn gate costs energy"
+  spawn-take-others-along: "Spawn gate takes others along"
+  spawn-on-first-join: "Spawn on first join"
+  spawn-on-join: "Spawn on every join"
+  spawn-on-respawn: "Spawn on respawn"
+  doors-view: "View through linked doors"
 features:
   manual-portals: "Own portals: views, travel and the /vportal portal commands"
   trips: "Multi-stop trips over several portals"
@@ -562,6 +624,17 @@ features:
   end-portals-generate-destination-chunks: "Generate the destination chunks of End portals"
   travel-gates-warps-permission-per-warp: "Every warp needs its own permission"
   rankings: "Rankings of portal trips and portals built, for Vystorm Boards (Core 0.67.0 or newer)"
+  spawn: "/spawn and /setspawn: a gate to the server spawn"
+  flat-portals: "Portals lying in a floor or ceiling, also lit from a flat obsidian frame"
+  doors: "Two real doors linked as a portal pair"
+  spawn-short-commands: "Short commands /spawn and /setspawn; needs a restart"
+  spawn-use-gate: "/spawn opens a gate; off: travel at once"
+  spawn-energy: "The spawn gate costs portal energy like a warp"
+  spawn-take-others-along: "The spawn gate takes other players along"
+  spawn-on-first-join: "New players start at the spawn"
+  spawn-on-join: "Every player is sent to the spawn when joining"
+  spawn-on-respawn: "Players without a bed or anchor respawn at the spawn"
+  doors-view: "An open linked door shows the other side"
 placeholder:
   energy: "Portal energy of the player; empty with energy off"
   energy_max: "Highest portal energy"
@@ -581,3 +654,85 @@ rankings:
   built:
     label: "Portals built"
     description: "Portals the player owns"
+travel:
+  entry: "Homes & warps"
+  entry-desc: "Your homes and the warps: open a gate, set or delete"
+  title: "Homes and warps"
+  homes: "Homes ({count}/{max})"
+  warps: "Warps ({count})"
+  set-home: "Set home here"
+  set-home-hint: "Type a name; the home is the place where you stand now"
+  set-warp: "Set warp here"
+  set-warp-hint: "Type a name; the warp is the place where you stand now"
+  name-hint: "name"
+  no-homes: "No homes yet"
+  no-warps: "No warps yet"
+  home-hint: "Open a gate to this home"
+  warp-hint: "Open a gate to this warp"
+  delete: "Delete {name}"
+  delete-home-title: "Delete home?"
+  delete-home-text: "Home {name} will be deleted."
+  delete-warp-title: "Delete warp?"
+  delete-warp-text: "Warp {name} will be deleted for everyone."
+  portals: "Portals"
+  close: "Close"
+  prompt-home-title: "New home"
+  prompt-home: "Name of the home (letters, digits, - and _):"
+  prompt-warp-title: "New warp"
+  prompt-warp: "Name of the warp (letters, digits, - and _):"
+  prompt-failed: "<gray>Type the name with {command}."
+  chest-title: "Homes and warps ({page}/{pages})"
+  home-item: "<green>Home {name}"
+  warp-item: "<aqua>Warp {name}"
+  travel-lore:
+    - "<yellow>Left-click: open a gate"
+  travel-delete-lore:
+    - "<yellow>Left-click: open a gate"
+    - "<gray>Right-click twice: delete"
+  delete-only-lore:
+    - "<gray>You may not use this warp"
+    - "<gray>Right-click twice: delete"
+  armed-lore:
+    - "<red>Right-click again to delete {name}"
+    - "<gray>Any other click keeps it"
+  empty: "<gray>No homes or warps yet"
+  set-home-item: "<green>Set home here"
+  set-home-lore:
+    - "<gray>Your homes: {count}/{max}"
+    - "<yellow>Click and enter a name"
+  set-warp-item: "<aqua>Set warp here"
+  set-warp-lore:
+    - "<gray>For everyone who may use warps"
+    - "<yellow>Click and enter a name"
+  portals-item: "<yellow>Portals"
+  spawn-section: "Spawn"
+  spawn: "Spawn"
+  spawn-hint: "Open a gate to the spawn"
+  set-spawn: "Set spawn"
+  set-spawn-title: "Set the spawn?"
+  set-spawn-text: "The spawn will be where you stand now."
+  spawn-item: "<gold>Spawn"
+  spawn-lore:
+    - "<yellow>Click: open a gate to the spawn"
+  set-spawn-item: "<gold>Set spawn here"
+  set-spawn-lore:
+    - "<gray>For everyone on this server"
+    - "<yellow>Click: the spawn is where you stand"
+  set-first: "First spawn"
+  set-first-hint: "New players start exactly where you stand"
+  set-first-title: "Set the first-join spawn?"
+  set-first-text: "New players will start where you stand now."
+  clear-first: "Clear first"
+  clear-first-title: "Clear the first-join spawn?"
+  clear-first-text: "New players will start at the spawn again."
+  first-item: "<green>First-join spawn"
+  first-lore:
+    - "<gray>Where new players start"
+    - "<yellow>Left-click: set it here"
+  first-lore-set:
+    - "<gray>Set: new players start there"
+    - "<yellow>Left-click: set it here"
+    - "<gray>Right-click: clear it"
+  menu-item: "<green>Homes and warps"
+  menu-item-lore:
+    - "<gray>Open a gate to a home or warp"

@@ -16,10 +16,11 @@ final class NativeNetherViews implements Listener, AutoCloseable {
     private record Request(NetherSurface surface, UUID actor) {}
     private record Job(Request request, NativePortalAccess.Plan plan, PortalPreparation preparation, long started) {}
     private final JavaPlugin plugin;
+    private final PortalView viewsOut;
     private final DestinationChunks chunks;
     private final NativePortalAccess access;
     private final Map<UUID, Search> searches = new HashMap<>();
-    private final Map<UUID, PortalPreview> views = new HashMap<>();
+    private final Map<UUID, PortalView.Window> views = new HashMap<>();
     private final Map<ViewFrame, NetherSurface> destinations = new LinkedHashMap<>();
     private final Map<ViewFrame, Request> queue = new LinkedHashMap<>();
     private final Map<ViewFrame, Long> retryAt = new LinkedHashMap<>();
@@ -28,7 +29,7 @@ final class NativeNetherViews implements Listener, AutoCloseable {
     private boolean warned, unavailable;
 
     private final Vystorm.vystorm_core.API core;
-    NativeNetherViews(JavaPlugin plugin, Vystorm.vystorm_core.API core, DestinationChunks chunks) { this.plugin = plugin; this.core = core; this.chunks = chunks; this.access = new NativePortalAccess(core.compat().world()); }
+    NativeNetherViews(JavaPlugin plugin, Vystorm.vystorm_core.API core, DestinationChunks chunks, PortalView viewsOut) { this.viewsOut = viewsOut; this.plugin = plugin; this.core = core; this.chunks = chunks; this.access = new NativePortalAccess(core.compat().world()); }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void created(PortalCreateEvent event) {
@@ -139,9 +140,9 @@ final class NativeNetherViews implements Listener, AutoCloseable {
         boolean reversed = source.frame().local(eye).z() < 0;
         ViewFrame entry = reversed ? reverse(source.frame()) : source.frame();
         ViewFrame exit = reversed ? reverse(target.frame()) : target.frame();
-        PortalPreview view = views.get(id);
+        PortalView.Window view = views.get(id);
         if (view == null || view.isClosed()) {
-            try { view = new PortalPreview(core, plugin, player); views.put(id, view); }
+            try { view = viewsOut.window(player, Material.BLACK_CONCRETE); views.put(id, view); }
             catch (IllegalStateException busy) { return true; }
         }
         view.upright(entry, exit, eye, source.cells(), tick);

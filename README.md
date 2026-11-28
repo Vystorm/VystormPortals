@@ -2,9 +2,43 @@
 
 Private portal previews, linked travel and saved multi-stop trips for Bukkit servers. Manual portals can be public, private, trusted-player-only or paused for maintenance. Existing Nether/End portal previews, entity transfer, menus and access checks remain available.
 
+## Flat portals (1.28.0)
+
+Portals can lie in a floor or a ceiling. A flat portal is a closed hole of 2 to 8 by 2 to 8 blocks in one layer (all four sides solid, corners free; a floor hole has a solid bottom and open space above it and its rim, so a room never counts; a ceiling hole has open space below):
+
+- **Light it:** build a flat ring of obsidian on the ground or into a ceiling and right-click its inside with flint and steel (permission `vystormportals.flat`, at most `flat-portals.max-per-player` each, default 4). No fire is placed; the portal is named `flat-1`, `flat-2` and so on. A second frame lit by the same player within ten minutes is linked with the first, so two frames anywhere (also in the Nether) form a pair.
+- **Or create it:** `/vportal create NAME` while you look down at the bottom of the hole makes a floor portal, while you look up into it a ceiling portal. Without a closed hole in view the command makes an upright portal as before.
+- **Look:** a swirling purple Nether portal surface lies at three quarters of the hole's height, seen from above and below (block displays: no collision, never saved with the world, not breakable, untouched by block updates). From above you see the other side through it (client-only blocks like every portal view).
+- **Use:** fall into a floor portal, jump or fly up into a ceiling portal. You come out beside a floor portal (on the middle of one side, facing away), below a ceiling portal on the first floor within 8 blocks, or at the foot of an upright portal; your falling speed is dropped and you take no fall damage. Flat portals always travel at once (nobody can wait inside a hole). Items, mobs and vehicles of public portals travel too and lie still where they arrive.
+- Flat portals link with upright and door portals like any portal (`/vportal link`, the menu); styles, opening hours, trust and pause apply. Filling one cell of the hole switches the portal off until it is open again; breaking the frame does too. Switch: `flat-portals.enabled`.
+
+## Door portals (1.28.0)
+
+`/vportal door [NAME]` while you look at a door (wooden, iron, copper; both halves of a double door count; no trapdoors or fence gates), or the "Link door" button of the portal menu, makes it a portal; the next door you mark within ten minutes is linked with it. While a linked door is open, everybody who may use the portal and walks through it comes out of the other door, walking forward. A closed door is an ordinary door, and players who may not use the portal just walk through. With `doors.view` the open doorway shows the other side (client-only blocks behind the door; the door itself and the wall stay real). Needs `vystormportals.create`. Switch: `doors.enabled`.
+
+## Spawn (1.28.0)
+
+`/spawn` opens a travel gate to the spawn (like `/warp`: cooldown, and with portal energy on the energy of a warp; it does not need `travel-gates.enabled`), `/setspawn` sets the spawn where you stand. Both also as `/vportal spawn` and `/vportal setspawn`, and as buttons in the "Homes and warps" menu. Until `/setspawn` is used, `/spawn` leads to the world's own spawn point. If another plugin already has `/spawn` or `/setspawn`, Portals leaves that command alone and says so in the console; `/vportal spawn` always works.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `spawn.enabled` | true | The spawn part |
+| `spawn.scope` | server | `server`: one spawn; `world`: one per world, `/spawn` leads to the spawn of the world you are in |
+| `spawn.short-commands` | true | Register `/spawn` and `/setspawn` (restart) |
+| `spawn.use-gate` | true | false: travel at once, without a gate (cooldown and energy stay) |
+| `spawn.energy` | true | The spawn gate costs portal energy like a warp |
+| `spawn.take-others-along` | true | Others with `vystormportals.spawn` may use your spawn gate |
+| `spawn.on-first-join` | false | New players start at the spawn |
+| `spawn.on-join` | false | Every join goes to the spawn |
+| `spawn.on-respawn` | false | Players without a bed or anchor respawn at the spawn |
+
+Permissions: `vystormportals.spawn` (everyone), `vystormportals.spawn.set` (op). The spawn points are stored in `spawn.yml`. `/setspawn first` sets a separate first-join spawn (`/setspawn first clear` removes it): with `spawn.on-first-join` on, new players start there, else at the spawn. Every arrival is exact (position, yaw and pitch as saved, also on carpets, slabs and paths); only a really unsafe spot is refused or, when built over, raised up to three blocks with a message.
+
+Travel gates can also look like a door: `travel-gates.look: door` (default `portal`) shows a door (`travel-gates.door-block`, default dark oak) in the wall or standing free, which swings open when you come within 3.5 blocks.
+
 ## Home and warp gates (1.21.0)
 
-`/home [NAME]` and `/warp NAME` open a door-sized (1×2) portal in the wall in front of you, or free standing when there is no wall, that shows the destination. Walk into it within 10 seconds to travel; then the gate breaks down. Home gates are only for you, warp gates take friends along. `/sethome`, `/delhome`, `/homes`, `/setwarp`, `/delwarp` (admins) and `/warps` manage the places; every command also works as `/vportal home` and so on. Optional portal energy (`travel-gates.energy.enabled`) recharges over time, and longer trips or trips into another world cost more. Settings are under `travel-gates`. Permissions are `vystormportals.home`, `vystormportals.warp`, `vystormportals.warp.manage`, `vystormportals.homes.N` and `vystormportals.energy.bypass`.
+`/home [NAME]` and `/warp NAME` open a door-sized (1×2) portal in the wall in front of you, or free standing when there is no wall, that shows the destination. Walk into it within 10 seconds to travel; then the gate breaks down. Home gates are only for you, warp gates take friends along. `/sethome`, `/delhome`, `/setwarp` and `/delwarp` (admins) manage the places; `/homes` and `/warps` open the "Homes and warps" menu (also in the portal menu and in `/vmenu`), where a click opens the gate and homes and warps are set or deleted without typing (with `menu.enabled: false` they print the list in chat). Every command also works as `/vportal home` and so on. Optional portal energy (`travel-gates.energy.enabled`) recharges over time, and longer trips or trips into another world cost more. Settings are under `travel-gates`. Permissions are `vystormportals.home`, `vystormportals.warp`, `vystormportals.warp.manage`, `vystormportals.homes.N` and `vystormportals.energy.bypass`.
 
 ## Portal designer (1.18.0)
 
@@ -30,7 +64,7 @@ These are explicit temporary direct legs between accessible portals; they do not
 
 ## Installation and existing features
 
-Install Vystorm Core **0.66.0+**, then `VystormPortals-<version>.jar` (for this release `VystormPortals-1.25.0.jar`) in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Folia is unsupported.
+Install Vystorm Core **0.66.0+**, then `VystormPortals-<version>.jar` (for this release `VystormPortals-1.28.0.jar`) in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Folia is unsupported.
 
 ## Feature switches (1.24.0)
 
@@ -40,6 +74,31 @@ Every feature has its own on/off switch in `config.yml`, listed with a one-line 
 - New in 1.26.0: `rankings.enabled` (the rankings `portals:travels` and `portals:built` and the trip counting for them, see below).
 - Already there: `end-portals.enabled`, `nether-portals.enabled`, `entity-travel.enabled`, `menu.enabled`, `trust.enabled`, `opening-hours.enabled`, `travel-gates.enabled`, `travel-gates.energy.enabled`, and the declared `instant-travel`, `end-portals.gateways`, `end-portals.return-view`, `entity-travel.objects|projectiles|mobs|vehicles`, `trust.player-menu`, `travel-gates.short-commands`, `travel-gates.warps.take-others-along`.
 - Older keys that now also show in `/vadmin features`: `nether-portals.prepare-counterpart`, `end-portals.prepare-arrival-platform`, `end-portals.generate-destination-chunks`, `travel-gates.warps.permission-per-warp`.
+
+### The parts and their switches (1.28.0)
+
+Each part can be switched off on its own; a switched-off part answers "This feature is switched off on this server.", leaves tab completion, help and the menus, does no work and keeps its saved data. A server that only wants `/spawn` switches everything else off.
+
+| Part | Switch | Needs |
+| --- | --- | --- |
+| Own portals (`/vportal create`, views, travel) | `manual-portals.enabled` | |
+| Flat portals | `flat-portals.enabled` | own portals |
+| Door portals | `doors.enabled` (view: `doors.view`) | own portals |
+| Entity travel | `entity-travel.enabled` (+ objects, projectiles, mobs, vehicles) | own portals |
+| Portal menu | `menu.enabled` | own portals |
+| Trusted players | `trust.enabled`, `trust.player-menu` | own portals |
+| Multi-stop trips | `trips.enabled` | own portals |
+| Portal designer (styles) | `designer.enabled` | own portals |
+| Maintenance (pause) | `maintenance.enabled` | |
+| Opening hours | `opening-hours.enabled` | |
+| Home and warp gates | `travel-gates.enabled`, `travel-gates.homes.enabled`, `travel-gates.warps.enabled` | |
+| Portal energy | `travel-gates.energy.enabled` (off by default) | |
+| Spawn | `spawn.enabled` | |
+| Nether and End portal views | `nether-portals.enabled`, `end-portals.enabled`, `end-portals.gateways` | |
+| Instant travel | `instant-travel` | |
+| HuskHomes import | `import.enabled` | |
+| Rankings | `rankings.enabled` | |
+| Tutorial | `tutorial.enabled` (restart) | |
 
 A command of a switched-off feature answers "This feature is switched off on this server."; it disappears from tab completion and help at once (also `/home` and `/warp` with their switch) and comes back when the switch is on again. Saved portals, trips, styles, hours, homes, warps and energy stay.
 

@@ -25,6 +25,24 @@ class PortalStoreTest {
 
     @TempDir Path directory;
 
+    /** 1.28.0: flat and door portals keep their shape; upright ones write no shape key, so the file stays as before. */
+    @Test void givenFlatDoorAndUprightPortals_whenSavedAndLoaded_thenShapesStayAndUprightWritesNoKey() throws Exception {
+        UUID world = UUID.randomUUID(), owner = UUID.randomUUID();
+        Map<String, Portal> portals = new HashMap<>();
+        portals.put("floor", new Portal("floor", owner, new FlatPortals.Hole(0, 64, 0, 3, 2).frame(world), "door", true, 0, java.util.Set.of(), false, Portal.Shape.FLOOR));
+        portals.put("door", new Portal("door", owner, new ViewFrame(world, new Point3(5.5, 64, 5.5), 1, .5, 2), "floor", true, 0, java.util.Set.of(), false, Portal.Shape.DOOR));
+        portals.put("up", new Portal("up", owner, new ViewFrame(world, new Point3(9.5, 64, 9.5), 0, 1.5, 3), null, true, 0));
+        Path file = directory.resolve("shapes.yml");
+        new PortalStore(file).save(portals);
+        Map<String, Portal> loaded = new PortalStore(file).load();
+        assertEquals(Portal.Shape.FLOOR, loaded.get("floor").shape());
+        assertEquals(Portal.Shape.DOOR, loaded.get("door").shape());
+        assertEquals(Portal.Shape.UPRIGHT, loaded.get("up").shape());
+        assertEquals(portals.get("floor"), loaded.get("floor"));
+        String text = Files.readString(file);
+        assertEquals(2, text.split("shape:", -1).length - 1, text);
+    }
+
     @Test
     void givenPortalsInDifferentWorldsWhenSavingAndLoadingThenPreservesGeometryOwnershipAccessWarmupAndLinks() throws Exception {
         PortalStore store = store();
