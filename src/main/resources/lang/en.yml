@@ -1,3 +1,15 @@
+area-flag:
+  portals-use: "Portal travel"
+  portals-use-desc: "Denying this flag prevents players from travelling through manual portals in this area."
+  portals-create: "Portal creation and linking"
+  portals-create-desc: "Denying this flag prevents players from creating or linking portals in this area."
+  entity-travel: "Entity travel"
+  entity-travel-desc: "Denying this flag prevents items, mobs, projectiles and vehicles from travelling through portals in this area."
+  travel-gates: "Travel gates"
+  travel-gates-desc: "Denying this flag prevents players from teleporting through travel gates in this area."
+  teleport-commands: "Teleport commands"
+  teleport-commands-desc: "Denying this flag prevents players from starting /home, /warp or /spawn in this area."
+
 errors:
   unknown-portal: "Unknown portal: {0} <gray>See /vportal list."
   not-owner: "This portal does not belong to you."
@@ -341,6 +353,12 @@ commands:
         name: energy
         aliases: []
         description: "Show your portal energy"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Gate upgrades: show them, or buy the next level of size, build-time or open-time"
+        args:
+          track: "TRACK"
       import:
         name: import
         aliases: []
@@ -532,10 +550,12 @@ gate:
   refunded: "<gray>The gate was not used: {0} portal energy returned."
   vehicle: "<red>Get out of your vehicle first."
   cooldown: "<red>Wait {0} s before opening another gate."
-  no-room: "<red>No room for a gate: stand in front of a wall or a free space 1 block wide and 2 high."
+  no-room: "<red>No room for a gate: stand in front of a wall or a free space 1 block wide and 2 high, or look down at a free floor."
   opened-home: "<light_purple>Home gate ({0}) is open for {1} s. Walk in!"
   opened-warp: "<light_purple>Gate to warp {0} is open for {1} s. Walk in – others can follow."
   closing: "<light_purple>Gate closes in {0} s"
+  forming: "<light_purple>The gate ({0}) is forming: {1} s."
+  forming-bar: "<light_purple>Gate forms in {0} s"
   opened-spawn: "<light_purple>Gate to the spawn is open for {1} s. Walk in!"
   spawn-set: "<green>The spawn of the server is now here ({0})."
   spawn-set-world: "<green>The spawn of world {0} is now here."
@@ -591,6 +611,10 @@ feature-names:
   spawn-on-join: "Spawn on every join"
   spawn-on-respawn: "Spawn on respawn"
   doors-view: "View through linked doors"
+  travel-gates-upgrades: "Gate upgrades"
+  travel-gates-return: "Walk back through gates"
+  travel-gates-floor-gates: "Gates in the floor"
+  travel-gates-entities: "Mobs and items pass gates"
 features:
   manual-portals: "Own portals: views, travel and the /vportal portal commands"
   trips: "Multi-stop trips over several portals"
@@ -635,6 +659,20 @@ features:
   spawn-on-join: "Every player is sent to the spawn when joining"
   spawn-on-respawn: "Players without a bed or anchor respawn at the spawn"
   doors-view: "An open linked door shows the other side"
+  travel-gates-upgrades: "Players improve their gates for experience levels: size, forming time, open time"
+  travel-gates-return: "A gate has a second gate at the destination to walk back through"
+  travel-gates-floor-gates: "Looking down opens the gate in the floor ahead"
+  travel-gates-entities: "Mobs, animals and items pass open gates; hunting mobs follow"
+upgrade:
+  track-size: "Gate size"
+  track-build-time: "Forming time"
+  track-open-time: "Open time"
+  bought: "<green>{0} improved: now {1}. <gray>({2} levels)"
+  maxed: "<gray>{0} is at its highest level."
+  too-few: "<red>{0}: the next level costs {1} experience levels, you have {2}."
+  unknown: "<red>No upgrade called {0}. <gray>Use size, build-time or open-time."
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>({3} levels, /vportal upgrades)"
+  line-max: "<gray>{0}: <white>{1}</white> (highest level)"
 placeholder:
   energy: "Portal energy of the player; empty with energy off"
   energy_max: "Highest portal energy"
@@ -720,6 +758,34 @@ travel:
     - "<yellow>Click: the spawn is where you stand"
   set-first: "First spawn"
   set-first-hint: "New players start exactly where you stand"
+  upgrades: "Gate upgrades (your levels: {levels})"
+  upgrade-size: "Gate size: {now} → {next} ({cost} levels)"
+  upgrade-size-max: "Gate size: {now} (highest level)"
+  upgrade-size-hint: "A bigger gate: room for animals and for several at once"
+  upgrade-size-lore:
+    - "<gray>A bigger gate: room for animals and for several at once"
+    - "<yellow>Click: buy the next level"
+  upgrade-build-time: "Forming time: {now} s → {next} s ({cost} levels)"
+  upgrade-build-time-max: "Forming time: {now} s (highest level)"
+  upgrade-build-time-hint: "The gate forms faster"
+  upgrade-build-time-lore:
+    - "<gray>The gate forms faster"
+    - "<yellow>Click: buy the next level"
+  upgrade-open-time: "Open time: {now} s → {next} s ({cost} levels)"
+  upgrade-open-time-max: "Open time: {now} s (highest level)"
+  upgrade-open-time-hint: "The gate stays open longer"
+  upgrade-open-time-lore:
+    - "<gray>The gate stays open longer"
+    - "<yellow>Click: buy the next level"
+  upgrade-title: "Buy this upgrade?"
+  upgrade-text: "It costs {cost} experience levels."
+  upgrades-item: "<green>Gate upgrades"
+  upgrades-lore:
+    - "<gray>Your levels: {levels}"
+    - "<yellow>Click: size, forming time, open time"
+  upgrades-title: "Gate upgrades"
+  upgrades-levels: "<green>Your experience levels: {levels}"
+  upgrades-back: "<yellow>Back"
   set-first-title: "Set the first-join spawn?"
   set-first-text: "New players will start where you stand now."
   clear-first: "Clear first"

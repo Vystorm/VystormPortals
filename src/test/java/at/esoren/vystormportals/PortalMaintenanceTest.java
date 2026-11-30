@@ -98,6 +98,25 @@ class PortalMaintenanceTest {
         }
     }
 
+    @Test void denyingTheSecondEndpointLeavesBothPortalsUnlinked() throws Exception {
+        Portal a = portal("a", null);
+        Portal b = new Portal("b", owner, new ViewFrame(worldId, new Point3(30,64,0),0,1.5,3), null, true, 0);
+        PortalsPlugin plugin = plugin(Map.of("a", a, "b", b));
+        Server server = mock(Server.class);
+        doReturn(server).when(plugin).getServer();
+        when(server.getWorld(worldId)).thenReturn(mock(World.class));
+        Player player = player(owner, true, true);
+        plugin.flags = (key, actor, at, tell) -> {
+            assertEquals(PortalFlags.Key.CREATE, key);
+            assertSame(player, actor);
+            assertTrue(tell);
+            return at.getBlockX() != 30;
+        };
+        plugin.run(player, "link", "a", "b");
+        assertEquals(Map.of("a", a, "b", b), plugin.portals());
+        assertFalse(java.nio.file.Files.exists(directory.resolve("portals.yml")));
+    }
+
     @Test void pausedRoutesDoNotAskForEntitiesOrWorlds() throws Exception {
         Portal a=portal("a","b"),b=portal("b","a").pause(true);
         PortalsPlugin plugin=mock(PortalsPlugin.class);
@@ -179,6 +198,7 @@ class PortalMaintenanceTest {
 
     private PortalsPlugin plugin(Map<String,Portal> portals) throws Exception {
         PortalsPlugin plugin=mock(PortalsPlugin.class,CALLS_REAL_METHODS);
+        plugin.flags = PortalFlags.NONE;
         doReturn(new YamlConfiguration()).when(plugin).getConfig();
         doReturn(Logger.getLogger("maintenance-test")).when(plugin).getLogger();
         set(plugin,"portals",portals);set(plugin,"store",new PortalStore(directory.resolve("portals.yml")));

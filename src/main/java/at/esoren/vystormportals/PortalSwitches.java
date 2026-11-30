@@ -36,7 +36,9 @@ final class PortalSwitches {
     /** 1.28.0: two real doors linked as a portal pair. Needs manual-portals.enabled. */
     static final String DOORS = "doors.enabled";
     /** Switches added after 1.24.0. */
-    static final List<String> LATER = List.of(RANKINGS, SPAWN, FLAT, DOORS);
+    /** 1.29.0: gate upgrades bought with experience levels (size, forming time, open time). */
+    static final String UPGRADES = "travel-gates.upgrades.enabled";
+    static final List<String> LATER = List.of(RANKINGS, SPAWN, FLAT, DOORS, UPGRADES);
 
     static final List<String> NEW = List.of(MANUAL, TRIPS, DESIGNER, MAINTENANCE, HOMES, WARPS, IMPORT, WORLD_LINKS, TUTORIAL);
     /** Switches named enabled before 1.24.0. */
@@ -48,7 +50,8 @@ final class PortalSwitches {
             "travel-gates.short-commands", "travel-gates.warps.take-others-along",
             "nether-portals.prepare-counterpart", "end-portals.prepare-arrival-platform", "end-portals.generate-destination-chunks",
             "travel-gates.warps.permission-per-warp", WORLD_LINKS, "spawn.short-commands", "spawn.use-gate", "spawn.energy",
-            "spawn.take-others-along", "spawn.on-first-join", "spawn.on-join", "spawn.on-respawn", "doors.view");
+            "spawn.take-others-along", "spawn.on-first-join", "spawn.on-join", "spawn.on-respawn", "doors.view",
+            "travel-gates.return", "travel-gates.floor-gates", "travel-gates.entities");
     /** Read only at startup: the short root commands are registered once, the tutorial too. */
     static final List<String> RESTART = List.of("travel-gates.short-commands", TUTORIAL, "spawn.short-commands");
 

@@ -15,6 +15,7 @@ import static org.mockito.Mockito.*;
 class InstantManualTravelTest {
     @Test void crossingTeleportsInTheSameEventWithoutMovingPlayerBackOrQueueing() throws Exception {
         PortalsPlugin plugin = mock(PortalsPlugin.class, CALLS_REAL_METHODS);
+        plugin.flags = PortalFlags.NONE;
         Server server = mock(Server.class); World world = mock(World.class); Player player = mock(Player.class);
         UUID worldId = UUID.randomUUID(), playerId = UUID.randomUUID();
         when(world.getUID()).thenReturn(worldId); when(player.getUniqueId()).thenReturn(playerId);
@@ -40,6 +41,13 @@ class InstantManualTravelTest {
         set(plugin, "portals", Map.of("source", source, "target", target));
         for (String field : List.of("views", "pending", "corrections", "cooldown")) set(plugin, field, new HashMap<>());
         PlayerMoveEvent event = new PlayerMoveEvent(player, from, to);
+        plugin.flags = mock(PortalFlags.class);
+        plugin.move(event);
+        verify(plugin.flags).allowed(PortalFlags.Key.USE, player, new Location(world,.5,64,.5), false);
+        assertEquals(to, event.getTo());
+        verify(player, never()).teleport(any(Location.class), any(PlayerTeleportEvent.TeleportCause.class));
+
+        plugin.flags = PortalFlags.NONE;
         plugin.move(event);
         verify(player).teleport(any(Location.class), eq(PlayerTeleportEvent.TeleportCause.PLUGIN));
         verify(player).setVelocity(new Vector(0,0,.2));

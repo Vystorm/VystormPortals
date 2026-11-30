@@ -28,6 +28,8 @@ permissions:
     default: false
   vystormportals.spawn:
     default: true
+  vystormportals.upgrades:
+    default: true
   vystormportals.spawn.set:
     default: op
   vystormportals.flat:

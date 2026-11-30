@@ -185,6 +185,7 @@ final class PortalTrips implements Listener {
                     plugin.say(player, "trip-origin", origin.id());
                     return;
                 }
+        if (!plugin.mayDepart(player, origin, true)) return;
         active.put(player.getUniqueId(), new Journey(preview, at, now));
         plugin.say(player, "trip-started", preview.trip().id());
     }
@@ -224,6 +225,10 @@ final class PortalTrips implements Listener {
             if (!world.isChunkLoaded(arrival.getBlockX()>>4, arrival.getBlockZ()>>4)) continue;
             if (!plugin.safe(arrival, player.getHeight())) {
                 cancel(player, "trip-unsafe");
+                continue;
+            }
+            if (!plugin.mayDepart(player, journey.preview.portals().get(journey.next - 1), false)) {
+                cancel(player, null);
                 continue;
             }
             boolean travelled;

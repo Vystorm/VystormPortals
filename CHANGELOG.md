@@ -1,3 +1,28 @@
+## 1.29.0 — not released yet
+
+- Walk back: every home, warp and spawn gate now has a second gate at the destination, right behind the spot where you arrive. Turn round and walk into it to go back while the gate is open; a home gate no longer closes when you use it. Opening a new gate closes your old one, so one home never has more than one open gate. Coming back costs no portal energy. `travel-gates.return: false` makes gates one-way as before.
+- Gates now take 5 seconds to form: the outline grows and the action bar counts down, then you can walk in. The gate stays open for `lifetime-seconds` after it has formed.
+- Floor gates: look down while you type `/home`, `/warp` or `/spawn` and the gate lies in the floor in front of you; step onto it to travel. Switch `travel-gates.floor-gates`.
+- Mobs and animals use gates: mobs, animals, items, arrows and empty minecarts or boats that get into an open gate come out at its other end, also at home gates (`travel-gates.entities`). A mob that hunts you when you walk in follows you through and keeps hunting you on the other side. On Paper and its forks it walks to the gate; on Spigot a hunter within 12 blocks follows after the time it would need to walk there. A mob that fights somebody right in front of a gate stays where it is.
+- Hunting mobs also follow you through your own portals, private ones included (only the mobs that hunted the player who went through). Animals you hold on a lead now arrive with you through gates and portals; before, the lead broke. A leashed animal no longer travels through a portal on its own.
+- Gate upgrades: players spend experience levels on bigger gates (1×2, 2×2, 2×3, 3×3), a shorter forming time (5 seconds down to 1) and a longer open time (up to 20 seconds more), in a new section of the "Homes and warps" menu, in a chest for servers without screens, or with `/vportal upgrades [size|build-time|open-time]`. Every step and price is a list under `travel-gates.upgrades` in config.yml; players in creative mode pay nothing. New permission `vystormportals.upgrades` (everyone), new file `upgrades.yml`, switch `travel-gates.upgrades.enabled`.
+- Portal energy is now written to `energy.yml` every few seconds and when the server stops, instead of on every gate, so opening a gate no longer writes a file during the game tick.
+- With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Protect's area menu to control manual portal travel, portal creation and linking, entity travel, travel gate entry, and where players can start /home, /warp or /spawn. Without these integrations, portals and commands work as before. Core 0.66.0 remains the minimum.
+- Still runs with Vystorm Core 0.66.0 or newer.
+
+## 1.28.2 — 2026-11-28
+
+- Portal views no longer jump while you move. Before, the view was worked out again from your exact eye position on every step, so blocks along the edges of what you see through the opening switched between the other side, the dark wall and your own world, and the back wall moved forwards and back as the view got bigger or smaller. Now the space a portal shows is fixed for each portal: a block that is shown keeps its block while you walk, new blocks are only added at the edges, and blocks are only taken away once they are clearly out of sight. Turning your head changes nothing, and standing still sends nothing once the view is complete. The view now always shows 10 blocks of the other side with the dark wall behind them (14 blocks with `views.shell: false`); before it showed up to 15 when you stood further away and fewer when you came close.
+- Blocks at the edge of the opening now show the other side instead of the dark wall, so the dark wall only appears where the copied space really ends.
+- Still runs with Vystorm Core 0.66.0 or newer.
+
+## 1.28.1 — 2026-11-28
+
+- Portal views are closed in black now: what you see through a portal is copied from the other side up to 16 blocks deep, and where that copy ended your own world showed through behind it, beside it and along the edges of the opening. Now a client-only wall closes the copied space there (a back wall at the depth limit and walls along the edges of what you can see through the opening), so the view looks like a dark room into the other side. Air of the other side stays air; only the player who looks sees the wall, and nothing in the world changes. This works for manual, door, flat and travel gate portals and the Nether, End and gateway views. New settings `views.shell` (on) and `views.shell-block` (`BLACK_CONCRETE`, any full block). When you stand very close to a big portal the view is a little less deep, so that it stays within the 4096 blocks one view may have.
+- Fixed: portals with an even width (2, 4, 6 or 8 blocks wide, `/vportal create NAME 2 3`) sat half a block beside their opening: the view showed your own world in a strip on one side and you came out half a block off centre. New portals sit on their opening, and portals saved by older versions are moved onto it once at the first start (one line in the console says how many).
+- Known: with Vystorm AntiXray 0.2.0 the part of a portal view that lies below the ground around the portal (for example a cave or a lower floor on the other side) stays plain stone, because AntiXray hides those blocks from the player. This needs a fix in AntiXray.
+- Still runs with Vystorm Core 0.66.0 or newer.
+
 ## 1.28.0 — 2026-11-27
 
 This version also contains the unreleased 1.27.0 below.

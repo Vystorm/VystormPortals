@@ -10,30 +10,50 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
 /**
- * Today's {@link PortalView.Window}: Core {@code BlockView} fake blocks for one viewer, with a per-view sampling cache;
- * every tick drains at most 512 visible/restore changes.
+ * Today's {@link PortalView.Window}: Core {@code BlockView} fake blocks for one viewer; every tick drains at most 512
+ * visible/restore changes. 1.28.2: the cells come from a {@link StableView} fixed per portal pair (fixed depth, the
+ * shell on fixed cells, hysteresis when the viewer moves), so a shown cell keeps its block while the viewer moves.
  */
 final class PortalPreview implements PortalView.Window {
     private final Vystorm.vystorm_core.visual.VisualsInterface visuals;
     private final Vystorm.vystorm_core.packet.ClientBiomesInterface biomeViews;
     static final int BLOCK_BUDGET = 512;
     static final int VIEW_DEPTH = 16;
+    /** Cells copied to each side of the opening (Core's projection radius). */
+    static final int RADIUS = 8;
+    /** Ticks between two reads of the copied blocks (changes at the destination show up within this time). */
+    static final int REFRESH = 10;
     private final Plugin owner;
     private final Player player;
     private final BlockView view;
-    private Object entry, exit;
+    private Object key;
     private Point3 eye;
-    private Object aperture = Set.of();
     private long sampled = Long.MIN_VALUE;
+    private StableView lattice;
+    /** Opening and rim cells: always sent, never part of the lattice. */
+    private Map<BlockPosition, BlockData> fixed = Map.of();
+    /** Lattice cells sent at the last sample (hysteresis input). */
+    private Set<BlockPosition> shown = Set.of();
+    /** Copied destination blocks by cell, read again every {@link #REFRESH} ticks. */
+    private final Map<BlockPosition, BlockData> copied = new HashMap<>();
+    /** Cells whose source block was not loaded at the last read (dark until the next refresh). */
+    private final Set<BlockPosition> missing = new HashSet<>();
+    private Set<BlockPosition> biomeQuarts = Set.of();
+    private org.bukkit.block.structure.StructureRotation rotation;
     private Map<BlockPosition, BlockData> desired = Map.of();
     private final Material rim;
+    /** 1.28.1: the block of the dark shell (config views.shell-block), asked at every sampling; null = no shell. */
+    private final java.util.function.Supplier<Material> shell;
 
     PortalPreview(Vystorm.vystorm_core.API core, Plugin owner, Player player) { this(core, owner, player, Material.BLACK_CONCRETE); }
 
     /** {@code rim}: block of the client-only rim around the opening (travel gates use a portal-like frame); null = no rim. */
-    PortalPreview(Vystorm.vystorm_core.API core, Plugin owner, Player player, Material rim) {
+    PortalPreview(Vystorm.vystorm_core.API core, Plugin owner, Player player, Material rim) { this(core, owner, player, rim, () -> null); }
+
+    /** {@code shell}: the block that closes the view where the copied destination ends ({@link ViewShell}); null = none. */
+    PortalPreview(Vystorm.vystorm_core.API core, Plugin owner, Player player, Material rim, java.util.function.Supplier<Material> shell) {
         this.visuals = core.particle().visuals(); this.biomeViews = core.packages().clientBiomes();
-        this.owner = owner; this.player = player; this.rim = rim; view = visuals.open(owner, player);
+        this.owner = owner; this.player = player; this.rim = rim; this.shell = shell; view = visuals.open(owner, player);
     }
     @Override public boolean isClosed() { return view.isClosed(); }
     @Override public boolean covers(BlockPosition p) { return view.covers(p); }
@@ -48,19 +68,17 @@ final class PortalPreview implements PortalView.Window {
     /** An upright opening whose own cells show the given blocks (air, or 1.28.0 the door of a door-look travel gate). */
     @Override public void gate(ViewFrame entrance, ViewFrame destination, Point3 eye, Map<BlockPosition, BlockData> shape, long tick) {
         Set<BlockPosition> opening = shape.keySet();
-        if (resample(entrance, destination, eye, Map.copyOf(shape), tick)) {
+        Material dark = shell.get();
+        if (rekey(List.of(entrance, destination, Map.copyOf(shape), String.valueOf(dark)))) {
             Set<BlockPosition> border = PortalBorder.upright(entrance, opening);
-            Map<BlockPosition, BlockData> blocks = new LinkedHashMap<>();
-            var air = Material.AIR.createBlockData();
+            fixed = new LinkedHashMap<>();
             // Open the actual aperture first, instead of queueing it behind the terrain.
-            opening.stream().sorted(Comparator.comparingDouble(p -> p.centre().distanceSquared(eye)))
-                    .forEach(p -> blocks.put(p, shape.get(p)));
-            visuals.projection(entrance, destination, eye, 8, VIEW_DEPTH, 4096 - opening.size() - border.size()).forEach((p, data) -> {
-                if (!opening.contains(p)) blocks.put(p, data.getMaterial() == Material.NETHER_PORTAL ? air : data);
-            });
-            addBorder(blocks, border);
-            sample(blocks, opening, eye, destination.world(), p -> entrance.through(destination, p));
+            for (BlockPosition p : opening) fixed.put(p, shape.get(p));
+            if (rim != null) { BlockData concrete = rim.createBlockData(); for (BlockPosition p : border) fixed.putIfAbsent(p, concrete); }
+            lattice = StableView.upright(entrance, RADIUS, VIEW_DEPTH, ViewShell.CELL_CAP - opening.size() - border.size(), dark != null);
+            rotation = rotation(entrance, destination);
         }
+        if (resample(eye, tick)) refresh(eye, dark, Set.of(), destination.world(), p -> entrance.through(destination, p), false, opening);
         view.replacePrioritized(desired, BLOCK_BUDGET);
     }
 
@@ -69,64 +87,149 @@ final class PortalPreview implements PortalView.Window {
      * ({@code keep}) and the wall around it stay real (no rim, no opened cells).
      */
     @Override public void doorway(ViewFrame entrance, ViewFrame destination, Point3 eye, Set<BlockPosition> keep, long tick) {
-        if (resample(entrance, destination, eye, keep, tick)) {
-            Map<BlockPosition, BlockData> blocks = new LinkedHashMap<>();
-            var air = Material.AIR.createBlockData();
-            visuals.projection(entrance, destination, eye, 8, VIEW_DEPTH, 4096).forEach((p, data) -> {
-                if (keep.contains(p)) return;
-                // the destination door seen from behind would stand in front of the viewer's own door: show air there
-                blocks.put(p, data.getMaterial() == Material.NETHER_PORTAL || Tag.DOORS.isTagged(data.getMaterial()) ? air : data);
-            });
-            sample(blocks, Set.of(), eye, destination.world(), p -> entrance.through(destination, p));
+        Material dark = shell.get();
+        if (rekey(List.of(entrance, destination, Set.copyOf(keep), String.valueOf(dark)))) {
+            fixed = new LinkedHashMap<>();
+            lattice = StableView.upright(entrance, RADIUS, VIEW_DEPTH, ViewShell.CELL_CAP, dark != null);
+            rotation = rotation(entrance, destination);
         }
+        if (resample(eye, tick)) refresh(eye, dark, keep, destination.world(), p -> entrance.through(destination, p), true, Set.of());
         view.replacePrioritized(desired, BLOCK_BUDGET);
     }
 
     @Override public boolean horizontal(HorizontalFrame entrance, HorizontalFrame destination, Point3 eye,
             Set<BlockPosition> opening, long tick) {
-        if (resample(entrance, destination, eye, opening, tick)) {
+        Material dark = shell.get();
+        if (rekey(List.of(entrance, destination, Set.copyOf(opening), String.valueOf(dark)))) {
             Set<BlockPosition> border = rim == null ? Set.of() : PortalBorder.horizontal(opening);
-            var blocks = new LinkedHashMap<>(visuals.projection(entrance, destination, eye, 8, VIEW_DEPTH, 4096 - border.size(), opening));
-            if (blocks.values().stream().noneMatch(data -> !data.getMaterial().isAir())) return false;
-            addBorder(blocks, border);
-            sample(blocks, opening, eye, destination.world(), p -> entrance.through(destination, p));
+            fixed = new LinkedHashMap<>();
+            if (rim != null) { BlockData concrete = rim.createBlockData(); for (BlockPosition p : border) fixed.put(p, concrete); }
+            lattice = StableView.horizontal(entrance, opening, RADIUS, VIEW_DEPTH, ViewShell.CELL_CAP - border.size(), dark != null);
+            rotation = null;
+        }
+        if (resample(eye, tick)) {
+            // nothing but air to see below (an empty pit at the other side): no view, as before
+            if (!refresh(eye, dark, Set.of(), destination.world(), p -> entrance.through(destination, p), false, opening)) return false;
         }
         view.replacePrioritized(desired, BLOCK_BUDGET);
         return true;
     }
 
-    private void addBorder(Map<BlockPosition, BlockData> blocks, Set<BlockPosition> border) {
-        if (rim == null) return;
-        World world = player.getWorld();
-        BlockData concrete = rim.createBlockData();
-        for (BlockPosition p : border) {
-            if (p.y() >= world.getMinHeight() && p.y() < world.getMaxHeight()
-                    && world.isChunkLoaded(p.x() >> 4, p.z() >> 4)) blocks.put(p, concrete);
-        }
-    }
-
-    private boolean resample(Object entry, Object exit, Point3 eye, Object aperture, long tick) {
-        if (entry.equals(this.entry) && exit.equals(this.exit) && eye.equals(this.eye)
-                && aperture.equals(this.aperture) && tick - sampled < 10) return false;
-        this.entry = entry; this.exit = exit; this.eye = eye; this.aperture = aperture; sampled = tick;
+    /** A new portal pair, opening or shell block: a new lattice (and depth), nothing kept from the old one. */
+    private boolean rekey(Object key) {
+        if (key.equals(this.key)) return false;
+        this.key = key; shown = Set.of(); copied.clear(); missing.clear(); eye = null; sampled = Long.MIN_VALUE; biomeQuarts = Set.of();
         return true;
     }
 
-    private void sample(Map<BlockPosition, BlockData> blocks, Set<BlockPosition> opening, Point3 eye,
-            UUID target, Function<Point3, Point3> transform) {
-        World world = Bukkit.getWorld(target);
-        if (world != null) maskBuried(blocks, world, transform);
-        desired = prioritize(blocks, opening, eye);
-        Map<BlockPosition, NamespacedKey> biomes = new LinkedHashMap<>();
-        if (world != null) for (BlockPosition p : desired.keySet()) {
-            BlockPosition quart = new BlockPosition(p.x() & ~3, p.y() & ~3, p.z() & ~3);
-            if (biomes.containsKey(quart)) continue;
-            BlockPosition sample = BlockPosition.containing(transform.apply(new Point3(quart.x() + 2, quart.y() + 2, quart.z() + 2)));
-            if (sample.y() < world.getMinHeight() || sample.y() >= world.getMaxHeight()
-                    || !world.isChunkLoaded(sample.x() >> 4, sample.z() >> 4)) continue;
-            biomes.put(quart, ((Keyed) world.getBiome(sample.x(), sample.y(), sample.z())).getKey());
+    /** Whether to choose the cells again: the eye moved, or every {@link #REFRESH} ticks for changes at the destination. */
+    private boolean resample(Point3 eye, long tick) {
+        // never sampled (no eye yet) counts as due: tick - Long.MIN_VALUE would overflow
+        boolean refreshDue = this.eye == null || tick - sampled >= REFRESH;
+        if (!refreshDue && eye.equals(this.eye)) return false;
+        if (refreshDue) { copied.clear(); missing.clear(); sampled = tick; }
+        this.eye = eye;
+        return true;
+    }
+
+    /**
+     * Chooses the cells for {@code eye} ({@link StableView#select}, with the cells shown so far for the hysteresis),
+     * fills them (copied block, or the shell block for the ring, the back wall and cells whose source is not loaded)
+     * and orders them front to back. False when no copied cell holds anything but air (flat views stop then).
+     */
+    private boolean refresh(Point3 eye, Material dark, Set<BlockPosition> keep, UUID target, Function<Point3, Point3> transform, boolean doorway, Set<BlockPosition> opening) {
+        World own = player.getWorld();
+        World source = Bukkit.getWorld(target);
+        org.bukkit.util.BoundingBox body = player.getBoundingBox();
+        Set<BlockPosition> chosen = lattice.select(eye, shown, p -> fixed.containsKey(p) || keep.contains(p) || !sendable(own, p) || inside(body, p));
+        BlockData block = dark == null ? null : dark.createBlockData();
+        var air = Material.AIR.createBlockData();
+        Map<BlockPosition, BlockData> blocks = new LinkedHashMap<>(fixed);
+        Set<BlockPosition> kept = new LinkedHashSet<>();
+        boolean any = false;
+        for (BlockPosition p : chosen) {
+            BlockData data;
+            if (lattice.shell(p)) data = block;
+            else {
+                data = copied.get(p);
+                if (data == null && !missing.contains(p)) {
+                    data = copy(source, p, transform, doorway, air);
+                    if (data == null) missing.add(p); else copied.put(p, data);
+                }
+                if (data == null) data = block;   // the source is not loaded: dark until the next refresh
+                else if (!air(data.getMaterial())) any = true;
+            }
+            if (data == null) continue;
+            blocks.put(p, data);
+            kept.add(p);
         }
-        biomeViews.project(owner, player, biomes);
+        shown = kept;
+        desired = prioritize(blocks, opening, eye);
+        // the lattice is sized to the cap; this only guards rounding
+        if (desired.size() > ViewShell.CELL_CAP) {
+            Map<BlockPosition, BlockData> capped = new LinkedHashMap<>();
+            for (var e : desired.entrySet()) { if (capped.size() == ViewShell.CELL_CAP) break; capped.put(e.getKey(), e.getValue()); }
+            desired = capped;
+        }
+        Set<BlockPosition> quarts = new HashSet<>();
+        for (BlockPosition p : desired.keySet()) quarts.add(new BlockPosition(p.x() & ~3, p.y() & ~3, p.z() & ~3));
+        if (!quarts.equals(biomeQuarts)) {
+            biomeQuarts = quarts;
+            Map<BlockPosition, NamespacedKey> biomes = new LinkedHashMap<>();
+            if (source != null) for (BlockPosition quart : quarts) {
+                BlockPosition sample = BlockPosition.containing(transform.apply(new Point3(quart.x() + 2, quart.y() + 2, quart.z() + 2)));
+                if (sample.y() < source.getMinHeight() || sample.y() >= source.getMaxHeight()
+                        || !source.isChunkLoaded(sample.x() >> 4, sample.z() >> 4)) continue;
+                Object biome = source.getBiome(sample.x(), sample.y(), sample.z());
+                if (biome instanceof Keyed keyed) biomes.put(quart, keyed.getKey());
+            }
+            biomeViews.project(owner, player, biomes);
+        }
+        return any;
+    }
+
+    /**
+     * The destination block for cell {@code p}: rotated like Core's projection, portal blocks and (doorway) doors as
+     * air, buried ores masked; null when the source block is not loaded.
+     */
+    private BlockData copy(World source, BlockPosition p, Function<Point3, Point3> transform, boolean doorway, BlockData air) {
+        if (source == null) return null;
+        BlockPosition s = BlockPosition.containing(transform.apply(p.centre()));
+        if (!sendable(source, s)) return null;
+        BlockData data = source.getBlockAt(s.x(), s.y(), s.z()).getBlockData().clone();
+        Material m = data.getMaterial();
+        // the destination door seen from behind would stand in front of the viewer's own door: show air there
+        if (m == Material.NETHER_PORTAL || (doorway && Tag.DOORS.isTagged(m))) return air;
+        if (hidden(m)) { BlockData fill = buriedFill(source, s); if (fill != null) return fill; }
+        if (rotation != null && rotation != org.bukkit.block.structure.StructureRotation.NONE) {
+            try { data.rotate(rotation); } catch (LinkageError old) { rotation = null; }
+        }
+        return data;
+    }
+
+    /** Air of any kind, by constant (Material.isAir needs the server registry in unit tests). */
+    static boolean air(Material m) { return m == Material.AIR || m == Material.CAVE_AIR || m == Material.VOID_AIR; }
+
+    /** The turn Core's projection applies to copied blocks of an upright pair. */
+    static org.bukkit.block.structure.StructureRotation rotation(ViewFrame entrance, ViewFrame destination) {
+        return switch (Math.floorMod(entrance.quarterTurns() - destination.quarterTurns() + 2, 4)) {
+            case 1 -> org.bukkit.block.structure.StructureRotation.CLOCKWISE_90;
+            case 2 -> org.bukkit.block.structure.StructureRotation.CLOCKWISE_180;
+            case 3 -> org.bukkit.block.structure.StructureRotation.COUNTERCLOCKWISE_90;
+            default -> org.bukkit.block.structure.StructureRotation.NONE;
+        };
+    }
+
+    private static boolean sendable(World world, BlockPosition p) {
+        return p.y() >= world.getMinHeight() && p.y() < world.getMaxHeight() && world.isChunkLoaded(p.x() >> 4, p.z() >> 4);
+    }
+
+    /** Whether cell {@code p} touches the viewer's body (with a small margin, so no client-only block pushes him). */
+    static boolean inside(org.bukkit.util.BoundingBox body, BlockPosition p) {
+        if (body == null) return false;
+        double m = .2;
+        return p.x() < body.getMaxX() + m && p.x() + 1 > body.getMinX() - m && p.y() < body.getMaxY() + m && p.y() + 1 > body.getMinY() - m
+                && p.z() < body.getMaxZ() + m && p.z() + 1 > body.getMinZ() - m;
     }
 
     /**

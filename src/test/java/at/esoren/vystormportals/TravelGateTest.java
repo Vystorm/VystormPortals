@@ -98,6 +98,10 @@ class TravelGateTest {
         assertEquals(30, energy.current(p, 0), 1e-9);
         assertEquals(36, energy.current(p, 60_000), 1e-9);
         energy.refund(p, 70, 0);
+        assertFalse(Files.isRegularFile(file), "taking energy writes no file by itself");
+        assertTrue(energy.dirty());
+        energy.flush(0);
+        assertFalse(energy.dirty());
         assertEquals(100, new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT).current(p, 0), 1e-9, "saved");
         assertTrue(Files.isRegularFile(file));
         YamlConfiguration config = new YamlConfiguration();
@@ -114,6 +118,7 @@ class TravelGateTest {
         assertEquals(1, energy.stored());
         long later = 6 * 60_000; // 10 per minute: 50 is back after 5 minutes
         assertTrue(energy.take(late, 20, later));
+        energy.flush(later);
         assertEquals(1, energy.stored(), "the player whose bar filled up again is no longer kept");
         assertEquals(100, energy.current(early, later), 1e-9);
         PortalEnergy reread = new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);

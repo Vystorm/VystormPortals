@@ -1,3 +1,15 @@
+area-flag:
+  portals-use: "Viagem por portais"
+  portals-use-desc: "Negar esta opção impede que jogadores viajem pelos portais manuais desta área."
+  portals-create: "Criação e vinculação de portais"
+  portals-create-desc: "Negar esta opção impede que jogadores criem ou vinculem portais nesta área."
+  entity-travel: "Passagem de entidades"
+  entity-travel-desc: "Negar esta opção impede que itens, criaturas, projéteis e veículos atravessem portais nesta área."
+  travel-gates: "Portais de viagem"
+  travel-gates-desc: "Negar esta opção impede que jogadores se teletransportem pelos portais de viagem desta área."
+  teleport-commands: "Comandos de teletransporte"
+  teleport-commands-desc: "Negar esta opção impede que jogadores iniciem /home, /warp ou /spawn nesta área."
+
 errors:
   unknown-portal: "Portal desconhecido: {0} <gray>Veja /vportal list."
   not-owner: "Este portal não pertence a você."
@@ -340,6 +352,12 @@ commands:
         name: energy
         aliases: []
         description: "Mostrar sua energia de portal"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Melhorias dos portais: mostrar ou comprar o próximo nível de size, build-time ou open-time"
+        args:
+          track: "MELHORIA"
       import:
         name: import
         aliases: []
@@ -531,10 +549,12 @@ gate:
   refunded: "<gray>O portal não foi usado: {0} de energia devolvida."
   vehicle: "<red>Saia do seu veículo primeiro."
   cooldown: "<red>Espere {0} s antes de abrir outro portal."
-  no-room: "<red>Sem espaço para um portal: fique diante de uma parede ou de um espaço livre de 1 bloco de largura e 2 de altura."
+  no-room: "<red>Sem espaço para um portal: fique diante de uma parede ou de um espaço livre de 1 bloco de largura e 2 de altura, ou olhe para baixo, para um chão livre."
   opened-home: "<light_purple>O portal para casa ({0}) está aberto por {1} s. Entre!"
   opened-warp: "<light_purple>O portal para o warp {0} está aberto por {1} s. Entre – outros podem seguir."
   closing: "<light_purple>O portal fecha em {0} s"
+  forming: "<light_purple>O portal ({0}) está se formando: {1} s."
+  forming-bar: "<light_purple>Portal pronto em {0} s"
   opened-spawn: "<light_purple>O portal para o spawn está aberto por {1} s. Entre!"
   spawn-set: "<green>O spawn do servidor agora fica aqui ({0})."
   spawn-set-world: "<green>O spawn do mundo {0} agora fica aqui."
@@ -590,6 +610,10 @@ feature-names:
   spawn-on-join: "Spawn em toda entrada"
   spawn-on-respawn: "Spawn ao renascer"
   doors-view: "Ver através de portas ligadas"
+  travel-gates-upgrades: "Melhorias dos portais"
+  travel-gates-return: "Voltar pelos portais"
+  travel-gates-floor-gates: "Portais no chão"
+  travel-gates-entities: "Criaturas e itens passam pelos portais"
 features:
   manual-portals: "Portais próprios: visão, viagem e os comandos de portal do /vportal"
   trips: "Viagens com várias paradas por vários portais"
@@ -634,6 +658,20 @@ features:
   spawn-on-join: "Todo jogador é enviado ao spawn ao entrar"
   spawn-on-respawn: "Jogadores sem cama ou âncora renascem no spawn"
   doors-view: "Uma porta ligada aberta mostra o outro lado"
+  travel-gates-upgrades: "Os jogadores melhoram seus portais com níveis de experiência: tamanho, tempo de formação, tempo aberto"
+  travel-gates-return: "Um portal tem um segundo portal no destino para voltar"
+  travel-gates-floor-gates: "Olhar para baixo abre o portal no chão à frente"
+  travel-gates-entities: "Criaturas, animais e itens passam por portais abertos; criaturas em caça seguem"
+upgrade:
+  track-size: "Tamanho do portal"
+  track-build-time: "Tempo de formação"
+  track-open-time: "Tempo aberto"
+  bought: "<green>{0} melhorado: agora {1}. <gray>({2} níveis)"
+  maxed: "<gray>{0} está no nível mais alto."
+  too-few: "<red>{0}: o próximo nível custa {1} níveis de experiência, você tem {2}."
+  unknown: "<red>Nenhuma melhoria chamada {0}. <gray>Use size, build-time ou open-time."
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>({3} níveis, /vportal upgrades)"
+  line-max: "<gray>{0}: <white>{1}</white> (nível mais alto)"
 placeholder:
   energy: "Energia de portal do jogador; vazio com energia desligada"
   energy_max: "Energia de portal máxima"
@@ -719,6 +757,34 @@ travel:
     - "<yellow>Clique: o spawn fica onde você está"
   set-first: "Primeiro spawn"
   set-first-hint: "Novos jogadores começam exatamente onde você está"
+  upgrades: "Melhorias dos portais (seus níveis: {levels})"
+  upgrade-size: "Tamanho do portal: {now} → {next} ({cost} níveis)"
+  upgrade-size-max: "Tamanho do portal: {now} (nível mais alto)"
+  upgrade-size-hint: "Um portal maior: espaço para animais e para vários de uma vez"
+  upgrade-size-lore:
+    - "<gray>Um portal maior: espaço para animais e para vários de uma vez"
+    - "<yellow>Clique: comprar o próximo nível"
+  upgrade-build-time: "Tempo de formação: {now} s → {next} s ({cost} níveis)"
+  upgrade-build-time-max: "Tempo de formação: {now} s (nível mais alto)"
+  upgrade-build-time-hint: "O portal se forma mais rápido"
+  upgrade-build-time-lore:
+    - "<gray>O portal se forma mais rápido"
+    - "<yellow>Clique: comprar o próximo nível"
+  upgrade-open-time: "Tempo aberto: {now} s → {next} s ({cost} níveis)"
+  upgrade-open-time-max: "Tempo aberto: {now} s (nível mais alto)"
+  upgrade-open-time-hint: "O portal fica aberto por mais tempo"
+  upgrade-open-time-lore:
+    - "<gray>O portal fica aberto por mais tempo"
+    - "<yellow>Clique: comprar o próximo nível"
+  upgrade-title: "Comprar esta melhoria?"
+  upgrade-text: "Custa {cost} níveis de experiência."
+  upgrades-item: "<green>Melhorias dos portais"
+  upgrades-lore:
+    - "<gray>Seus níveis: {levels}"
+    - "<yellow>Clique: tamanho, formação, tempo aberto"
+  upgrades-title: "Melhorias dos portais"
+  upgrades-levels: "<green>Seus níveis de experiência: {levels}"
+  upgrades-back: "<yellow>Voltar"
   set-first-title: "Definir o primeiro spawn?"
   set-first-text: "Novos jogadores começarão onde você está agora."
   clear-first: "Tirar 1º"

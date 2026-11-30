@@ -1,3 +1,15 @@
+area-flag:
+  portals-use: "传送门通行"
+  portals-use-desc: "禁用后，玩家无法通过本区域的手动传送门传送。"
+  portals-create: "创建和连接传送门"
+  portals-create-desc: "禁用后，玩家无法在本区域创建或连接传送门。"
+  entity-travel: "实体传送"
+  entity-travel-desc: "禁用后，物品、生物、投射物和载具无法通过本区域的传送门传送。"
+  travel-gates: "旅行之门"
+  travel-gates-desc: "禁用后，玩家无法通过本区域的旅行之门传送。"
+  teleport-commands: "传送命令"
+  teleport-commands-desc: "禁用后，玩家无法在本区域发起 /home、/warp 或 /spawn 传送。"
+
 errors:
   unknown-portal: "未知传送门：{0} <gray>请查看 /vportal list。"
   not-owner: "这个传送门不属于你。"
@@ -341,6 +353,12 @@ commands:
         name: 能量
         aliases: []
         description: "显示你的传送门能量"
+      upgrades:
+        name: 升级
+        aliases: []
+        description: "传送门升级：查看，或购买 size、build-time、open-time 的下一级"
+        args:
+          track: "升级"
       import:
         name: 导入
         aliases: []
@@ -532,10 +550,12 @@ gate:
   refunded: "<gray>传送门未被使用：已返还 {0} 能量。"
   vehicle: "<red>请先离开载具。"
   cooldown: "<red>请等待 {0} 秒后再打开新的传送门。"
-  no-room: "<red>没有空间放置传送门：请站在墙前，或站在 1 格宽、2 格高的空地前。"
+  no-room: "<red>没有空间放置传送门：请站在墙前，或站在 1 格宽、2 格高的空地前，或者低头看向空着的地面。"
   opened-home: "<light_purple>回家传送门（{0}）开启 {1} 秒。走进去！"
   opened-warp: "<light_purple>通往传送点 {0} 的传送门开启 {1} 秒。走进去——其他人也可以跟上。"
   closing: "<light_purple>传送门将在 {0} 秒后关闭"
+  forming: "<light_purple>传送门（{0}）正在形成：{1} 秒。"
+  forming-bar: "<light_purple>传送门将在 {0} 秒后就绪"
   opened-spawn: "<light_purple>通往出生点的传送门开启 {1} 秒。走进去！"
   spawn-set: "<green>服务器出生点现在设在这里（{0}）。"
   spawn-set-world: "<green>世界 {0} 的出生点现在设在这里。"
@@ -591,6 +611,10 @@ feature-names:
   spawn-on-join: "每次加入时前往出生点"
   spawn-on-respawn: "重生时前往出生点"
   doors-view: "透过相连的门观看"
+  travel-gates-upgrades: "传送门升级"
+  travel-gates-return: "从传送门走回"
+  travel-gates-floor-gates: "地面上的传送门"
+  travel-gates-entities: "生物和物品可穿过传送门"
 features:
   manual-portals: "自建传送门：视图、传送和 /vportal 的传送门命令"
   trips: "经过多个传送门的多站旅程"
@@ -635,6 +659,20 @@ features:
   spawn-on-join: "每位玩家加入时都会被送到出生点"
   spawn-on-respawn: "没有床或重生锚的玩家会在出生点重生"
   doors-view: "打开的相连门会显示另一侧"
+  travel-gates-upgrades: "玩家用经验等级升级自己的传送门：大小、形成时间、开启时间"
+  travel-gates-return: "传送门在目的地有第二道门，可以走回来"
+  travel-gates-floor-gates: "低头时传送门会开在前方的地面上"
+  travel-gates-entities: "生物、动物和物品可穿过开启的传送门；追击中的生物会跟过来"
+upgrade:
+  track-size: "传送门大小"
+  track-build-time: "形成时间"
+  track-open-time: "开启时间"
+  bought: "<green>{0}已升级：现在是 {1}。<gray>（{2} 级经验）"
+  maxed: "<gray>{0}已是最高级。"
+  too-few: "<red>{0}：下一级需要 {1} 级经验，你有 {2} 级。"
+  unknown: "<red>没有名为 {0} 的升级。<gray>请使用 size、build-time 或 open-time。"
+  line: "<gray>{0}：<white>{1}</white> → <white>{2}</white> <gray>（{3} 级经验，/vportal upgrades）"
+  line-max: "<gray>{0}：<white>{1}</white>（最高级）"
 placeholder:
   energy: "玩家的传送门能量；能量关闭时为空"
   energy_max: "传送门能量上限"
@@ -720,6 +758,34 @@ travel:
     - "<yellow>点击：出生点设在你站立的位置"
   set-first: "首次出生点"
   set-first-hint: "新玩家正好从你站的位置开始"
+  upgrades: "传送门升级（你的等级：{levels}）"
+  upgrade-size: "传送门大小: {now} → {next} ({cost} 级)"
+  upgrade-size-max: "传送门大小: {now} (最高级)"
+  upgrade-size-hint: "更大的传送门：动物和多名玩家可以一起通过"
+  upgrade-size-lore:
+    - "<gray>更大的传送门：动物和多名玩家可以一起通过"
+    - "<yellow>点击：购买下一级"
+  upgrade-build-time: "形成时间: {now} 秒 → {next} 秒 ({cost} 级)"
+  upgrade-build-time-max: "形成时间: {now} 秒 (最高级)"
+  upgrade-build-time-hint: "传送门形成得更快"
+  upgrade-build-time-lore:
+    - "<gray>传送门形成得更快"
+    - "<yellow>点击：购买下一级"
+  upgrade-open-time: "开启时间: {now} 秒 → {next} 秒 ({cost} 级)"
+  upgrade-open-time-max: "开启时间: {now} 秒 (最高级)"
+  upgrade-open-time-hint: "传送门开启得更久"
+  upgrade-open-time-lore:
+    - "<gray>传送门开启得更久"
+    - "<yellow>点击：购买下一级"
+  upgrade-title: "购买这项升级？"
+  upgrade-text: "需要 {cost} 级经验。"
+  upgrades-item: "<green>传送门升级"
+  upgrades-lore:
+    - "<gray>你的等级：{levels}"
+    - "<yellow>点击：大小、形成时间、开启时间"
+  upgrades-title: "传送门升级"
+  upgrades-levels: "<green>你的经验等级：{levels}"
+  upgrades-back: "<yellow>返回"
   set-first-title: "设置首次出生点？"
   set-first-text: "新玩家将从你现在站的位置开始。"
   clear-first: "清除首次"

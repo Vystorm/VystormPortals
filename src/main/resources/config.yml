@@ -7,6 +7,17 @@
 manual-portals:
   enabled: true
 
+# Portal views (1.28.1): what a player sees through a manual, door, flat or travel gate portal (and the native Nether,
+# End and gateway windows) are client-only blocks copied from the other side, 10 blocks deep (14 with shell: false)
+# and 8 to each side. The copied space is fixed per portal (1.28.2), so the view does not jump while players move.
+# shell: close that copied space where it ends, for the viewer only: a wall behind it and walls beside it, so the
+# world behind the portal never shows through. Air of the other
+# side stays air, the real world is not changed. shell-block: the block of these walls (BLACK_CONCRETE by default;
+# any full block, e.g. OBSIDIAN or BLACK_WOOL).
+views:
+  shell: true
+  shell-block: BLACK_CONCRETE
+
 # Flat portals (1.28.0): portals that lie in a floor or a ceiling. A closed hole of 2 to 8 by 2 to 8 blocks becomes one
 # with /vportal create NAME while you look down at its bottom (floor portal: fall in) or up into it (ceiling portal:
 # jump or fly up into it). Players also light them: build a flat ring of obsidian (corners free), and right-click
@@ -139,15 +150,26 @@ opening-hours:
   timezone: ""
 
 # Travel gates (1.21.0): /home and /warp open a door-sized (1x2) portal in the wall in front of you – or free
-# standing when there is no wall – that shows the destination.
-# Walk into the space to travel; after lifetime-seconds the gate breaks down. Home gates are only for their opener;
-# warp gates also take along everybody who may use that warp (take-others-along). Gates are never saved.
+# standing when there is no wall – that shows the destination. Look down while you open it and it lies in the
+# floor ahead instead (floor-gates). The gate takes a few seconds to form (upgrades.build-time); then walk into the
+# space to travel. It stays open for lifetime-seconds and has a second gate at the destination, so you can walk
+# back through it while it is open (return). Opening a new gate closes your old one, so a home never has more than
+# one open gate. Home gates are only for their opener; warp gates also take along everybody who may use that warp
+# (take-others-along). Gates are never saved.
 # Commands: /vportal home|sethome|delhome|homes|warp|setwarp|delwarp|warps|energy, and with short-commands also
 # /home, /sethome, /delhome, /homes, /warp, /setwarp, /delwarp, /warps (turn off if another plugin owns them).
 travel-gates:
   enabled: true
   short-commands: true
   lifetime-seconds: 10
+  # A second gate stands at the destination while the gate is open: walk back through it (1.29.0). false: one-way.
+  return: true
+  # Looking down (55 degrees or more) while opening puts the gate into the floor ahead: step onto it to travel.
+  floor-gates: true
+  # Mobs, animals, items, projectiles and empty vehicles that get into an open gate come out at its other end, also
+  # at home gates. Mobs that hunt you when you walk in are led to the gate (Paper and forks) and keep hunting you on
+  # the other side; animals on your lead arrive with you.
+  entities: true
   # Look of the gate (1.28.0): portal = the portal window with a crying obsidian rim; door = a door (door-block) that
   # stands in the wall or free and swings open when you come within 3.5 blocks. Both are client-only blocks.
   look: portal
@@ -177,3 +199,23 @@ travel-gates:
     base-cost: 5
     cost-per-100-blocks: 1
     other-world-cost: 25
+  # Gate upgrades (1.29.0): every player improves their own gates for experience levels, in the homes and warps menu
+  # or with /vportal upgrades (permission vystormportals.upgrades, everyone). The first value of every list is what
+  # everybody has; costs lists the price in experience levels of each further level, so a track has one price fewer
+  # than values. Players in creative mode pay nothing. enabled: false: everybody has the first values, bought levels
+  # stay saved in upgrades.yml.
+  upgrades:
+    enabled: true
+    # Size of the gate as WIDTHxHEIGHT (width 1 to 3, height 2 to 3). A gate without room for its size forms door-sized;
+    # a floor gate is WIDTH by WIDTH. With look: door the gate is always a 1x2 door.
+    size:
+      sizes: ["1x2", "2x2", "2x3", "3x3"]
+      costs: [10, 20, 30]
+    # Seconds a gate takes to form before anybody can walk in (0 = at once).
+    build-time:
+      seconds: [5, 4, 3, 2, 1]
+      costs: [5, 10, 15, 20]
+    # Seconds a gate stays open longer than lifetime-seconds.
+    open-time:
+      extra-seconds: [0, 5, 10, 20]
+      costs: [5, 10, 20]

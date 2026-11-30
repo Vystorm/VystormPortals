@@ -253,6 +253,7 @@ class PortalSwitchesTest {
     @Test void givenReload_whenInstantTravelOrManualPortalsChange_thenAppliedAtOnce() throws Exception {
         YamlConfiguration config = shipped();
         PortalsPlugin plugin = plugin(config, Map.of());
+        doReturn("VystormPortals").when(plugin).getName();
         doNothing().when(plugin).reloadConfig();
         Server server = mock(Server.class);
         when(server.getWorlds()).thenReturn(List.of());

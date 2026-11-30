@@ -1,3 +1,15 @@
+area-flag:
+  portals-use: "Переход через порталы"
+  portals-use-desc: "Запрет не позволяет игрокам перемещаться через созданные вручную порталы в этой области."
+  portals-create: "Создание и связывание порталов"
+  portals-create-desc: "Запрет не позволяет игрокам создавать или связывать порталы в этой области."
+  entity-travel: "Переход сущностей"
+  entity-travel-desc: "Запрет не позволяет предметам, существам, снарядам и транспорту проходить через порталы в этой области."
+  travel-gates: "Врата перемещения"
+  travel-gates-desc: "Запрет не позволяет игрокам телепортироваться через врата перемещения в этой области."
+  teleport-commands: "Команды телепортации"
+  teleport-commands-desc: "Запрет не позволяет игрокам запускать /home, /warp или /spawn в этой области."
+
 errors:
   unknown-portal: "Неизвестный портал: {0} <gray>См. /vportal list."
   not-owner: "Этот портал вам не принадлежит."
@@ -339,6 +351,12 @@ commands:
         name: energy
         aliases: []
         description: "Показать энергию порталов"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Улучшения порталов: показать или купить следующий уровень size, build-time или open-time"
+        args:
+          track: "УЛУЧШЕНИЕ"
       import:
         name: import
         aliases: []
@@ -530,10 +548,12 @@ gate:
   refunded: "<gray>Портал не использован: возвращено {0} энергии."
   vehicle: "<red>Сначала выйди из транспорта."
   cooldown: "<red>Подожди {0} с, прежде чем открыть новый портал."
-  no-room: "<red>Нет места для портала: встань перед стеной или свободным местом шириной 1 блок и высотой 2."
+  no-room: "<red>Нет места для портала: встань перед стеной или свободным местом шириной 1 блок и высотой 2 или посмотри вниз на свободный пол."
   opened-home: "<light_purple>Портал домой ({0}) открыт на {1} с. Заходи!"
   opened-warp: "<light_purple>Портал к варпу {0} открыт на {1} с. Заходи – другие могут пойти следом."
   closing: "<light_purple>Портал закроется через {0} с"
+  forming: "<light_purple>Портал ({0}) формируется: {1} с."
+  forming-bar: "<light_purple>Портал будет готов через {0} с"
   opened-spawn: "<light_purple>Портал к спавну открыт на {1} с. Заходи!"
   spawn-set: "<green>Спавн сервера теперь здесь ({0})."
   spawn-set-world: "<green>Спавн мира {0} теперь здесь."
@@ -589,6 +609,10 @@ feature-names:
   spawn-on-join: "Спавн при каждом входе"
   spawn-on-respawn: "Спавн при возрождении"
   doors-view: "Вид через связанные двери"
+  travel-gates-upgrades: "Улучшения порталов"
+  travel-gates-return: "Возврат через порталы"
+  travel-gates-floor-gates: "Порталы в полу"
+  travel-gates-entities: "Мобы и предметы проходят порталы"
 features:
   manual-portals: "Свои порталы: вид, перемещение и команды порталов /vportal"
   trips: "Поездки с несколькими остановками через порталы"
@@ -633,6 +657,20 @@ features:
   spawn-on-join: "Каждый игрок отправляется на спавн при входе"
   spawn-on-respawn: "Игроки без кровати или якоря возрождаются на спавне"
   doors-view: "Открытая связанная дверь показывает другую сторону"
+  travel-gates-upgrades: "Игроки улучшают свои порталы за уровни опыта: размер, время формирования, время открытия"
+  travel-gates-return: "У портала есть второй портал в месте назначения, чтобы вернуться"
+  travel-gates-floor-gates: "Взгляд вниз открывает портал в полу перед тобой"
+  travel-gates-entities: "Мобы, животные и предметы проходят открытые порталы; охотящиеся мобы идут следом"
+upgrade:
+  track-size: "Размер портала"
+  track-build-time: "Время формирования"
+  track-open-time: "Время открытия"
+  bought: "<green>{0} улучшено: теперь {1}. <gray>(уровней: {2})"
+  maxed: "<gray>{0}: уже высший уровень."
+  too-few: "<red>{0}: следующий уровень стоит {1} уровней опыта, у тебя {2}."
+  unknown: "<red>Нет улучшения {0}. <gray>Используй size, build-time или open-time."
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>(уровней: {3}, /vportal upgrades)"
+  line-max: "<gray>{0}: <white>{1}</white> (высший уровень)"
 placeholder:
   energy: "Энергия порталов игрока; пусто при выключенной энергии"
   energy_max: "Наибольшая энергия порталов"
@@ -718,6 +756,34 @@ travel:
     - "<yellow>Клик: спавн там, где ты стоишь"
   set-first: "Первый спавн"
   set-first-hint: "Новые игроки появляются точно там, где ты стоишь"
+  upgrades: "Улучшения порталов (твои уровни: {levels})"
+  upgrade-size: "Размер портала: {now} → {next} ({cost} ур.)"
+  upgrade-size-max: "Размер портала: {now} (высший уровень)"
+  upgrade-size-hint: "Портал больше: место для животных и для нескольких игроков сразу"
+  upgrade-size-lore:
+    - "<gray>Портал больше: место для животных и для нескольких игроков сразу"
+    - "<yellow>Клик: купить следующий уровень"
+  upgrade-build-time: "Время формирования: {now} с → {next} с ({cost} ур.)"
+  upgrade-build-time-max: "Время формирования: {now} с (высший уровень)"
+  upgrade-build-time-hint: "Портал формируется быстрее"
+  upgrade-build-time-lore:
+    - "<gray>Портал формируется быстрее"
+    - "<yellow>Клик: купить следующий уровень"
+  upgrade-open-time: "Время открытия: {now} с → {next} с ({cost} ур.)"
+  upgrade-open-time-max: "Время открытия: {now} с (высший уровень)"
+  upgrade-open-time-hint: "Портал дольше остаётся открытым"
+  upgrade-open-time-lore:
+    - "<gray>Портал дольше остаётся открытым"
+    - "<yellow>Клик: купить следующий уровень"
+  upgrade-title: "Купить это улучшение?"
+  upgrade-text: "Оно стоит {cost} уровней опыта."
+  upgrades-item: "<green>Улучшения порталов"
+  upgrades-lore:
+    - "<gray>Твои уровни: {levels}"
+    - "<yellow>Клик: размер, формирование, время открытия"
+  upgrades-title: "Улучшения порталов"
+  upgrades-levels: "<green>Твои уровни опыта: {levels}"
+  upgrades-back: "<yellow>Назад"
   set-first-title: "Задать первый спавн?"
   set-first-text: "Новые игроки будут появляться там, где ты сейчас."
   clear-first: "Убрать 1-й"

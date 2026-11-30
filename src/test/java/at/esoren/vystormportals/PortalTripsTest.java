@@ -19,6 +19,7 @@ class PortalTripsTest {
                            AtomicLong now,AtomicReference<Location> location,List<String> messages) {}
     private Fixture fixture() throws Exception {
         PortalsPlugin plugin=mock(PortalsPlugin.class);when(plugin.core()).thenReturn(TestCore.api());Player player=mock(Player.class);World world=mock(World.class);Server server=mock(Server.class);
+        when(plugin.mayDepart(any(), any(), anyBoolean())).thenReturn(true);
         UUID owner=UUID.randomUUID(),worldId=UUID.randomUUID();when(world.getUID()).thenReturn(worldId);when(world.getName()).thenReturn("test");
         when(plugin.getDataFolder()).thenReturn(folder.toFile());when(plugin.getServer()).thenReturn(server);
         when(server.getWorld(worldId)).thenReturn(world);when(server.getPlayer(owner)).thenReturn(player);

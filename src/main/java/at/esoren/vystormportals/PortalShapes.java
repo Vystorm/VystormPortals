@@ -17,6 +17,43 @@ final class PortalShapes {
     /** How far below a ceiling portal an arrival looks for a floor. */
     static final int CEILING_REACH = 8;
 
+    /**
+     * 1.28.1: the bottom centre of an upright opening of {@code width} cells that starts at the block {@code x y z}
+     * where its maker stands and runs towards +x (facing 0 and 2) or +z (facing 1 and 3), as /vportal create checks
+     * it. Before 1.28.1 the centre of that block was used for every width, so an even-width opening sat half a block
+     * off its cells: the view showed the viewer's own world in a strip on one side and travel was off centre.
+     */
+    static Point3 uprightOrigin(int x, int y, int z, int facing, int width) {
+        double shift = width % 2 == 0 ? .5 : 0;
+        boolean alongX = Math.floorMod(facing, 2) == 0;
+        return new Point3(x + .5 + (alongX ? shift : 0), y, z + .5 + (alongX ? 0 : shift));
+    }
+
+    /** 1.28.1: an even-width upright frame saved by an older version (lateral centre on a block centre), moved onto its cells. */
+    static ViewFrame centred(ViewFrame f) {
+        double width = f.halfWidth() * 2;
+        if (Math.abs(width - Math.rint(width)) > 1.0e-9 || Math.floorMod(Math.round(width), 2) != 0) return f;
+        boolean alongX = f.quarterTurns() % 2 == 0;
+        double lateral = alongX ? f.origin().x() : f.origin().z();
+        if (Math.abs(lateral - Math.floor(lateral) - .5) > 1.0e-9) return f;
+        Point3 o = alongX ? new Point3(lateral + .5, f.origin().y(), f.origin().z()) : new Point3(f.origin().x(), f.origin().y(), lateral + .5);
+        return new ViewFrame(f.world(), o, f.quarterTurns(), f.halfWidth(), f.height());
+    }
+
+    /** {@link #centred} for every upright portal; the same map when nothing moved. */
+    static java.util.Map<String, Portal> centred(java.util.Map<String, Portal> portals) {
+        java.util.Map<String, Portal> out = new java.util.TreeMap<>(portals);
+        boolean moved = false;
+        for (Portal p : portals.values()) {
+            if (p.shape() != Portal.Shape.UPRIGHT) continue;
+            ViewFrame f = centred(p.frame());
+            if (f == p.frame()) continue;
+            out.put(p.id(), new Portal(p.id(), p.owner(), f, p.target(), p.publicAccess(), p.warmupTicks(), p.trusted(), p.paused(), p.shape()));
+            moved = true;
+        }
+        return moved ? java.util.Collections.unmodifiableMap(out) : portals;
+    }
+
     /** True when the eye is clearly on one side of the opening (views are not drawn from inside the plane). */
     static boolean beside(Portal portal, Point3 eye) {
         if (portal.flat()) return Math.abs(eye.y() - (portal.frame().origin().y() + FlatPortals.PLANE)) > .05;

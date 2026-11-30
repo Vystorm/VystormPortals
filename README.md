@@ -2,6 +2,10 @@
 
 Private portal previews, linked travel and saved multi-stop trips for Bukkit servers. Manual portals can be public, private, trusted-player-only or paused for maintenance. Existing Nether/End portal previews, entity transfer, menus and access checks remain available.
 
+## Dark portal views (1.28.1)
+
+What a player sees through a portal is made of client-only blocks copied from the other side, 10 blocks deep (14 without the shell) and 8 to each side. The copied space is fixed per portal, so the view does not jump while the player moves: shown blocks keep their block, new ones are added at the edges and blocks are only taken back once they are clearly out of sight. With `views.shell` (on by default) the copied space is closed for that player where it ends: a wall behind it and walls beside it, so the world behind the portal never shows through. Air of the other side stays air; the real world is never changed. The block is `views.shell-block` (default `BLACK_CONCRETE`). It applies to manual, door, flat and travel gate portals and to the Nether, End and gateway views.
+
 ## Flat portals (1.28.0)
 
 Portals can lie in a floor or a ceiling. A flat portal is a closed hole of 2 to 8 by 2 to 8 blocks in one layer (all four sides solid, corners free; a floor hole has a solid bottom and open space above it and its rim, so a room never counts; a ceiling hole has open space below):
@@ -36,9 +40,18 @@ Permissions: `vystormportals.spawn` (everyone), `vystormportals.spawn.set` (op).
 
 Travel gates can also look like a door: `travel-gates.look: door` (default `portal`) shows a door (`travel-gates.door-block`, default dark oak) in the wall or standing free, which swings open when you come within 3.5 blocks.
 
+## Gate upgrades, return gates and floor gates (1.29.0)
+
+- **Forming time:** a gate takes 5 seconds to form (its outline grows, the action bar counts down); then you can walk in.
+- **Walk back:** every gate has a second gate at the destination, behind the spot where you arrive. Turn round and walk into it to go back while the gate is open. Opening a new gate closes your old one, so a home never has more than one open gate. `travel-gates.return: false` makes gates one-way again.
+- **Floor gates:** look down (55 degrees or more) while you open a gate and it lies in the floor ahead; step onto it to travel. `travel-gates.floor-gates`.
+- **Mobs and animals:** mobs, animals, items, projectiles and empty vehicles that get into an open gate come out at its other end, also at home gates. Mobs that hunt you when you walk in follow you through and keep hunting you on the other side (on Paper and its forks they walk to the gate; on Spigot a hunter within 12 blocks follows after the time it would need to walk there). Animals you hold on a lead arrive with you, also through your own portals. A mob that fights somebody right in front of a gate stays. `travel-gates.entities`.
+- **Upgrades:** players improve their own gates for experience levels in the "Homes and warps" menu or with `/vportal upgrades [size|build-time|open-time]` (permission `vystormportals.upgrades`, everyone): the size (1×2, 2×2, 2×3, 3×3 for 10, 20 and 30 levels), the forming time (5, 4, 3, 2, 1 seconds for 5, 10, 15 and 20 levels) and how long a gate stays open (+5, +10, +20 seconds for 5, 10 and 20 levels). Every value and price is a list under `travel-gates.upgrades`; players in creative mode pay nothing. Levels are kept in `upgrades.yml`; `travel-gates.upgrades.enabled: false` gives everybody the first values and keeps the levels. A gate without room for its size forms door-sized; with `look: door` a gate is always a 1×2 door.
+- Hunting mobs also follow you through your own portals, even private ones (only the hunters of the player who went through); other mobs still pass public portals only.
+
 ## Home and warp gates (1.21.0)
 
-`/home [NAME]` and `/warp NAME` open a door-sized (1×2) portal in the wall in front of you, or free standing when there is no wall, that shows the destination. Walk into it within 10 seconds to travel; then the gate breaks down. Home gates are only for you, warp gates take friends along. `/sethome`, `/delhome`, `/setwarp` and `/delwarp` (admins) manage the places; `/homes` and `/warps` open the "Homes and warps" menu (also in the portal menu and in `/vmenu`), where a click opens the gate and homes and warps are set or deleted without typing (with `menu.enabled: false` they print the list in chat). Every command also works as `/vportal home` and so on. Optional portal energy (`travel-gates.energy.enabled`) recharges over time, and longer trips or trips into another world cost more. Settings are under `travel-gates`. Permissions are `vystormportals.home`, `vystormportals.warp`, `vystormportals.warp.manage`, `vystormportals.homes.N` and `vystormportals.energy.bypass`.
+`/home [NAME]` and `/warp NAME` open a door-sized (1×2) portal in the wall in front of you, or free standing when there is no wall, that shows the destination. Walk into it within 10 seconds to travel (1.29.0: after it has formed, and you can walk back through the gate at the destination while it is open). Home gates are only for you, warp gates take friends along. `/sethome`, `/delhome`, `/setwarp` and `/delwarp` (admins) manage the places; `/homes` and `/warps` open the "Homes and warps" menu (also in the portal menu and in `/vmenu`), where a click opens the gate and homes and warps are set or deleted without typing (with `menu.enabled: false` they print the list in chat). Every command also works as `/vportal home` and so on. Optional portal energy (`travel-gates.energy.enabled`) recharges over time, and longer trips or trips into another world cost more. Settings are under `travel-gates`. Permissions are `vystormportals.home`, `vystormportals.warp`, `vystormportals.warp.manage`, `vystormportals.homes.N`, `vystormportals.energy.bypass` and `vystormportals.upgrades`.
 
 ## Portal designer (1.18.0)
 
@@ -64,7 +77,19 @@ These are explicit temporary direct legs between accessible portals; they do not
 
 ## Installation and existing features
 
-Install Vystorm Core **0.66.0+**, then `VystormPortals-<version>.jar` (for this release `VystormPortals-1.28.0.jar`) in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Folia is unsupported.
+Install Vystorm Core **0.66.0+**, then `VystormPortals-1.29.0.jar` in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Folia is unsupported.
+
+## Area flags
+
+With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Protect's area menu to allow or deny each feature. Existing server switches and portal permissions still apply.
+
+| Flag | What a denial prevents |
+| --- | --- |
+| `portals-use` | Players travelling from a manual portal in the area, including departures on multi-stop trips. |
+| `portals-create` | Creating a manual portal in the area or linking one there, including automatic pairing. Both ends of a new link are checked. |
+| `entity-travel` | Items, mobs, projectiles and vehicles travelling from a manual portal in the area. |
+| `travel-gates` | Players teleporting through a home, warp or spawn gate whose base is in the area. |
+| `teleport-commands` | Players starting /home, /warp or /spawn while standing in the area, including menu actions and /vportal equivalents. |
 
 ## Feature switches (1.24.0)
 
@@ -93,6 +118,8 @@ Each part can be switched off on its own; a switched-off part answers "This feat
 | Opening hours | `opening-hours.enabled` | |
 | Home and warp gates | `travel-gates.enabled`, `travel-gates.homes.enabled`, `travel-gates.warps.enabled` | |
 | Portal energy | `travel-gates.energy.enabled` (off by default) | |
+| Gate upgrades | `travel-gates.upgrades.enabled` | home and warp gates or spawn |
+| Return gates, floor gates, mobs through gates | `travel-gates.return`, `travel-gates.floor-gates`, `travel-gates.entities` | home and warp gates or spawn |
 | Spawn | `spawn.enabled` | |
 | Nether and End portal views | `nether-portals.enabled`, `end-portals.enabled`, `end-portals.gateways` | |
 | Instant travel | `instant-travel` | |

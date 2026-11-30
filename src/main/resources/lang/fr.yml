@@ -1,3 +1,15 @@
+area-flag:
+  portals-use: "Voyage par portail"
+  portals-use-desc: "Le refus empêche les joueurs de voyager par les portails manuels de cette zone."
+  portals-create: "Création et liaison de portails"
+  portals-create-desc: "Le refus empêche les joueurs de créer ou de relier des portails dans cette zone."
+  entity-travel: "Passage des entités"
+  entity-travel-desc: "Le refus empêche les objets, les créatures, les projectiles et les véhicules de traverser les portails de cette zone."
+  travel-gates: "Portes de voyage"
+  travel-gates-desc: "Le refus empêche les joueurs de se téléporter par les portes de voyage de cette zone."
+  teleport-commands: "Commandes de téléportation"
+  teleport-commands-desc: "Le refus empêche les joueurs de lancer /home, /warp ou /spawn depuis cette zone."
+
 errors:
   unknown-portal: "Portail inconnu : {0} <gray>Voir /vportal list."
   not-owner: "Ce portail ne vous appartient pas."
@@ -339,6 +351,12 @@ commands:
         name: energy
         aliases: []
         description: "Afficher ton énergie de portail"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Améliorations des portails : les afficher ou acheter le niveau suivant de size, build-time ou open-time"
+        args:
+          track: "AMELIORATION"
       import:
         name: import
         aliases: []
@@ -530,10 +548,12 @@ gate:
   refunded: "<gray>Le portail n'a pas été utilisé : {0} énergie rendue."
   vehicle: "<red>Descends d'abord de ton véhicule."
   cooldown: "<red>Attends {0} s avant d'ouvrir un autre portail."
-  no-room: "<red>Pas de place pour un portail : place-toi devant un mur ou un espace libre de 1 bloc de large et 2 de haut."
+  no-room: "<red>Pas de place pour un portail : place-toi devant un mur ou un espace libre de 1 bloc de large et 2 de haut, ou regarde vers un sol libre."
   opened-home: "<light_purple>Le portail vers la maison ({0}) est ouvert {1} s. Entre !"
   opened-warp: "<light_purple>Le portail vers le warp {0} est ouvert {1} s. Entre – les autres peuvent suivre."
   closing: "<light_purple>Le portail se ferme dans {0} s"
+  forming: "<light_purple>Le portail ({0}) se forme : {1} s."
+  forming-bar: "<light_purple>Portail prêt dans {0} s"
   opened-spawn: "<light_purple>Le portail vers le spawn est ouvert {1} s. Entre !"
   spawn-set: "<green>Le spawn du serveur est maintenant ici ({0})."
   spawn-set-world: "<green>Le spawn du monde {0} est maintenant ici."
@@ -589,6 +609,10 @@ feature-names:
   spawn-on-join: "Spawn à chaque connexion"
   spawn-on-respawn: "Spawn à la réapparition"
   doors-view: "Vue à travers les portes liées"
+  travel-gates-upgrades: "Améliorations des portails"
+  travel-gates-return: "Revenir par les portails"
+  travel-gates-floor-gates: "Portails dans le sol"
+  travel-gates-entities: "Créatures et objets passent les portails"
 features:
   manual-portals: "Portails personnels : vue, voyage et commandes de portail de /vportal"
   trips: "Voyages à plusieurs étapes par plusieurs portails"
@@ -633,6 +657,20 @@ features:
   spawn-on-join: "Chaque joueur est envoyé au spawn en se connectant"
   spawn-on-respawn: "Les joueurs sans lit ni point d'ancrage réapparaissent au spawn"
   doors-view: "Une porte liée ouverte montre l'autre côté"
+  travel-gates-upgrades: "Les joueurs améliorent leurs portails contre des niveaux d'expérience : taille, temps de formation, durée d'ouverture"
+  travel-gates-return: "Un portail a un second portail à la destination pour revenir"
+  travel-gates-floor-gates: "Regarder vers le bas ouvre le portail dans le sol devant soi"
+  travel-gates-entities: "Créatures, animaux et objets passent les portails ouverts ; les créatures en chasse suivent"
+upgrade:
+  track-size: "Taille du portail"
+  track-build-time: "Temps de formation"
+  track-open-time: "Durée d'ouverture"
+  bought: "<green>{0} amélioré : maintenant {1}. <gray>({2} niveaux)"
+  maxed: "<gray>{0} est au niveau le plus haut."
+  too-few: "<red>{0} : le niveau suivant coûte {1} niveaux d'expérience, tu en as {2}."
+  unknown: "<red>Pas d'amélioration nommée {0}. <gray>Utilise size, build-time ou open-time."
+  line: "<gray>{0} : <white>{1}</white> → <white>{2}</white> <gray>({3} niveaux, /vportal upgrades)"
+  line-max: "<gray>{0} : <white>{1}</white> (niveau le plus haut)"
 placeholder:
   energy: "Énergie de portail du joueur ; vide si l'énergie est désactivée"
   energy_max: "Énergie de portail maximale"
@@ -718,6 +756,34 @@ travel:
     - "<yellow>Clic : le spawn est là où tu te tiens"
   set-first: "Premier spawn"
   set-first-hint: "Les nouveaux joueurs commencent exactement là où tu es"
+  upgrades: "Améliorations des portails (tes niveaux : {levels})"
+  upgrade-size: "Taille du portail: {now} → {next} ({cost} niveaux)"
+  upgrade-size-max: "Taille du portail: {now} (niveau le plus haut)"
+  upgrade-size-hint: "Un portail plus grand : de la place pour les animaux et pour plusieurs à la fois"
+  upgrade-size-lore:
+    - "<gray>Un portail plus grand : de la place pour les animaux et pour plusieurs à la fois"
+    - "<yellow>Clic : acheter le niveau suivant"
+  upgrade-build-time: "Temps de formation: {now} s → {next} s ({cost} niveaux)"
+  upgrade-build-time-max: "Temps de formation: {now} s (niveau le plus haut)"
+  upgrade-build-time-hint: "Le portail se forme plus vite"
+  upgrade-build-time-lore:
+    - "<gray>Le portail se forme plus vite"
+    - "<yellow>Clic : acheter le niveau suivant"
+  upgrade-open-time: "Durée d'ouverture: {now} s → {next} s ({cost} niveaux)"
+  upgrade-open-time-max: "Durée d'ouverture: {now} s (niveau le plus haut)"
+  upgrade-open-time-hint: "Le portail reste ouvert plus longtemps"
+  upgrade-open-time-lore:
+    - "<gray>Le portail reste ouvert plus longtemps"
+    - "<yellow>Clic : acheter le niveau suivant"
+  upgrade-title: "Acheter cette amélioration ?"
+  upgrade-text: "Elle coûte {cost} niveaux d'expérience."
+  upgrades-item: "<green>Améliorations des portails"
+  upgrades-lore:
+    - "<gray>Tes niveaux : {levels}"
+    - "<yellow>Clic : taille, formation, durée d'ouverture"
+  upgrades-title: "Améliorations des portails"
+  upgrades-levels: "<green>Tes niveaux d'expérience : {levels}"
+  upgrades-back: "<yellow>Retour"
   set-first-title: "Définir le premier spawn ?"
   set-first-text: "Les nouveaux joueurs commenceront là où tu es maintenant."
   clear-first: "Retirer 1er"

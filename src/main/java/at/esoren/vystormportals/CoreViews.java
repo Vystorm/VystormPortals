@@ -2,6 +2,7 @@ package at.esoren.vystormportals;
 
 import java.util.Set;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 
@@ -13,8 +14,21 @@ final class CoreViews implements PortalView {
 
     CoreViews(Vystorm.vystorm_core.API core, Plugin plugin) { this.core = core; this.plugin = plugin; surfaces = new FlatSurfaces(plugin); }
 
-    @Override public Window window(Player viewer, Material rim) { return new PortalPreview(core, plugin, viewer, rim); }
+    @Override public Window window(Player viewer, Material rim) {
+        return new PortalPreview(core, plugin, viewer, rim, () -> shellBlock(plugin.getConfig()));
+    }
     @Override public void surface(Portal portal, boolean shown) { surfaces.sync(portal, shown); }
     @Override public void retainSurfaces(Set<String> keep) { surfaces.retain(keep); }
     @Override public void close() { surfaces.close(); }
+
+    /**
+     * 1.28.1: the block of the dark shell around every view (views.shell, views.shell-block), read from the live
+     * config at every sampling; null when the shell is off. An unknown name or a non-block falls back to black concrete.
+     */
+    static Material shellBlock(ConfigurationSection config) {
+        if (config != null && !config.getBoolean("views.shell", true)) return null;
+        String name = config == null ? null : config.getString("views.shell-block", "BLACK_CONCRETE");
+        Material material = name == null ? null : Material.matchMaterial(name.trim());
+        return material != null && material.isBlock() && !material.isAir() ? material : Material.BLACK_CONCRETE;
+    }
 }

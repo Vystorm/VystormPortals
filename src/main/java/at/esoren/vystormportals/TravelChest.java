@@ -114,8 +114,13 @@ final class TravelChest {
             inventory.setItem(SET_WARP, MenuItems.item(platform, lang, player, Material.BEACON, "travel.set-warp-item", "travel.set-warp-lore"));
             actions.put(SET_WARP, c -> menu.prompt(player, TravelGates.Kind.WARP));
         }
-        inventory.setItem(CLOSE, MenuItems.item(platform, lang, player, Material.BARRIER, "menu.close", null));
-        actions.put(CLOSE, c -> player.closeInventory());
+        if (v.upgrades().isEmpty()) {
+            inventory.setItem(CLOSE, MenuItems.item(platform, lang, player, Material.BARRIER, "menu.close", null));
+            actions.put(CLOSE, c -> player.closeInventory());
+        } else {   // 1.29.0: the middle slot leads to the gate upgrades (Esc closes a chest anyway)
+            inventory.setItem(CLOSE, MenuItems.item(platform, lang, player, Material.EXPERIENCE_BOTTLE, "travel.upgrades-item", "travel.upgrades-lore", "levels", v.xpLevels()));
+            actions.put(CLOSE, c -> UpgradeChest.open(menu, player));
+        }
         if (v.portals()) {
             inventory.setItem(PORTALS, MenuItems.item(platform, lang, player, Material.ENDER_EYE, "travel.portals-item", null));
             actions.put(PORTALS, c -> plugin.run(player, "menu"));

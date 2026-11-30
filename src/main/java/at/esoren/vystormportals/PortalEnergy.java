@@ -52,6 +52,7 @@ final class PortalEnergy {
     private final Path file;
     private final Map<UUID, Saved> saved = new HashMap<>();
     private Rules rules;
+    private boolean dirty;
 
     private final Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files;
     /** @param files Core's file part, {@code api.data().files()} */
@@ -83,15 +84,29 @@ final class PortalEnergy {
         double value = current(player, now);
         if (value + 1e-9 < amount) return false;
         saved.put(player, new Saved(value - amount, now));
-        save(now);
+        dirty = true;
         return true;
     }
 
     /** Gives back {@code amount} (a gate nobody used). */
     void refund(UUID player, double amount, long now) throws IOException {
         saved.put(player, new Saved(Math.min(rules.max(), current(player, now) + amount), now));
-        save(now);
+        dirty = true;
     }
+
+    /**
+     * Writes {@code energy.yml} when something changed since the last write (1.29.0). Taking and giving back energy
+     * only change the values in memory; the gates write them every few seconds and when the plugin stops, so opening
+     * a gate no longer writes a file inside the server tick.
+     */
+    void flush(long now) throws IOException {
+        if (!dirty) return;
+        dirty = false;
+        try { save(now); }
+        catch (IOException failure) { dirty = true; throw failure; }
+    }
+
+    boolean dirty() { return dirty; }
 
     /** Number of players whose energy is kept in {@code energy.yml} (everyone else is full). */
     int stored() { return saved.size(); }

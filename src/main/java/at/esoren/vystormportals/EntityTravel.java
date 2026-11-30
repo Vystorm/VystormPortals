@@ -28,6 +28,53 @@ final class EntityTravel {
     private final Options options;
     private Map<UUID,Seen> previous=new HashMap<>();
     private final Map<UUID,Long> cooldown=new HashMap<>();
+    /** 1.29.0: a mob that hunted {@code player} when he went through {@code portal}; it may follow until {@code until}. */
+    private record Chase(String portal,UUID player,long until) {}
+    private final Map<UUID,Chase> chases=new HashMap<>();
+    static final double HUNT_RANGE=24;
+    static final int CHASE_TICKS=600;
+
+    /** The mobs that hunt the player now (before he travels); empty with entity travel or mob travel off. */
+    List<Mob> hunters(Player player) {
+        return options.enabled() && options.mobs() ? GateCompany.hunters(player,HUNT_RANGE) : List.of();
+    }
+    /** The animals the player holds on a lead (they arrive with him); empty with entity travel or mob travel off. */
+    List<LivingEntity> leashed(Player player) {
+        return options.enabled() && options.mobs() ? GateCompany.leashed(player,12) : List.of();
+    }
+    /**
+     * The player went through {@code portal}: these mobs are led to it and may follow him, also through a private
+     * portal, and hunt him again on the other side.
+     */
+    void chase(List<Mob> hunters,Player player,Portal portal,long tick) {
+        for(Mob mob:hunters)chases.put(mob.getUniqueId(),new Chase(portal.id(),player.getUniqueId(),tick+CHASE_TICKS));
+    }
+    private boolean chased(Portal portal) {
+        if(chases.isEmpty())return false;
+        for(Chase c:chases.values())if(c.portal().equals(portal.id()))return true;
+        return false;
+    }
+    /**
+     * Leads the hunters of somebody who used this portal to it (Paper's pathfinder); without one (Spigot) a hunter
+     * within {@link TravelGates#FOLLOW_NEAR} blocks of the portal follows through it after its walking time.
+     */
+    private void lead(Portal portal,Portal destination,World world,long tick) {
+        List<Mob> follow=new ArrayList<>();
+        for(var e:chases.entrySet()) {
+            if(!e.getValue().portal().equals(portal.id()) || !(Bukkit.getEntity(e.getKey()) instanceof Mob mob) || mob.isDead() || !mob.getWorld().equals(world))continue;
+            Location at=mob.getLocation();
+            Point3 goal=portal.flat()?portal.frame().origin():PortalsPlugin.oriented(portal.frame(),new Point3(at.getX(),at.getY(),at.getZ())).global(new Point3(0,0,-.7));
+            Location target=new Location(world,goal.x(),portal.frame().origin().y(),goal.z());
+            double away=at.distance(target);
+            if(GateCompany.walk(mob,target) || away>TravelGates.FOLLOW_NEAR || tick-(e.getValue().until()-CHASE_TICKS)<TravelGates.followTicks(away))continue;
+            follow.add(mob);
+        }
+        for(Mob mob:follow) {   // send() takes the chase off the list
+            Location at=mob.getLocation();
+            Point3 from=new Point3(at.getX(),at.getY(),at.getZ());
+            if(send(mob,portal,destination,PortalsPlugin.oriented(portal.frame(),from),from,tick))previous.remove(mob.getUniqueId());
+        }
+    }
     EntityTravel(PortalsPlugin plugin,Options options){this.plugin=plugin;this.options=options;}
 
     /** Which travel group an entity belongs to, or null when it never travels by itself. */
@@ -64,15 +111,20 @@ final class EntityTravel {
         int moved=0;
         for(Portal portal:portals) {
             Portal destination=plugin.destination(portal);
-            if(!plugin.routeOpen(portal,destination) || !portal.publicAccess() || !destination.publicAccess() || !plugin.active(portal) || !plugin.reachable(destination))continue;
+            if(!plugin.routeOpen(portal,destination) || !plugin.active(portal) || !plugin.reachable(destination))continue;
+            // a private portal lets only the mobs through that hunt somebody who just used it
+            boolean open=portal.publicAccess() && destination.publicAccess(),chased=chased(portal);
+            if(!open && !chased)continue;
             World world=Bukkit.getWorld(portal.frame().world());
             Point3 origin=portal.frame().origin();
             if(world==null || !world.isChunkLoaded((int)Math.floor(origin.x())>>4,(int)Math.floor(origin.z())>>4))continue;
+            if(chased && tick%10==0)lead(portal,destination,world,tick);
             double reach=Math.max(portal.frame().halfWidth(),portal.frame().height())+2;
             BoundingBox box=BoundingBox.of(new Vector(origin.x(),origin.y()+portal.frame().height()/2,origin.z()),reach,reach,reach);
             for(Entity entity:world.getNearbyEntities(box)) {
                 Kind kind=kind(entity);
-                if(!allows(kind) || entity.isDead() || entity.isInsideVehicle() || !entity.getPassengers().isEmpty())continue;
+                if(!allows(kind) || entity.isDead() || entity.isInsideVehicle() || !entity.getPassengers().isEmpty() || GateCompany.leashed(entity))continue;
+                if(!open && !follows(entity,portal))continue;
                 Location at=entity.getLocation();
                 Point3 now=new Point3(at.getX(),at.getY(),at.getZ());
                 Seen before=previous.get(entity.getUniqueId());
@@ -81,11 +133,23 @@ final class EntityTravel {
                 ViewFrame entry=PortalsPlugin.oriented(portal.frame(),before.at());
                 if(!PortalShapes.crosses(portal,before.at(),now,entity.getWidth()/2,entity.getHeight()))continue;
                 if(moved>=options.perTick())continue;
+                if (!plugin.flags.allowed(PortalFlags.Key.ENTITIES, null, PortalFlags.origin(world, portal.frame()), false)) continue;
                 if(send(entity,portal,destination,entry,before.at(),tick)){moved++;next.remove(entity.getUniqueId());}
             }
         }
         previous=next;
-        if(tick%200==0)cooldown.entrySet().removeIf(e->tick>=e.getValue());
+        if(tick%200==0){cooldown.entrySet().removeIf(e->tick>=e.getValue());chases.values().removeIf(c->tick>=c.until());}
+    }
+    private boolean follows(Entity entity,Portal portal) {
+        Chase chase=chases.get(entity.getUniqueId());
+        return chase!=null && chase.portal().equals(portal.id());
+    }
+    /** The mob arrived: it hunts its player again when he is there. */
+    private void resume(Entity arrived,UUID id) {
+        Chase chase=chases.remove(id);
+        if(chase==null || !(arrived instanceof Mob mob))return;
+        Player prey=Bukkit.getPlayer(chase.player());
+        if(prey!=null && prey.getWorld().equals(mob.getWorld()) && !prey.isDead() && prey.getGameMode()!=GameMode.CREATIVE && prey.getGameMode()!=GameMode.SPECTATOR)mob.setTarget(prey);
     }
 
     private boolean send(Entity entity,Portal portal,Portal destination,ViewFrame entry,Point3 from,long tick) {
@@ -112,6 +176,7 @@ final class EntityTravel {
         Entity arrived=Bukkit.getEntity(id);
         (arrived==null?entity:arrived).setVelocity(velocity);
         if(arrived!=null)arrived.setFallDistance(0);
+        resume(arrived==null?entity:arrived,id);
         target.spawnParticle(Particle.REVERSE_PORTAL,location,6,.15,.15,.15,.02);
         return true;
     }
@@ -133,6 +198,7 @@ final class EntityTravel {
         Entity now=arrived==null?entity:arrived;
         now.setVelocity(new Vector());
         now.setFallDistance(0);
+        resume(now,id);
         target.spawnParticle(Particle.REVERSE_PORTAL,location,6,.15,.15,.15,.02);
         return true;
     }
@@ -144,5 +210,7 @@ final class EntityTravel {
         return world.getBlockAt(x,(int)Math.floor(p.y())-1,z).getType().isSolid();
     }
     private static Point3 toPoint(Vector v){return new Point3(v.getX(),v.getY(),v.getZ());}
-    void close(){previous.clear();cooldown.clear();}
+    /** An entity that came along with a player (on his lead): it does not travel back at once. */
+    void arrived(UUID id,long tick){cooldown.put(id,tick+40);}
+    void close(){previous.clear();cooldown.clear();chases.clear();}
 }

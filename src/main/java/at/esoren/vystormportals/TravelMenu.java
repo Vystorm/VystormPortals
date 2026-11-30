@@ -25,14 +25,38 @@ final class TravelMenu {
     /** A home or warp as the menu lists it: may the player open a gate to it, may they delete it. */
     record Entry(String name, boolean travel, boolean delete) {}
 
+    /**
+     * A gate upgrade as the menu offers it (1.29.0): what the player has now, what the next level gives ({@code next}
+     * null = highest level) and what it costs in experience levels.
+     */
+    record Offer(GateUpgrades.Track track, String now, String next, int cost, int level, int max) {}
+
     /** Everything the menu shows; {@code homesOn}/{@code warpsOn}: the part is switched on and the player may use it. */
-    record View(boolean homesOn, List<Entry> homes, int maxHomes, boolean warpsOn, boolean manage, List<Entry> warps, boolean portals, boolean spawnOn, boolean setSpawn, boolean firstSet) {
+    record View(boolean homesOn, List<Entry> homes, int maxHomes, boolean warpsOn, boolean manage, List<Entry> warps, boolean portals, boolean spawnOn, boolean setSpawn, boolean firstSet,
+            List<Offer> upgrades, int xpLevels) {
+        View(boolean homesOn, List<Entry> homes, int maxHomes, boolean warpsOn, boolean manage, List<Entry> warps, boolean portals, boolean spawnOn, boolean setSpawn, boolean firstSet) {
+            this(homesOn, homes, maxHomes, warpsOn, manage, warps, portals, spawnOn, setSpawn, firstSet, List.of(), 0);
+        }
         View(boolean homesOn, List<Entry> homes, int maxHomes, boolean warpsOn, boolean manage, List<Entry> warps, boolean portals, boolean spawnOn, boolean setSpawn) {
             this(homesOn, homes, maxHomes, warpsOn, manage, warps, portals, spawnOn, setSpawn, false);
         }
         View(boolean homesOn, List<Entry> homes, int maxHomes, boolean warpsOn, boolean manage, List<Entry> warps, boolean portals) {
             this(homesOn, homes, maxHomes, warpsOn, manage, warps, portals, false, false, false);
         }
+    }
+
+    /** The upgrades this player can see: every track with its level; empty when upgrades are off or not allowed. */
+    static List<Offer> offers(TravelGates gates, Player player) {
+        if (gates == null || gates.upgradeRefusal(player) != null) return List.of();
+        GateUpgrades.Rules rules = gates.upgrades().rules();
+        List<Offer> out = new ArrayList<>();
+        for (GateUpgrades.Track track : GateUpgrades.Track.values()) {
+            int level = gates.upgrades().level(player.getUniqueId(), track), max = rules.maxLevel(track);
+            if (max == 0) continue;   // a track with one value has nothing to buy
+            boolean top = level >= max;
+            out.add(new Offer(track, rules.value(track, level), top ? null : rules.value(track, level + 1), top ? 0 : rules.cost(track, level + 1), level, max));
+        }
+        return out;
     }
 
     /** What the buttons do; an interface so tests can render without a plugin. */
@@ -46,6 +70,8 @@ final class TravelMenu {
         /** 1.28.0: the first-join spawn: set here, clear. */
         default Result setFirstSpawn(PanelAction a) { return Result.ok(); }
         default Result clearFirstSpawn(PanelAction a) { return Result.ok(); }
+        /** 1.29.0: buys the next level of a gate upgrade. */
+        default Result upgrade(PanelAction a, GateUpgrades.Track track) { return Result.ok(); }
     }
 
     private final PortalsPlugin plugin;
@@ -85,7 +111,8 @@ final class TravelMenu {
         boolean portals = PortalSwitches.menu(plugin.getConfig()) && player.hasPermission("vystormportals.menu") && player.hasPermission("vystormportals.use");
         boolean spawnOn = gates != null && spawn(player);
         boolean setSpawn = spawnOn && player.hasPermission("vystormportals.spawn.set");
-        return new View(homesOn, homes, homesOn ? gates.maxHomes(player) : 0, warpsOn, manage, warps, portals, spawnOn, setSpawn, setSpawn && gates.firstSpawnSet(player.getWorld()));
+        return new View(homesOn, homes, homesOn ? gates.maxHomes(player) : 0, warpsOn, manage, warps, portals, spawnOn, setSpawn, setSpawn && gates.firstSpawnSet(player.getWorld()),
+                offers(gates, player), player.getLevel());
     }
 
     /** The panel from a view; static and free of server calls so tests render it with Core's PanelTesting. */
@@ -119,8 +146,24 @@ final class TravelMenu {
             for (Entry e : v.warps()) entry(warps, t, actions, TravelGates.Kind.WARP, e);
             panel.child(warps);
         }
+        if (!v.upgrades().isEmpty()) {
+            Ui.Section upgrades = Ui.section(t.get("travel.upgrades", "levels", v.xpLevels())).list().id("upgrades");
+            for (Offer o : v.upgrades()) {
+                String key = "travel.upgrade-" + o.track().key;
+                if (o.next() == null) upgrades.child(Ui.text(t.get(key + "-max", "now", o.now())).style(Ui.TextStyle.MUTED));
+                else upgrades.child(Ui.button("upgrade/" + o.track().key).label(t.get(key, "now", o.now(), "next", o.next(), "cost", o.cost()))
+                        .icon(Ui.item(icon(o.track()))).tooltip(t.get(key + "-hint"))
+                        .confirm(t.get("travel.upgrade-title"), t.get("travel.upgrade-text", "cost", o.cost()))
+                        .onClick(a -> actions.upgrade(a, o.track())));
+            }
+            panel.child(upgrades);
+        }
         if (v.portals()) panel.footer(Ui.button("portals").label(t.get("travel.portals")).icon(Ui.item(Material.ENDER_EYE)).navigate(PortalPanel.NAME, ""));
         return panel.footer(Ui.button("close").label(t.get("travel.close")).ghost().onClick(a -> { a.closeAndThen(p -> {}); return Result.ok(); }));
+    }
+
+    static Material icon(GateUpgrades.Track track) {
+        return switch (track) { case SIZE -> Material.CRYING_OBSIDIAN; case BUILD -> Material.CLOCK; case OPEN -> Material.SOUL_LANTERN; };
     }
 
     private static void entry(Ui.Section section, PortalPanel.Text t, Actions actions, TravelGates.Kind kind, Entry e) {
@@ -164,6 +207,10 @@ final class TravelMenu {
             @Override public Result setFirstSpawn(PanelAction a) {
                 TravelGates gates = plugin.travelGates();
                 return result(a, gates == null ? new TravelGates.Msg(false, PortalSwitches.OFF) : gates.setSpawnMsg(a.player(), SpawnPoints.Kind.FIRST));
+            }
+            @Override public Result upgrade(PanelAction a, GateUpgrades.Track track) {
+                TravelGates gates = plugin.travelGates();
+                return result(a, gates == null ? new TravelGates.Msg(false, PortalSwitches.OFF) : gates.upgradeMsg(a.player(), track));
             }
             @Override public Result clearFirstSpawn(PanelAction a) {
                 TravelGates gates = plugin.travelGates();

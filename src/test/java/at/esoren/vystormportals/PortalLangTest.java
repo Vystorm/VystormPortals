@@ -51,6 +51,20 @@ class PortalLangTest {
     }
 
     @Test
+    void areaFlagKeysMatchTheHolderInEveryLanguage() {
+        Set<String> keys = new TreeSet<>();
+        for (PortalFlags.Key key : PortalFlags.Key.values()) {
+            keys.add(key.id);
+            keys.add(key.id + "-desc");
+        }
+        for (String code : new String[]{"en", "de", "fr", "it", "pt_br", "ru", "zh_cn"}) {
+            var section = load(code).getConfigurationSection("area-flag");
+            assertEquals(keys, section.getKeys(false), code);
+            for (String key : keys) assertFalse(section.getString(key).isBlank(), code + " " + key);
+        }
+    }
+
+    @Test
     void noRawArgumentTags() {
         for (String code : new String[]{"en", "de", "zh_cn"}) {
             YamlConfiguration yaml = load(code);
