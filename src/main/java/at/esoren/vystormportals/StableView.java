@@ -41,10 +41,19 @@ final class StableView {
     private final int depth;
     private final Sight sight;
 
+    private final Cover cover;
+
     private interface Sight { boolean seen(Point3 eye, Cell cell, double margin); }
 
-    private StableView(List<Cell> cells, Set<BlockPosition> always, int depth, Sight sight) {
-        this.cells = List.copyOf(cells); this.always = Set.copyOf(always); this.depth = depth; this.sight = sight;
+    /**
+     * 1.29.0: whether every part of a cell that the eye would see OUTSIDE the opening lies behind a solid real block
+     * of the portal plane (frame, wall). A client block is a whole block: one that is only partly seen through the
+     * opening also shows beside it, and around a free-standing frame that put black shell blocks next to the portal.
+     */
+    private interface Cover { boolean hidden(Point3 eye, Cell cell, Predicate<BlockPosition> solid); }
+
+    private StableView(List<Cell> cells, Set<BlockPosition> always, int depth, Sight sight, Cover cover) {
+        this.cells = List.copyOf(cells); this.always = Set.copyOf(always); this.depth = depth; this.sight = sight; this.cover = cover;
     }
 
     int depth() { return depth; }
@@ -69,7 +78,8 @@ final class StableView {
             all.add(new Cell(p, z, Math.abs(x) == r || Math.abs(y) == r, box));
         }
         int depth = depthFor(all, maxDepth, room, shell);
-        return new StableView(fix(all, depth, shell), Set.of(), depth, (eye, cell, margin) -> seenUpright(frame, frame.local(eye), cell.box(), margin));
+        return new StableView(fix(all, depth, shell), Set.of(), depth, (eye, cell, margin) -> seenUpright(frame, frame.local(eye), cell.box(), margin),
+                (eye, cell, solid) -> hiddenOutside(frame, frame.local(eye), cell.box(), solid));
     }
 
     /**
@@ -87,7 +97,8 @@ final class StableView {
         int depth = depthFor(all, maxDepth, room - mask.size(), shell);
         Set<BlockPosition> holes = Set.copyOf(mask);
         int[] b = bounds(holes);
-        return new StableView(fix(all, depth, shell), holes, depth, (eye, cell, margin) -> seenDown(frame, eye, holes, b, cell.pos(), margin));
+        return new StableView(fix(all, depth, shell), holes, depth, (eye, cell, margin) -> seenDown(frame, eye, holes, b, cell.pos(), margin),
+                (eye, cell, solid) -> true);
     }
 
     /** {minX, maxX + 1, minZ, maxZ + 1} of the hole cells. */
@@ -127,11 +138,21 @@ final class StableView {
      * The hole cells of a flat view are always in. Lattice order (front layers first).
      */
     Set<BlockPosition> select(Point3 eye, Set<BlockPosition> shown, Predicate<BlockPosition> excluded) {
+        return select(eye, shown, excluded, null);
+    }
+
+    /**
+     * As {@link #select(Point3, Set, Predicate)}; with {@code solid} (which real cells hide what lies behind them) a
+     * cell is only sent when the parts of it seen outside the opening lie behind such a cell.
+     */
+    Set<BlockPosition> select(Point3 eye, Set<BlockPosition> shown, Predicate<BlockPosition> excluded, Predicate<BlockPosition> solid) {
         Set<BlockPosition> out = new LinkedHashSet<>();
         for (BlockPosition p : always) if (!excluded.test(p)) out.add(p);
         for (Cell c : cells) {
             if (excluded.test(c.pos())) continue;
-            if (sight.seen(eye, c, 0) || (shown.contains(c.pos()) && sight.seen(eye, c, KEEP_MARGIN))) out.add(c.pos());
+            if (!(sight.seen(eye, c, 0) || (shown.contains(c.pos()) && sight.seen(eye, c, KEEP_MARGIN)))) continue;
+            if (solid != null && !cover.hidden(eye, c, solid)) continue;
+            out.add(c.pos());
         }
         return out;
     }
@@ -154,8 +175,14 @@ final class StableView {
      * {@code margin}: the bounding rectangle of the box's eight corners projected onto the opening plane overlaps it.
      */
     static boolean seenUpright(ViewFrame frame, Point3 eyeLocal, double[] box, double margin) {
+        double[] r = projected(eyeLocal, box);
+        return r != null && r[1] > -frame.halfWidth() - margin && r[0] < frame.halfWidth() + margin && r[3] > -margin && r[2] < frame.height() + margin;
+    }
+
+    /** {minX, maxX, minY, maxY} of a box's eight corners projected from the eye onto the opening plane; null behind the eye. */
+    static double[] projected(Point3 eyeLocal, double[] box) {
         double ex = eyeLocal.x(), ey = eyeLocal.y(), ez = eyeLocal.z();
-        if (ez <= 1.0e-6) return false;
+        if (ez <= 1.0e-6) return null;
         double minX = Double.POSITIVE_INFINITY, maxX = Double.NEGATIVE_INFINITY, minY = Double.POSITIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < 8; i++) {
             double qx = box[(i & 1) == 0 ? 0 : 1], qy = box[(i & 2) == 0 ? 2 : 3], qz = box[(i & 4) == 0 ? 4 : 5];
@@ -163,7 +190,29 @@ final class StableView {
             double px = ex + t * (qx - ex), py = ey + t * (qy - ey);
             minX = Math.min(minX, px); maxX = Math.max(maxX, px); minY = Math.min(minY, py); maxY = Math.max(maxY, py);
         }
-        return maxX > -frame.halfWidth() - margin && minX < frame.halfWidth() + margin && maxY > -margin && minY < frame.height() + margin;
+        return new double[] {minX, maxX, minY, maxY};
+    }
+
+    /**
+     * Whether every point of the cell's projection that lies outside the opening falls on a {@code solid} cell of the
+     * portal plane (sampled just in front of it, one sample per block column and row, so every block it overlaps is
+     * tested). A cell seen only through the opening always passes.
+     */
+    static boolean hiddenOutside(ViewFrame frame, Point3 eyeLocal, double[] box, Predicate<BlockPosition> solid) {
+        double[] r = projected(eyeLocal, box);
+        if (r == null) return false;
+        double hw = frame.halfWidth(), h = frame.height(), eps = 1.0e-4;
+        double x0 = r[0] + eps, x1 = Math.max(x0, r[1] - eps), y0 = r[2] + eps, y1 = Math.max(y0, r[3] - eps);
+        if (x0 >= -hw && x1 <= hw && y0 >= 0 && y1 <= h) return true;
+        for (double x = x0; ; x = Math.min(x + 1, x1)) {
+            for (double y = y0; ; y = Math.min(y + 1, y1)) {
+                boolean open = x > -hw && x < hw && y > 0 && y < h;
+                if (!open && !solid.test(BlockPosition.containing(frame.global(new Point3(x, y, .01))))) return false;
+                if (y >= y1) break;
+            }
+            if (x >= x1) break;
+        }
+        return true;
     }
 
     /** Whether any part of cell {@code p} below a flat opening is seen from {@code eye} through a hole cell widened by {@code margin}. */

@@ -53,17 +53,42 @@ final class YamlCheck {
     /**
      * The first step of start AND reload: reads {@code config.yml} unless it has a YAML error. A broken file is left
      * untouched and reported (SEVERE, once per call); on a reload nothing is read, so the last good settings stay
-     * active; at start Bukkit's defaults from the jar are used. Returns the problem, or null when the file was read.
+     * active; startup restores the validated snapshot or stops. Returns null when settings are ready to use.
      */
     static String readConfig(JavaPlugin plugin, boolean reload) {
         File file = new File(plugin.getDataFolder(), "config.yml");
         String problem = problem(file);
+        Path backup = file.toPath().resolveSibling("config.last-good.yml");
         if (problem == null) {
             plugin.reloadConfig();
+            if (file.isFile()) {
+                try {
+                    Path temp = Files.createTempFile(backup.getParent(), "config-backup-", ".tmp");
+                    try {
+                        Files.copy(file.toPath(), temp, StandardCopyOption.REPLACE_EXISTING);
+                        if (problem(temp.toFile()) == null)
+                            Files.move(temp, backup, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                    } finally {
+                        Files.deleteIfExists(temp);
+                    }
+                } catch (IOException failure) {
+                    plugin.getLogger().warning("Cannot update config.last-good.yml: " + failure.getMessage());
+                }
+            }
             return null;
         }
+        if (!reload && Files.isRegularFile(backup)) {
+            try {
+                plugin.getConfig().load(backup.toFile());
+                plugin.getLogger().severe("config.yml has a YAML error at " + problem
+                        + ". Using config.last-good.yml. Repair config.yml and reload.");
+                return null;
+            } catch (IOException | InvalidConfigurationException failure) {
+                plugin.getLogger().severe("Cannot restore config.last-good.yml: " + failure.getMessage());
+            }
+        }
         plugin.getLogger().severe("config.yml has a YAML error at " + problem + ". The file was not changed; "
-                + (reload ? "the last good settings stay active." : "the plugin runs with its default settings.")
+                + (reload ? "the last good settings stay active." : "startup requires a valid configuration.")
                 + " Fix the file and reload.");
         return problem;
     }

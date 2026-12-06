@@ -26,6 +26,24 @@ import org.junit.jupiter.api.Test;
  * valid configuration.
  */
 class PartSwitchesTest {
+    @Test void setupPresetsApplyTheAdvertisedSwitches() throws Exception {
+        var setup = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/setup.yml"))).getAsJsonObject();
+        var questions = new java.util.HashMap<String,com.google.gson.JsonObject>();
+        for (var entry : setup.getAsJsonArray("questions")) {
+            var q = entry.getAsJsonObject();
+            questions.put(q.get("id").getAsString(),q);
+        }
+        var preset = questions.get("spawn-only").getAsJsonArray("options").get(0).getAsJsonObject().getAsJsonObject("set");
+        assertTrue(preset.get("config.yml:spawn.enabled").getAsBoolean());
+        assertFalse(preset.get("config.yml:nether-portals.enabled").getAsBoolean());
+        assertFalse(preset.get("config.yml:manual-portals.enabled").getAsBoolean());
+        var objects = questions.get("entities").getAsJsonArray("options").get(1).getAsJsonObject().getAsJsonObject("set");
+        assertTrue(objects.get("config.yml:entity-travel.objects").getAsBoolean());
+        assertFalse(objects.get("config.yml:entity-travel.tnt-and-falling-blocks").getAsBoolean());
+        assertEquals("off",questions.get("prepare-worlds").get("recommended").getAsString());
+    }
+
     private static YamlConfiguration shipped() { return YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml")); }
 
     /** Every switch off, spawn on: a server that only wants /spawn. */
@@ -52,7 +70,7 @@ class PartSwitchesTest {
     }
 
     private static PortalsPlugin plugin(YamlConfiguration config) throws Exception {
-        PortalsPlugin plugin = mock(PortalsPlugin.class, CALLS_REAL_METHODS);
+        PortalsPlugin plugin = TestCore.mode(CALLS_REAL_METHODS);
         doReturn(config).when(plugin).getConfig();
         doReturn(Logger.getLogger("parts-test")).when(plugin).getLogger();
         set(plugin, PortalsPlugin.class, "portals", UNTOUCHABLE);

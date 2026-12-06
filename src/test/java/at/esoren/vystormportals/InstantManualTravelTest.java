@@ -14,7 +14,7 @@ import static org.mockito.Mockito.*;
 
 class InstantManualTravelTest {
     @Test void crossingTeleportsInTheSameEventWithoutMovingPlayerBackOrQueueing() throws Exception {
-        PortalsPlugin plugin = mock(PortalsPlugin.class, CALLS_REAL_METHODS);
+        PortalsPlugin plugin = TestCore.mode(CALLS_REAL_METHODS);
         plugin.flags = PortalFlags.NONE;
         Server server = mock(Server.class); World world = mock(World.class); Player player = mock(Player.class);
         UUID worldId = UUID.randomUUID(), playerId = UUID.randomUUID();
@@ -54,6 +54,17 @@ class InstantManualTravelTest {
         assertEquals(to, event.getTo());
         var pending = PortalsPlugin.class.getDeclaredField("pending"); pending.setAccessible(true);
         assertTrue(((Map<?,?>)pending.get(plugin)).isEmpty());
+    }
+
+    @Test void arrivalLockClearsOutsideTheFrameAndViewerPreferencesAreIndependent() {
+        var frame = new ViewFrame(UUID.randomUUID(),new Point3(2,64,2),0,1.5,3);
+        var portal = new Portal("a",UUID.randomUUID(),frame,null,true,0);
+        assertTrue(PortalsPlugin.nearArrival(portal,frame.global(new Point3(0,0,.8))));
+        assertFalse(PortalsPlugin.nearArrival(portal,frame.global(new Point3(0,0,2))));
+        Player player = mock(Player.class);
+        when(player.getScoreboardTags()).thenReturn(Set.of("vportal.mute.sound"));
+        assertTrue(PortalsPlugin.effect(player,"particles"));
+        assertFalse(PortalsPlugin.effect(player,"sound"));
     }
 
     private static void set(Object target, String name, Object value) throws Exception {

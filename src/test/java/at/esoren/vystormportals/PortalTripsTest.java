@@ -18,7 +18,7 @@ class PortalTripsTest {
     private record Fixture(PortalsPlugin plugin,Player player,World world,PortalTrips trips,Map<String,Portal> portals,
                            AtomicLong now,AtomicReference<Location> location,List<String> messages) {}
     private Fixture fixture() throws Exception {
-        PortalsPlugin plugin=mock(PortalsPlugin.class);when(plugin.core()).thenReturn(TestCore.api());Player player=mock(Player.class);World world=mock(World.class);Server server=mock(Server.class);
+        PortalsPlugin plugin=TestCore.mode(RETURNS_DEFAULTS);when(plugin.core()).thenReturn(TestCore.api());Player player=mock(Player.class);World world=mock(World.class);Server server=mock(Server.class);
         when(plugin.mayDepart(any(), any(), anyBoolean())).thenReturn(true);
         UUID owner=UUID.randomUUID(),worldId=UUID.randomUUID();when(world.getUID()).thenReturn(worldId);when(world.getName()).thenReturn("test");
         when(plugin.getDataFolder()).thenReturn(folder.toFile());when(plugin.getServer()).thenReturn(server);
@@ -36,7 +36,95 @@ class PortalTripsTest {
         doAnswer(call->{messages.add(call.getArgument(1));return null;}).when(plugin).say(eq(player),anyString(),any(Object[].class));
         return new Fixture(plugin,player,world,new PortalTrips(plugin,mock(DestinationChunks.class),now::get),portals,now,location,messages);
     }
+    @Test void retryConfirmAfterDismountAndTravelWithoutArtificialWait() throws Exception {
+        Fixture f=fixture();
+        f.trips.command(f.player,"save tour a b c");
+        f.trips.command(f.player,"start tour");
+        when(f.player.isInsideVehicle()).thenReturn(true);
+        f.trips.command(f.player,"confirm");
+        assertFalse(f.trips.active(f.player));
+        when(f.player.isInsideVehicle()).thenReturn(false);
+        f.trips.command(f.player,"confirm");
+        assertTrue(f.trips.active(f.player));
+        f.trips.command(f.player,"save other b c");
+        f.trips.tick(1);
+        assertEquals(16,f.location.get().getBlockX());
+    }
+
+    @Test void pausedAtIntermediateStopResumesOnlyAtTheArrival() throws Exception {
+        Fixture f = fixture();
+        begin(f);
+        f.trips.tick(1);
+        Location anchor = f.location.get().clone();
+        f.trips.command(f.player,"pause");
+        f.location.get().add(4,0,0);
+        f.now.addAndGet(20000);
+        f.trips.command(f.player,"resume");
+        f.trips.tick(400);
+        assertTrue(f.trips.active(f.player));
+        f.location.set(anchor);
+        f.trips.command(f.player,"resume");
+        f.now.addAndGet(3000);
+        f.trips.tick(460);
+        assertEquals(32,f.location.get().getBlockX());
+    }
+
+    @Test void longerStartsUseASummaryAndShowKeepsAllCoordinates() throws Exception {
+        Fixture f = fixture();
+        f.portals.put("d",f.portals.get("a").rename("d"));
+        f.trips.command(f.player,"save tour a b c d");
+        f.trips.command(f.player,"start tour");
+        assertEquals(0,Collections.frequency(f.messages,"trip-stop"));
+        f.trips.command(f.player,"show tour");
+        assertEquals(4,Collections.frequency(f.messages,"trip-stop"));
+    }
+
+    @Test void maintenanceOffIgnoresSavedPauseAndValidationNamesRepeatedStop() throws Exception {
+        Fixture f = fixture();
+        var config = new org.bukkit.configuration.file.YamlConfiguration();
+        config.set("maintenance.enabled",false);
+        when(f.plugin.getConfig()).thenReturn(config);
+        f.portals.put("b",f.portals.get("b").pause(true));
+        f.trips.command(f.player,"save bad a a");
+        assertTrue(f.messages.contains("trip-repeat"));
+        begin(f);
+        assertTrue(f.trips.active(f.player));
+    }
+
     private void begin(Fixture f) {f.trips.command(f.player,"save tour a b c");f.trips.command(f.player,"start tour");f.trips.command(f.player,"confirm");}
+    @Test void menuPreviewsStartsCancelsAndConfirmsDeletionThroughTripService() throws Exception {
+        Fixture f=fixture();
+        when(f.plugin.tripsAvailable(f.player)).thenReturn(true);
+        when(f.plugin.trips()).thenReturn(f.trips);
+        when(f.player.locale()).thenReturn(Locale.US);
+        var menu=new PortalMenu(f.plugin,PortalPanelTest.lang());
+        var displayed=new AtomicReference<List<PortalMenu.Choice>>();
+        when(f.plugin.openChoices(eq(f.player),anyString(),anyList(),anyInt(),any())).thenAnswer(call->{
+            displayed.set(call.getArgument(2));return true;
+        });
+        java.util.function.Consumer<String> click=label->displayed.get().stream().filter(c->c.label().equals(label)).findFirst().orElseThrow().action().run();
+        f.trips.command(f.player,"save tour a b c");
+        menu.trips(f.player);
+        click.accept("tour");
+        click.accept("a → b → c");
+        assertTrue(f.messages.contains("trip-preview"));
+        click.accept("Start trip");
+        var accept=org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        verify(f.plugin).confirm(eq(f.player),eq("qol.start"),contains("a → b → c"),accept.capture(),any());
+        assertFalse(f.trips.active(f.player));
+        accept.getValue().run();
+        assertTrue(f.trips.active(f.player));
+        menu.trips(f.player);
+        click.accept("Cancel trip");
+        assertFalse(f.trips.active(f.player));
+        click.accept("tour");
+        click.accept("Delete trip");
+        verify(f.plugin).confirm(eq(f.player),eq("qol.delete-trip"),contains("tour"),accept.capture(),any());
+        assertEquals(1,f.trips.saved(f.player).size());
+        accept.getValue().run();
+        assertTrue(f.trips.saved(f.player).isEmpty());
+    }
+
     @Test void surplusDeleteArgumentsDoNotDeleteThePlan() throws Exception {
         Fixture f=fixture();f.trips.command(f.player,"save tour a b c");
         f.trips.command(f.player,"delete tour unexpected");
@@ -50,7 +138,7 @@ class PortalTripsTest {
     }
     /** The itinerary's teleport handler behind Core's stage dispatcher, next to a plugin that may deny the teleport. */
     private Vystorm.vystorm_core._coreMethods.eventRegulator.EventStageTesting staged(Fixture f, boolean[] deny) {
-        when(f.plugin.getName()).thenReturn("VystormPortals");when(f.plugin.isEnabled()).thenReturn(true);
+        when(f.plugin.owner.getName()).thenReturn("VystormPortals");when(f.plugin.owner.isEnabled()).thenReturn(true);
         var stages=Vystorm.vystorm_core._coreMethods.eventRegulator.EventStageTesting.detached();
         f.trips.handleSharedEvents(stages.stages());
         stages.handle(Vystorm.vystorm_core._coreMethods.eventRegulator.EventStageTesting.plugin("AnotherPlugin"),PlayerTeleportEvent.class,
@@ -111,13 +199,13 @@ class PortalTripsTest {
     }
     @Test void tripCompletionOffersActionsOwnedPlansAndAccessibleUnusedStops() throws Exception {
         Fixture f=fixture();f.trips.command(f.player,"save tour a b c");
-        when(f.plugin.isEnabled()).thenReturn(true);when(f.plugin.getName()).thenReturn("VystormPortals");
+        when(f.plugin.owner.isEnabled()).thenReturn(true);when(f.plugin.owner.getName()).thenReturn("VystormPortals");
         when(f.player.locale()).thenReturn(Locale.US);
         var field=PortalsPlugin.class.getDeclaredField("trips");field.setAccessible(true);field.set(f.plugin,f.trips);
         String english;
         try(var in=getClass().getResourceAsStream("/lang/en.yml")) {english=new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);}
         var lang=Vystorm.vystorm_core.lang.Lang.create("VystormPortals",Map.of("en",english));
-        var registration=Vystorm.vystorm_core.commands.CommandTesting.detached(f.plugin,lang,PortalsPlugin.commandSpec(f.plugin));
+        var registration=Vystorm.vystorm_core.commands.CommandTesting.detached(f.plugin.owner,lang,PortalsPlugin.commandSpec(f.plugin));
         assertEquals(List.of("save","list","show","start","confirm","cancel","delete"),registration.suggest(f.player,"vportal",new String[]{"trip",""}));
         assertEquals(List.of("tour"),registration.suggest(f.player,"vportal",new String[]{"trip","start","t"}));
         when(f.plugin.allowed(f.player,f.portals.get("c"))).thenReturn(false);

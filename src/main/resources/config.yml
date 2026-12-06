@@ -59,6 +59,9 @@ spawn:
 # Applies to all loaded worlds; previous gamerules are restored on normal disable.
 # World changes may still show Minecraft's loading screen.
 instant-travel: true
+# Set native-instant-travel separately in setup. If absent, inherit instant-travel for older installations.
+# Worlds listed here always retain their own Nether portal delay.
+native-delay-worlds: []
 
 # Native Minecraft End portals: vanilla owns all transitions.
 end-portals:
@@ -77,6 +80,8 @@ end-portals:
 nether-portals:
   enabled: true
   prepare-counterpart: true
+  # Give a newly prepared portal the same opening and orientation as its source.
+  match-size: true
 # Optional target world names for multiworld plugins, keyed by source-world UUID.
 # world-links:
 #   <source-world-uuid>:
@@ -94,6 +99,8 @@ use-world-links: true
 entity-travel:
   enabled: true
   objects: true
+  tnt-and-falling-blocks: true
+  private-hunters: true
   projectiles: true
   mobs: true
   vehicles: true
@@ -148,6 +155,7 @@ opening-hours:
   enabled: true
   # Time zone for the hours, e.g. Europe/Berlin; empty = the server's time zone.
   timezone: ""
+  continuous-countdown: false
 
 # Travel gates (1.21.0): /home and /warp open a door-sized (1x2) portal in the wall in front of you – or free
 # standing when there is no wall – that shows the destination. Look down while you open it and it lies in the
@@ -170,6 +178,7 @@ travel-gates:
   # at home gates. Mobs that hunt you when you walk in are led to the gate (Paper and forks) and keep hunting you on
   # the other side; animals on your lead arrive with you.
   entities: true
+  bring-from-home: true
   # Look of the gate (1.28.0): portal = the portal window with a crying obsidian rim; door = a door (door-block) that
   # stands in the wall or free and swings open when you come within 3.5 blocks. Both are client-only blocks.
   look: portal

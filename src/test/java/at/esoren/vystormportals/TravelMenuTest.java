@@ -78,15 +78,15 @@ class TravelMenuTest {
         assertEquals(odd, TravelMenu.id("warp", "Spawn Point!"));
     }
 
-    @Test void givenView_whenChestSlotsAreListed_thenHomesComeFirstAndLoreFollowsTheRights() {
+    @Test void givenWarpView_whenChestSlotsAreListed_thenOnlyWarpsAppearAndLoreFollowsTheRights() {
         TravelMenu.View v = view(true, true, true, List.of(new TravelMenu.Entry("spawn", true, true), new TravelMenu.Entry("vip", false, true)));
-        List<TravelChest.Slot> slots = TravelChest.slots(v);
-        assertEquals(List.of(TravelGates.Kind.HOME, TravelGates.Kind.WARP, TravelGates.Kind.WARP), slots.stream().map(TravelChest.Slot::kind).toList());
+        List<TravelChest.Slot> slots = TravelChest.slots(v,new TravelMenu.Browse(TravelGates.Kind.WARP,"",0));
+        assertEquals(List.of(TravelGates.Kind.WARP, TravelGates.Kind.WARP), slots.stream().map(TravelChest.Slot::kind).toList());
         assertEquals("travel.travel-delete-lore", TravelChest.lore(slots.get(0).entry()));
-        assertEquals("travel.delete-only-lore", TravelChest.lore(slots.get(2).entry()));
+        assertEquals("travel.delete-only-lore", TravelChest.lore(slots.get(1).entry()));
         assertEquals("travel.travel-lore", TravelChest.lore(new TravelMenu.Entry("x", true, false)));
-        assertEquals(1, TravelChest.pages(45));
-        assertEquals(2, TravelChest.pages(46));
+        assertEquals(1, TravelChest.pages(43));
+        assertEquals(2, TravelChest.pages(44));
     }
 
     // ---- the shared code path: the menu gets the answer the command sends -------------------------------------------
@@ -127,6 +127,120 @@ class TravelMenuTest {
             return manage || !node.equals("vystormportals.warp.manage");
         });
         return player;
+    }
+
+    @Test void homeAndWarpReplacementSaveOnlyThePreviewedPointAfterConfirmation() throws Exception {
+        var config=new YamlConfiguration();
+        var plugin=plugin(config);
+        var gates=gates(plugin,config);
+        var player=player(true);
+        var world=player.getWorld();
+        var server=mock(org.bukkit.Server.class);
+        when(plugin.getServer()).thenReturn(server);
+        when(server.getWorld(world.getUID())).thenReturn(world);
+        when(world.getName()).thenReturn("world");
+        for(var kind:List.of(TravelGates.Kind.HOME,TravelGates.Kind.WARP)) {
+            when(player.getLocation()).thenReturn(new Location(world,1,64,2));
+            gates.requestSet(player,kind,"base",()->{});
+            when(player.getLocation()).thenReturn(new Location(world,30,70,20));
+            gates.requestSet(player,kind,"base",()->{});
+            var yes=org.mockito.ArgumentCaptor.forClass(Runnable.class);
+            verify(plugin).confirm(eq(player),eq(kind==TravelGates.Kind.HOME?"travel.set-home":"travel.set-warp"),contains("30.00"),yes.capture(),any());
+            var entries=kind==TravelGates.Kind.HOME?gates.points().homes(player.getUniqueId()):gates.points().warps();
+            assertEquals(1,entries.get("base").x());
+            when(player.getLocation()).thenReturn(new Location(world,99,70,20));
+            yes.getValue().run();
+            assertEquals(30,(kind==TravelGates.Kind.HOME?gates.points().homes(player.getUniqueId()):gates.points().warps()).get("base").x());
+        }
+    }
+
+    @Test void chestSpawnAndUpgradeActionsWaitForConfirmation() throws Exception {
+        var config=new YamlConfiguration();
+        var plugin=plugin(config);
+        var gates=mock(TravelGates.class);
+        when(plugin.travelGates()).thenReturn(gates);
+        var viewer=player(true);
+        var menu=new TravelMenu(plugin,PortalPanelTest.lang());
+        when(viewer.locale()).thenReturn(java.util.Locale.US);
+        var saved=new TravelPoints.Point(viewer.getWorld().getUID(),4,5,6,0,0);
+        when(gates.firstSpawnPoint(viewer.getWorld())).thenReturn(java.util.Optional.of(saved));
+        when(gates.spawnPoint(viewer.getWorld())).thenReturn(saved);
+        when(gates.describe(saved)).thenReturn("world (4,5,6)");
+        for(boolean first:List.of(false,true)) {
+            var yes=org.mockito.ArgumentCaptor.forClass(Runnable.class);
+            TravelChest.confirmSpawn(menu,viewer,first,first,()->{});
+            String point=first?"first":null, action=first?"clear":null;
+            verify(plugin,never()).setSpawnCommand(viewer,point,action);
+            verify(plugin).confirm(eq(viewer),eq(first?"travel.clear-first-title":"travel.set-spawn-title"),contains("4,5,6"),yes.capture(),any());
+            yes.getValue().run();
+            verify(plugin).setSpawnCommand(viewer,point,action);
+        }
+        var offer=new TravelMenu.Offer(GateUpgrades.Track.SIZE,"1x2","2x2",10,0,3);
+        try(var menus=mockStatic(TravelMenu.class)) {
+            menus.when(()->TravelMenu.offers(gates,viewer)).thenReturn(List.of(offer));
+            when(gates.upgradeMsg(viewer,offer.track())).thenReturn(new TravelGates.Msg(true,"bought"));
+            UpgradeChest.confirm(menu,viewer,offer,()->{});
+            verify(gates,never()).upgradeMsg(any(),any());
+            var yes=org.mockito.ArgumentCaptor.forClass(Runnable.class);
+            verify(plugin).confirm(eq(viewer),eq("travel.upgrade-title"),contains("10"),yes.capture(),any());
+            yes.getValue().run();
+            verify(gates).upgradeMsg(viewer,offer.track());
+        }
+    }
+
+    @Test void browsingFiltersOnlyTheSelectedSectionBeforePaging() {
+        var warps=java.util.stream.IntStream.range(0,20).mapToObj(i->new TravelMenu.Entry("warp-"+i,true,true)).toList();
+        var view=view(true,true,true,warps);
+        var matching=new TravelMenu.Browse(TravelGates.Kind.WARP,"ARP-1",1).matches(view);
+        assertEquals(11,matching.size());
+        assertEquals("warp-19",matching.getLast().name());
+        assertTrue(new TravelMenu.Browse(TravelGates.Kind.HOME,"warp",0).matches(view).isEmpty());
+    }
+
+    @Test void warpPanelDisplaysTheRequestedFilteredPageAndResetsForHomes() throws Exception {
+        var viewer=player(true);
+        var lang=PortalPanelTest.lang();
+        var menu=spy(new TravelMenu(mock(PortalsPlugin.class),lang));
+        var warps=java.util.stream.IntStream.range(0,20).mapToObj(i->new TravelMenu.Entry("warp-"+i,true,true)).toList();
+        doReturn(view(true,true,true,warps)).when(menu).view(viewer);
+        menu.browse(viewer,TravelGates.Kind.WARP,"arp-1",1);
+        var doc=PanelTesting.render(menu.panel(viewer,(k,args)->lang.plain("en",k,args)));
+        var ids=PanelTesting.ids(doc);
+        assertTrue(ids.containsAll(List.of("warp/warp-12","warp/warp-13","warp/warp-14","filter","previous","next")),ids.toString());
+        assertFalse(ids.contains("home/base") || ids.contains("warp/warp-11"));
+        menu.browse(viewer,TravelGates.Kind.HOME,"",0);
+        ids=PanelTesting.ids(PanelTesting.render(menu.panel(viewer,(k,args)->lang.plain("en",k,args))));
+        assertTrue(ids.contains("home/base"));
+        assertFalse(ids.contains("warps") || ids.contains("next"));
+    }
+
+    @Test void doorAppearanceRejectsSizePurchaseAndHidesOnlyThatOffer() throws Exception {
+        var config = new YamlConfiguration();
+        config.set("travel-gates.look","door");
+        var plugin = plugin(config);
+        var gates = gates(plugin,config);
+        var upgrades = new GateUpgrades(dir.resolve("upgrades.yml"),GateUpgrades.Rules.read(config),
+                Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        var field = TravelGates.class.getDeclaredField("upgrades");
+        field.setAccessible(true);
+        field.set(gates,upgrades);
+        var player = player(true);
+        assertFalse(gates.upgradeMsg(player,GateUpgrades.Track.SIZE).ok());
+        assertEquals(List.of(GateUpgrades.Track.BUILD,GateUpgrades.Track.OPEN),
+                TravelMenu.offers(gates,player).stream().map(TravelMenu.Offer::track).toList());
+        verify(player,never()).giveExpLevels(anyInt());
+    }
+
+    @Test void unsafeStandingRoomRejectsBothDestinationsBeforePersistence() throws Exception {
+        var config = new YamlConfiguration();
+        var plugin = plugin(config);
+        var gates = gates(plugin,config);
+        var player = player(true);
+        when(plugin.standingRoom(any(),anyDouble())).thenReturn(new TravelGates.Msg(false,"gate.unsafe-save"));
+        assertEquals("gate.unsafe-save",gates.setHomeMsg(player,"base").key());
+        assertEquals("gate.unsafe-save",gates.setWarpMsg(player,"town").key());
+        assertTrue(gates.points().homes(player.getUniqueId()).isEmpty());
+        assertTrue(gates.points().warps().isEmpty());
     }
 
     @Test void givenHomeLimit_whenSetFromTheMenu_thenTheCommandsChecksAndAnswersApply() throws Exception {

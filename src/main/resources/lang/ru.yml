@@ -32,12 +32,24 @@ errors:
   door-taken: "Эта дверь уже портал {0}."
   flat-taken: "Этот проём уже портал {0}."
   protected: "Здесь тебе нельзя строить."
+area-blocked: "Правило региона {0} запрещает отправление отсюда."
+warmup-moved: "Ожидание отменено. Войдите снова и стойте на месте."
+view-busy: "Предпросмотр занят. Подождите своей очереди."
+view-hint: "Это проекция. Выйдите из зоны обзора, чтобы достать настоящий блок."
+trip-stop-hours: "Остановка {0} закрыта. Проверьте расписание."
+trip-stop-world: "Загрузите мир остановки {0}."
+trip-stop-frame: "Проверьте дверь или раму у остановки {0}."
+trip-stop-unavailable: "Проверьте остановку {0} и доступ к ней."
+trip-paused: "Остановка у {0}. Вернитесь сюда и введите /vportal trip resume."
+trip-repeat: "Остановка {0} повторяется."
+trip-limit: "Достигнут лимит маршрутов ({0})."
+trip-name: "Название маршрута: 1–24 символа из a–z, 0–9, _ и -."
 trip-list: "<yellow>Ваши маршруты: {0}"
 trip-saved: "<yellow>Маршрут {0} сохранён."
 trip-deleted: "<yellow>Маршрут {0} удалён."
 trip-missing: "<yellow>Личного маршрута с таким именем нет."
 trip-unavailable: "<yellow>Портал изменён, приостановлен или недоступен. Путешествие остановлено."
-trip-preview: "<yellow>Полный маршрут {0}: остановок {1}"
+trip-preview: "<yellow>{0} → {1}"
 trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}); ожидание {6}с"
 trip-confirm: "<yellow>Рядом с первым порталом введите /vportal trip confirm в течение 30с. Отойдите или введите /vportal trip cancel для отмены."
 trip-expired: "<yellow>Предпросмотр устарел. Повторите /vportal trip start ИМЯ."
@@ -47,13 +59,14 @@ trip-started: "<yellow>Путешествие {0} началось. Не дви�
 trip-cancelled: "<yellow>Путешествие отменено. Вы остаётесь на текущем месте."
 trip-timeout: "<yellow>Время истекло; дальнейших попыток телепортации не будет."
 trip-unsafe: "<yellow>Следующий выход опасен. Путешествие остановлено на текущем месте."
-trip-arrived: "<yellow>Прибытие в {0} ({1}/{2})."
-trip-complete: "<yellow>Путешествие {0} завершено."
+trip-arrived: "<yellow>Прибытие в {0} ({1}/{2}). → {3} s"
+trip-complete: "<yellow>Путешествие {0} завершено. ({1})"
 trip-usage: "<yellow>/vportal trip save ИМЯ A B [C...] | list | show ИМЯ | start ИМЯ | confirm | cancel | delete ИМЯ"
 # Русский — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
 nearby-title: '<gold>Доступные порталы в пределах 256 блоков (около 10):'
 nearby-empty: <gray>Доступных порталов в пределах 256 блоков нет.
 nearby-entry: '<gray>{0}: {1} блок → {2}'
+route-unavailable: "У портала {0} нет доступного соединения."
 route-paused: <gold>Этот маршрут приостановлен на техническое обслуживание.
 status-paused: <gold>Портал {0} приостановлен.
 status-open: <green>Портал {0} является открытым (другой конец также должен быть открытым).
@@ -167,8 +180,8 @@ menu:
   delete: <red>Удалить портал
   delete-lore:
   - <gray>Удалить портал и его ссылки.
-  - <red>Shift-click скачать
-  delete-hint: <red>Нажмите кнопку удаления, чтобы действительно удалить {name}.
+  - "<red>Shift и щелчок для просмотра"
+  delete-hint: "<red>Нажмите Shift и щёлкните, чтобы проверить удаление {name}."
   locate: <aqua>Покажи мне, где
   locate-lore:
   - <gray>Откройте портал и сообщите
@@ -191,7 +204,7 @@ trust-menu:
   - <yellow>Нажмите, чтобы дать доступ
 commands:
   vportal:
-    description: 'Связанные порталы: список, меню, создание, ссылка, доступ, разминка и доверенные игроки'
+    description: "Откройте порталы через /vportal или /vportals. /vportal list выводит список в чат."
     aliases: []
     values:
       public: общий
@@ -474,6 +487,7 @@ hours:
   closed: "<gold>🕒 {name} сейчас закрыт. Откроется через {time}."
   bar-open: "<green>🕒 {name} открыт · закроется через {time}"
   bar-closed: "<gold>🕒 {name} закрыт · откроется через {time}"
+  bar-paused: "{name} на обслуживании."
   bar-always: "<green>🕒 {name} открыт"
   bar-never: "<gray>🕒 У {name} нет открытых дней"
   day:
@@ -524,6 +538,11 @@ panel:
   trust-title: "Доступ к порталам"
   change-failed: "Не удалось применить изменение. Смотрите сообщение в чате."
 gate:
+  unsafe-save: "Встаньте на безопасный пол со свободным местом над головой."
+  entity-used: "{0} использовал врата. Потрачено энергии: {1}."
+  one-way: "Путь в одну сторону. Обратных врат нет."
+  no-recharge: "Нужно энергии {0}, доступно {1}. Восстановление отключено."
+  opened-private: "Варп {0} открыт для вас на {1} с."
   disabled: "<red>Порталы путешествий отключены."
   import-started: "<gray>Читаю дома и варпы из HuskHomes …"
   import-failed: "<red>Импорт из HuskHomes не удался: {0}"
@@ -566,6 +585,11 @@ gate:
 feature-off: "<red>Эта функция отключена на этом сервере."
 feature-needs: "<red>Для этого нужна функция «{0}» ({1}), а она отключена на этом сервере."
 feature-names:
+  native-instant-travel: "Мгновенный переход в Нижний мир"
+  entity-travel-tnt-and-falling-blocks: "Разрешить динамит и падающие блоки"
+  entity-travel-private-hunters: "Пропускать преследователей по личным маршрутам"
+  travel-gates-bring-from-home: "Забирать местных существ из дома"
+  opening-hours-continuous-countdown: "Показывать расписание постоянно"
   manual-portals: "Свои порталы"
   trips: "Поездки с остановками"
   designer: "Дизайнер порталов"
@@ -594,6 +618,7 @@ feature-names:
   travel-gates-short-commands: "Короткие команды /home и /warp"
   travel-gates-warps-take-others-along: "Брать других с собой через варп"
   nether-portals-prepare-counterpart: "Готовить парный портал в Незере"
+  nether-portals-match-size: "Сохранять размер портала в Незер"
   end-portals-prepare-arrival-platform: "Готовить платформу прибытия в Энде"
   end-portals-generate-destination-chunks: "Создавать чанки назначения в Энде"
   travel-gates-warps-permission-per-warp: "Право на каждый варп"
@@ -614,6 +639,11 @@ feature-names:
   travel-gates-floor-gates: "Порталы в полу"
   travel-gates-entities: "Мобы и предметы проходят порталы"
 features:
+  native-instant-travel: "Мгновенный переход в Нижний мир"
+  entity-travel-tnt-and-falling-blocks: "Разрешить динамит и падающие блоки"
+  entity-travel-private-hunters: "Пропускать преследователей по личным маршрутам"
+  travel-gates-bring-from-home: "Забирать местных существ из дома"
+  opening-hours-continuous-countdown: "Показывать расписание постоянно"
   manual-portals: "Свои порталы: вид, перемещение и команды порталов /vportal"
   trips: "Поездки с несколькими остановками через порталы"
   designer: "Дизайнер порталов: частицы, звук и эффект прибытия"
@@ -642,6 +672,7 @@ features:
   travel-gates-short-commands: "Короткие команды /home и /warp; нужен перезапуск"
   travel-gates-warps-take-others-along: "Врата варпов берут с собой других игроков"
   nether-portals-prepare-counterpart: "Готовить парный портал в Незере"
+  nether-portals-match-size: "Создавать парный портал с таким же проёмом и такой же ориентацией"
   end-portals-prepare-arrival-platform: "Готовить платформу прибытия в Энде"
   end-portals-generate-destination-chunks: "Создавать чанки назначения порталов Энда"
   travel-gates-warps-permission-per-warp: "Каждому варпу нужно своё право"
@@ -800,3 +831,23 @@ travel:
   menu-item: "<green>Дома и варпы"
   menu-item-lore:
     - "<gray>Открыть врата к дому или варпу"
+
+qol:
+  delete-trip: "Удалить поездку"
+  hub: "Назад в /vmenu"
+  trips: "Поездки"
+  rename: "Переименовать портал"
+  trusted: "Доверенные игроки"
+  add: "Добавить игрока"
+  revoke: "Отозвать доступ у {name}"
+  new-trip: "Новая поездка"
+  cancel: "Отменить поездку"
+  start: "Начать поездку"
+  save: "Сохранить маршрут"
+  stops: "Выберите остановки по порядку"
+  width: "Ширина · {value}"
+  height: "Высота · {value}"
+  changed: "Пункт назначения изменился. Проверьте его ещё раз."
+  homes: "Дома"
+  warps: "Варпы"
+  filter: "Поиск по имени"

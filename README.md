@@ -2,6 +2,16 @@
 
 Private portal previews, linked travel and saved multi-stop trips for Bukkit servers. Manual portals can be public, private, trusted-player-only or paused for maintenance. Existing Nether/End portal previews, entity transfer, menus and access checks remain available.
 
+## Standalone linked travel (1.31.0)
+
+Without an enabled Vystorm Core 0.66.0 or newer, Portals starts in Lite mode. Place a lodestone at the destination with two air blocks above it. Use a compass on the lodestone, then put that compass in an item frame at the departure point. Sneak and right-click the frame to travel. For a return trip, set up a second frame with a compass pointing back. Players need `vystormportals.use` to travel. Minecraft saves the link with the item frame.
+
+Install [Vystorm Core](https://www.spigotmc.org/resources/vystorm-core.139848/) for the portal views, commands, menus, settings and other features described below.
+
+## Nether portal size (1.30.0)
+
+Light a Nether portal with a 4 by 5 opening and the plugin prepares a 4 by 5 opening facing the same way on the other side. This works up to the vanilla limit of 21 by 21 inside the frame. If a portal already links to yours, the plugin uses it as it stands. If a new frame needs more room, the plugin looks nearby within the server's portal creation radius. If the larger frame cannot fit, the plugin tries a 2 by 3 opening with the same block checks.
+
 ## Dark portal views (1.28.1)
 
 What a player sees through a portal is made of client-only blocks copied from the other side, 10 blocks deep (14 without the shell) and 8 to each side. The copied space is fixed per portal, so the view does not jump while the player moves: shown blocks keep their block, new ones are added at the edges and blocks are only taken back once they are clearly out of sight. With `views.shell` (on by default) the copied space is closed for that player where it ends: a wall behind it and walls beside it, so the world behind the portal never shows through. Air of the other side stays air; the real world is never changed. The block is `views.shell-block` (default `BLACK_CONCRETE`). It applies to manual, door, flat and travel gate portals and to the Nether, End and gateway views.
@@ -14,7 +24,7 @@ Portals can lie in a floor or a ceiling. A flat portal is a closed hole of 2 to 
 - **Or create it:** `/vportal create NAME` while you look down at the bottom of the hole makes a floor portal, while you look up into it a ceiling portal. Without a closed hole in view the command makes an upright portal as before.
 - **Look:** a swirling purple Nether portal surface lies at three quarters of the hole's height, seen from above and below (block displays: no collision, never saved with the world, not breakable, untouched by block updates). From above you see the other side through it (client-only blocks like every portal view).
 - **Use:** fall into a floor portal, jump or fly up into a ceiling portal. You come out beside a floor portal (on the middle of one side, facing away), below a ceiling portal on the first floor within 8 blocks, or at the foot of an upright portal; your falling speed is dropped and you take no fall damage. Flat portals always travel at once (nobody can wait inside a hole). Items, mobs and vehicles of public portals travel too and lie still where they arrive.
-- Flat portals link with upright and door portals like any portal (`/vportal link`, the menu); styles, opening hours, trust and pause apply. Filling one cell of the hole switches the portal off until it is open again; breaking the frame does too. Switch: `flat-portals.enabled`.
+- Flat portals link with upright and door portals like any portal (`/vportal link`, the menu); styles, opening hours, trust and pause apply. Like a Nether portal, a flat portal goes out when a frame block is broken or a cell of the hole is filled (by hand, an explosion, a piston, fire, anything), and putting the block back does not light it again: use flint and steel on the frame again and it keeps its name and link. Water and lava do not flow into a lit flat portal. A door portal goes out the same way when its door is broken; mark the new door with `/vportal door` to light it again. Switch: `flat-portals.enabled`.
 
 ## Door portals (1.28.0)
 
@@ -39,6 +49,15 @@ Portals can lie in a floor or a ceiling. A flat portal is a closed hole of 2 to 
 Permissions: `vystormportals.spawn` (everyone), `vystormportals.spawn.set` (op). The spawn points are stored in `spawn.yml`. `/setspawn first` sets a separate first-join spawn (`/setspawn first clear` removes it): with `spawn.on-first-join` on, new players start there, else at the spawn. Every arrival is exact (position, yaw and pitch as saved, also on carpets, slabs and paths); only a really unsafe spot is refused or, when built over, raised up to three blocks with a message.
 
 Travel gates can also look like a door: `travel-gates.look: door` (default `portal`) shows a door (`travel-gates.door-block`, default dark oak) in the wall or standing free, which swings open when you come within 3.5 blocks.
+
+## Travel preferences
+
+- Use `/vportal menu defaulthome NAME` to choose where `/home` takes you. Without a choice, a home named `home` takes priority. If several other homes exist, the command lists them.
+- Use `/vportal menu effects particles off` or `/vportal menu effects sound off` to mute ambient portal and travel-gate effects for yourself. Use `on` to restore them.
+- Admins can choose a source and destination from loaded worlds with `/vportal menu worlds`. Setup offers existing-destination previews and a spawn-only preset. List world names in `native-delay-worlds` to retain their native Nether delay. The separate `native-instant-travel` switch inherits `instant-travel` until explicitly set.
+- Set `entity-travel.private-hunters` to false to stop pursuing mobs from following through private routes. Set `travel-gates.bring-from-home` to false to keep entities already at home from taking the return gate. Both retain their released behaviour by default.
+- Opening hours accept 24-hour times such as `18:30`. To keep the nearby schedule countdown visible, enable `opening-hours.continuous-countdown`.
+- After a HuskHomes import, `huskhomes-import.txt` in the plugin data folder lists original names, world names, assigned keys and skipped entries.
 
 ## Gate upgrades, return gates and floor gates (1.29.0)
 
@@ -69,7 +88,7 @@ In the portal menu → Style, owners pick frame particles, an ambient sound and 
 /vportal trip delete sightseeing
 ```
 
-Trips are private to their creator and contain 2–8 distinct existing manual portals. `show` and `start` display the entire route, each destination's world/coordinates and its warmup. Confirm within 30 seconds while standing within four blocks of the first portal. Remain still between stops: after the first warmup, travel proceeds in order with a three-second viewing pause plus each portal's warmup. `/vportal trip cancel`, movement, disconnect, death or an external teleport ends the session.
+Trips are private to their creator and contain 2–8 distinct existing manual portals. `start` shows the route, with full stop details for short trips. `show` lists coordinates and warmups for every stop. Confirm within 30 seconds while standing within four blocks of the first portal. At a reached stop, use `/vportal trip pause` to explore. Return to the arrival point and use `/vportal trip resume` within the original three-minute journey limit. Otherwise remain still between stops: after the first warmup, travel proceeds in order with a three-second viewing pause plus each portal's warmup. `/vportal trip cancel`, movement, disconnect, death or an external teleport ends the session.
 
 These are explicit temporary direct legs between accessible portals; they do not rewrite permanent portal links. Every stop must remain present, open and accessible. Changing any saved portal definition invalidates a pending/active route. Vehicles and passengers cannot enter a trip. Each arrival requires a loaded destination chunk and safe standing room. Cancelled teleports stop immediately; missing chunks time out after 15 seconds beyond the leg's departure deadline, and the entire trip is bounded to three minutes. A failed trip leaves the player at the last reached location, without retrying cancelled travel.
 
@@ -77,7 +96,7 @@ These are explicit temporary direct legs between accessible portals; they do not
 
 ## Installation and existing features
 
-Install Vystorm Core **0.66.0+**, then `VystormPortals-1.29.0.jar` in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Folia is unsupported.
+Place the VystormPortals release JAR in `plugins/` and restart. For full mode, also install Vystorm Core **0.66.0+**. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Folia is unsupported.
 
 ## Area flags
 
@@ -96,6 +115,7 @@ With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Prote
 Every feature has its own on/off switch in `config.yml`, listed with a one-line description in all seven languages in `/vadmin features`. A change applies at once: the plugin now has a reload hook, and the portal views and gates read their switches every tick and close when one is off. Only `travel-gates.short-commands` and `tutorial.enabled` need a restart. Core adds new switches to an existing `config.yml` with their comments; a missing switch counts as on.
 
 - New in 1.24.0: `manual-portals.enabled` (master switch for your own portals: views, travel, entity travel, styles, the `/vportal` portal commands and the portal menu), `trips.enabled`, `designer.enabled` (particles, ambient sound, arrival effect and the Style page), `maintenance.enabled` (`/vportal pause` and `resume`; off ignores the pause flags), `travel-gates.homes.enabled`, `travel-gates.warps.enabled`, `import.enabled` (HuskHomes), `use-world-links`, `tutorial.enabled`.
+- `nether-portals.match-size` (1.30.0) is on by default. Turn it off in `/vadmin features` to prepare new counterparts at vanilla size. With `nether-portals.prepare-counterpart` off, Minecraft creates the destination on travel.
 - New in 1.26.0: `rankings.enabled` (the rankings `portals:travels` and `portals:built` and the trip counting for them, see below).
 - Already there: `end-portals.enabled`, `nether-portals.enabled`, `entity-travel.enabled`, `menu.enabled`, `trust.enabled`, `opening-hours.enabled`, `travel-gates.enabled`, `travel-gates.energy.enabled`, and the declared `instant-travel`, `end-portals.gateways`, `end-portals.return-view`, `entity-travel.objects|projectiles|mobs|vehicles`, `trust.player-menu`, `travel-gates.short-commands`, `travel-gates.warps.take-others-along`.
 - Older keys that now also show in `/vadmin features`: `nether-portals.prepare-counterpart`, `end-portals.prepare-arrival-platform`, `end-portals.generate-destination-chunks`, `travel-gates.warps.permission-per-warp`.
@@ -152,7 +172,7 @@ elements:
   - {type: top, source: "portals:travels", x: 16, y: 48, rows: 10}
 ```
 
-`rankings.enabled: false` removes both rankings as soon as the settings are reloaded and stops counting; the counts already kept stay. `/vadmin placeholders rankings portals` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.66.0 or newer.
+`rankings.enabled: false` removes both rankings as soon as the settings are reloaded and stops counting; the counts already kept stay. `/vadmin placeholders rankings portals` lists them. Full mode supports Core 0.66.0 and newer. Rankings require Core 0.67.0 or newer.
 
 Use `/vportal help` for portal creation, linking, trust, preview, menu and maintenance commands. Settings live in `config.yml`; portal definitions in `portals.yml`. Localized text is supplied in English, German, French, Italian, Brazilian Portuguese, Russian and Simplified Chinese. Core provides language selection, command aliases and safe fallback dialogs.
 

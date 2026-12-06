@@ -18,25 +18,62 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
     private final Map<UUID, Integer> pages = new HashMap<>(), targetPages = new HashMap<>(), trustPages = new HashMap<>();
     private final Map<UUID, UUID> trustTargets = new HashMap<>();
 
+    private record Choices(String title,List<PortalMenu.Choice> rows,int page,Runnable back) {}
+    private final Map<UUID,Choices> choices=new HashMap<>();
+    private static final String PICKER="portal-picker";
+
     PortalPanels(PortalsPlugin plugin, Lang lang, PortalMenu chest) {
-        this.plugin = plugin; this.lang = lang; this.chest = chest; this.panels = plugin.core().gui().panels().of(plugin);
+        this.plugin = plugin; this.lang = lang; this.chest = chest; this.panels = plugin.core().gui().panels().of(plugin.owner);
     }
     void register(boolean menuEnabled) {
+        if(menuEnabled) panels.register(PICKER,PanelSpec.builder(lang.ref("menu.entry"))
+                .access(p->access(p) && choices.containsKey(p.getUniqueId())).render(ctx->choicePanel(ctx.player()))
+                .dialogFallback(true).fallback(p->{
+                    Choices c=choices.get(p.getUniqueId());
+                    if(c!=null) chest.chestChoices(p,c.title(),c.rows(),0,c.back());
+                }).build());
         if (menuEnabled) panels.register(PortalPanel.NAME, PanelSpec.builder(lang.ref("menu.entry"))
                 .access(this::access).render(ctx -> PortalPanel.panel(text(ctx.player()), overview(ctx.player()), this))
                 .menu(MenuCategory.WORLD, Material.ENDER_EYE, lang.ref("menu.entry-desc"))
-                .fallback(chest::open).build());
+                .dialogFallback(true).fallback(chest::open).build());
         if (plugin.trust().enabled() && plugin.trust().playerMenu()) panels.register(TrustPanel.NAME,
                 PanelSpec.builder(lang.ref("panel.trust-title")).access(p -> trustTarget(p) != null)
                         .render(ctx -> TrustPanel.panel(text(ctx.player()), trustOverview(ctx.player()), this))
-                        .fallback(p -> { Player target = trustTarget(p); if (target != null) TrustMenuEntries.picker(plugin, lang, p, target); })
+                        .dialogFallback(true).fallback(p -> { Player target = trustTarget(p); if (target != null) TrustMenuEntries.picker(plugin, lang, p, target); })
                         .build());
         TravelMenu travel = plugin.travelMenu();
         if (travel != null) panels.register(TravelMenu.NAME, PanelSpec.builder(lang.ref("travel.entry"))
-                .access(travel::access).render(ctx -> TravelMenu.build(travel.view(ctx.player()), text(ctx.player()), travel.actions()))
+                .access(travel::access).render(ctx -> travel.panel(ctx.player(),text(ctx.player())))
                 .menu(MenuCategory.WORLD, Material.RED_BED, lang.ref("travel.entry-desc"))
-                .fallback(p -> TravelChest.open(travel, p)).build());
+                .dialogFallback(true).fallback(p -> TravelChest.open(travel, p)).build());
     }
+    boolean choices(Player player,String title,List<PortalMenu.Choice> rows,int page,Runnable back) {
+        if(!access(player)) return false;
+        choices.put(player.getUniqueId(),new Choices(title,List.copyOf(rows),PortalPanel.page(page,rows.size()),back));
+        return panels.open(player,PICKER)!=PanelOpenResult.NONE;
+    }
+    private Panel choicePanel(Player player) {
+        Choices c=choices.get(player.getUniqueId());
+        Panel panel=Panel.page(c.title()).size(Panel.Size.LARGE);
+        Ui.Section rows=Ui.section(c.title()).list();
+        int i=0;
+        for(var choice:PortalPanel.slice(c.rows(),c.page())) {
+            rows.child(Ui.button("choice-"+i++).label(choice.label()).icon(Ui.item(choice.icon()))
+                    .onClick(a->{a.closeAndThen(p->choice.action().run());return Result.ok();}));
+        }
+        panel.child(rows);
+        for(int step:List.of(-1,1)) {
+            int target=c.page()+step;
+            if(target>=0 && target<PortalPanel.pages(c.rows().size())) panel.footer(Ui.button(step<0?"previous":"next")
+                    .label(lang.plain(player,step<0?"menu.previous":"menu.next")).onClick(a->{
+                        choices.put(player.getUniqueId(),new Choices(c.title(),c.rows(),target,c.back()));a.refresh();return Result.ok();
+                    }));
+        }
+        return panel.footer(Ui.button("back").label(lang.plain(player,"menu.back")).onClick(a->{
+            a.closeAndThen(p->c.back().run());return Result.ok();
+        }));
+    }
+    @Override public String zone() { return plugin.zone().toString(); }
     boolean open(Player player) { return panels.open(player, PortalPanel.NAME) != PanelOpenResult.NONE; }
     boolean openTravel(Player player) { return plugin.travelMenu() != null && panels.open(player, TravelMenu.NAME) != PanelOpenResult.NONE; }
     boolean openTrust(Player viewer, Player target) {
@@ -45,11 +82,12 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
         return panels.open(viewer, TrustPanel.NAME) != PanelOpenResult.NONE;
     }
     void forget(UUID id) {
+        choices.remove(id);
         selected.remove(id); targets.remove(id); pages.remove(id); targetPages.remove(id);
         trustSelected.remove(id); trustPages.remove(id); trustTargets.remove(id);
         trustTargets.entrySet().removeIf(e -> e.getValue().equals(id));
     }
-    void close() { plugin.core().gui().panels().release(plugin); }
+    void close() { plugin.core().gui().panels().release(plugin.owner); }
     private PortalPanel.Text text(Player player) { return (key, args) -> lang.plain(player, key, args); }
     private Result denied(Player player) { return Result.error(lang.plain(player, "denied")); }
     boolean access(Player player) {
@@ -82,6 +120,15 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
                 player.hasPermission("vystormportals.create") || player.hasPermission("vystormportals.admin"), linkRows, target, linkPage, PortalPanel.pages(links.size()),
                 travel != null && travel.access(player), PortalSwitches.doors(plugin.getConfig()) && (player.hasPermission("vystormportals.create") || player.hasPermission("vystormportals.admin")));
     }
+    @Override public boolean visible(String feature) {
+        return switch(feature) {
+            case "hours" -> PortalSwitches.on(plugin.getConfig(),"opening-hours.enabled");
+            case "maintenance" -> PortalSwitches.maintenance(plugin.getConfig());
+            case "trust" -> plugin.trust().enabled();
+            case "trips" -> plugin.trips()!=null && PortalSwitches.on(plugin.getConfig(),PortalSwitches.TRIPS);
+            default -> false;
+        };
+    }
     @Override public Result choose(Player player, String scope, String value) {
         if (!access(player)) return denied(player);
         UUID viewer = player.getUniqueId();
@@ -110,6 +157,7 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
         if (!access(player) || p == null || !plugin.allowed(player, p) || !plugin.canEdit(player, p)) return denied(player);
         try {
             switch (setting) {
+                case "rename" -> { return command(player,"rename",id,value.toString().strip()); }
                 case "access" -> { return command(player, "access", id, Boolean.TRUE.equals(value) ? "public" : "private"); }
                 case "paused" -> { return command(player, Boolean.TRUE.equals(value) ? "pause" : "resume", id); }
                 case "warmup" -> {
@@ -134,11 +182,11 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
                             setting.equals("sound") ? choice : s.sound(), setting.equals("arrival") ? choice : s.arrival()));
                 }
                 default -> {
-                    if (plugin.hours() == null) return denied(player);
+                    if (plugin.hours() == null || !visible("hours")) return denied(player);
                     PortalHours.Schedule s = plugin.hours().of(id).orElse(PortalHours.Schedule.DEFAULT);
                     if (setting.equals("always")) s = Boolean.TRUE.equals(value) ? null : s;
-                    else if (setting.equals("time-open")) s = s.open(integer(value, 0, 1439));
-                    else if (setting.equals("time-close")) s = s.close(integer(value, 0, 1439));
+                    else if (setting.equals("time-open")) s = s.open(minute(value));
+                    else if (setting.equals("time-close")) s = s.close(minute(value));
                     else if (setting.matches("day-[0-6]")) {
                         int bit = 1 << Integer.parseInt(setting.substring(4));
                         s = new PortalHours.Schedule(Boolean.TRUE.equals(value) ? s.days() | bit : s.days() & ~bit, s.open(), s.close());
@@ -158,6 +206,13 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
         plugin.run(player, args);
         return plugin.portals() != before ? Result.ok() : Result.error(lang.plain(player, "panel.change-failed"));
     }
+    private static int minute(Object value) {
+        if (value instanceof String text) {
+            if (!text.matches("(?:[01][0-9]|2[0-3]):[0-5][0-9]")) throw new IllegalArgumentException("HH:mm");
+            return PortalHours.parseClock(text,-1);
+        }
+        return integer(value,0,1439);
+    }
     private static int integer(Object value, int min, int max) {
         if (!(value instanceof Number n) || !Double.isFinite(n.doubleValue()) || n.doubleValue() != Math.rint(n.doubleValue())
                 || n.doubleValue() < min || n.doubleValue() > max) throw new IllegalArgumentException();
@@ -165,6 +220,8 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
     }
     @Override public void leave(Player player, String id, String action) {
         if (!access(player)) return;
+        if(action.equals("hub")) { player.performCommand("vmenu");return; }
+        if(action.equals("trips")) { chest.trips(player);return; }
         if (action.equals("door")) {
             plugin.run(player, "door");
             return;
@@ -175,6 +232,9 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
         }
         Portal p = plugin.portals().get(id);
         if (p == null || !plugin.allowed(player, p)) return;
+        if(action.equals("trusted")) chest.trusted(player,id,0);
+        if(action.equals("delete")) plugin.run(player,"delete",id);
+        if(action.startsWith("link/")) plugin.run(player,"link",id,action.substring(5));
         if (action.equals("locate")) chest.locate(player, p);
         if (action.equals("preview") && plugin.canEdit(player, p) && plugin.styles() != null) chest.preview(player, p, plugin.styles().of(id));
     }

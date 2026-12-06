@@ -71,7 +71,8 @@ final class NativeNetherViews implements Listener, AutoCloseable {
                 if (job.preparation.ready()) {
                     try {
                         BlockPosition position = access.resolve(job.plan, job.request.surface, actor,
-                                plugin.getConfig().getBoolean("nether-portals.prepare-counterpart", true));
+                                plugin.getConfig().getBoolean("nether-portals.prepare-counterpart", true),
+                                PortalSwitches.on(plugin.getConfig(), PortalSwitches.MATCH_SIZE), plugin.getLogger());
                         finish(position == null ? null : NetherSurface.detect(job.plan.world(), position));
                     } catch (ReflectiveOperationException | RuntimeException failure) { warn(failure); finish(null); }
                 }
@@ -90,7 +91,10 @@ final class NativeNetherViews implements Listener, AutoCloseable {
             Point3 p = request.surface.frame().origin();
             try {
                 var plan = access.plan(origin, target, new Location(origin, p.x(), p.y(), p.z()));
-                int radius = Math.max(plan.searchRadius(), plan.createRadius() + 4);
+                int margin = plugin.getConfig().getBoolean("nether-portals.prepare-counterpart", true)
+                        && PortalSwitches.on(plugin.getConfig(), PortalSwitches.MATCH_SIZE)
+                        ? Math.max(4, request.surface.width() + 1) : 4;
+                int radius = Math.max(plan.searchRadius(), plan.createRadius() + margin);
                 job = new Job(request, plan, new PortalPreparation(plugin, core.compat().platform(), target, plan.x(), plan.z(), radius, chunks), tick);
             } catch (ReflectiveOperationException | RuntimeException failure) { warn(failure); retry(request.surface.frame()); }
         }

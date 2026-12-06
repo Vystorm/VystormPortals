@@ -51,11 +51,11 @@ final class TravelGates {
     }
 
     /** A mob that hunted {@code player} when he walked into end {@code end} at tick {@code since}. */
-    record Hunt(UUID player, int end, long since) {}
+    record Hunt(UUID player, int end, long since, boolean hunts) {}
 
     static final class Gate {
         final TravelGate shape; final UUID opener; final Kind kind; final String name; final TravelPoints.Point target;
-        final ViewFrame exit; final long ready, expires; final double cost; boolean used;
+        final ViewFrame exit; final long ready; long expires; final double cost; boolean used;
         /** 1.29.0: the gate where it was opened and its counterpart at the destination (placed once that is loaded). */
         final End[] ends = new End[2];
         final TravelGate.Size size;
@@ -66,6 +66,9 @@ final class TravelGates {
         final Map<UUID, Hunt> hunters = new HashMap<>();
         /** Players an area flag kept out of this gate, until this tick (area flags). */
         final Map<UUID, Long> deniedUntil = new HashMap<>();
+        /** Players and entities that went through end 0; only they (and the opener) may use the return end. */
+        final Set<UUID> travellers = new HashSet<>();
+        final Set<UUID> oneWayWarnings = new HashSet<>();
         Gate(TravelGate shape, UUID opener, Kind kind, String name, TravelPoints.Point target, long ready, long expires, double cost, TravelGate.Size size) {
             this.shape = shape; this.opener = opener; this.kind = kind; this.name = name; this.target = target;
             this.ready = ready; this.expires = expires; this.cost = cost; this.size = size;
@@ -120,6 +123,7 @@ final class TravelGates {
         settings = Settings.read(plugin.getConfig());
         energy.rules(PortalEnergy.Rules.read(plugin.getConfig()));
         upgrades.rules(GateUpgrades.Rules.read(plugin.getConfig()));
+        for (Gate gate : List.copyOf(gates.values())) if (switchedOff(gate)) breakDown(gate, plugin.getServer().getWorld(gate.shape.world()));
     }
     GateUpgrades upgrades() { return upgrades; }
 
@@ -135,6 +139,7 @@ final class TravelGates {
     Msg upgradeMsg(Player player, GateUpgrades.Track track) {
         Msg refused = upgradeRefusal(player);
         if (refused != null) return refused;
+        if (track == GateUpgrades.Track.SIZE && doorLook()) return new Msg(false, PortalSwitches.OFF);
         GateUpgrades.Rules rules = upgrades.rules();
         int before = upgrades.level(player.getUniqueId(), track);
         boolean free = player.getGameMode() == GameMode.CREATIVE;
@@ -174,6 +179,15 @@ final class TravelGates {
         if (!mayStart(player)) return;
         SortedMap<String, TravelPoints.Point> mine = points.homes(player.getUniqueId());
         if (mine.isEmpty()) { plugin.say(player, "gate.no-homes"); return; }
+        if (name == null) {
+            for (String tag : player.getScoreboardTags()) {
+                if (tag.startsWith("vportal.home.") && mine.containsKey(tag.substring("vportal.home.".length()))) {
+                    name = tag.substring("vportal.home.".length());
+                    break;
+                }
+            }
+        }
+        if (name == null && mine.size() > 1 && !mine.containsKey("home")) { homes(player); return; }
         String key = name == null ? (mine.containsKey("home") ? "home" : mine.firstKey()) : name.toLowerCase(Locale.ROOT);
         TravelPoints.Point point = mine.get(key);
         if (point == null) { plugin.say(player, "gate.unknown-home", key); return; }
@@ -188,9 +202,10 @@ final class TravelGates {
 
     private void say(Player player, Msg msg) { plugin.say(player, msg.key(), msg.args()); }
 
-    void setHome(Player player, String name) { say(player, setHomeMsg(player, name)); }
+    void setHome(Player player, String name) { requestSet(player,Kind.HOME,name,()->{}); }
 
-    Msg setHomeMsg(Player player, String name) {
+    Msg setHomeMsg(Player player, String name) { return setHomeMsg(player,name,null); }
+    private Msg setHomeMsg(Player player, String name, TravelPoints.Point proposed) {
         Msg refused = refusal(player, "vystormportals.home");
         if (refused != null) return refused;
         String key = name == null ? "home" : name.toLowerCase(Locale.ROOT);
@@ -198,7 +213,10 @@ final class TravelGates {
         SortedMap<String, TravelPoints.Point> mine = points.homes(player.getUniqueId());
         int max = maxHomes(player);
         if (!mine.containsKey(key) && mine.size() >= max) return new Msg(false, "gate.home-limit", max);
-        try { points.setHome(player.getUniqueId(), key, here(player)); return new Msg(true, "gate.home-set", key); }
+        TravelPoints.Point destination = proposed == null ? here(player) : proposed;
+        Msg unsafe = plugin.standingRoom(destination, player.getHeight());
+        if (unsafe != null) return unsafe;
+        try { points.setHome(player.getUniqueId(), key, destination); return new Msg(true, "gate.home-set", key); }
         catch (IOException failure) { plugin.getLogger().warning("Cannot save travel.yml: " + failure.getMessage()); return new Msg(false, "failed"); }
     }
 
@@ -236,14 +254,18 @@ final class TravelGates {
 
     private boolean permissionPerWarp() { return plugin.getConfig().getBoolean("travel-gates.warps.permission-per-warp", false); }
 
-    void setWarp(Player player, String name) { say(player, setWarpMsg(player, name)); }
+    void setWarp(Player player, String name) { requestSet(player,Kind.WARP,name,()->{}); }
 
-    Msg setWarpMsg(Player player, String name) {
+    Msg setWarpMsg(Player player, String name) { return setWarpMsg(player,name,null); }
+    private Msg setWarpMsg(Player player, String name, TravelPoints.Point proposed) {
         Msg refused = refusal(player, "vystormportals.warp.manage");
         if (refused != null) return refused;
         String key = name.toLowerCase(Locale.ROOT);
         if (!TravelPoints.validName(key)) return new Msg(false, "gate.invalid-name");
-        try { points.setWarp(key, here(player)); return new Msg(true, "gate.warp-set", key); }
+        TravelPoints.Point destination = proposed == null ? here(player) : proposed;
+        Msg unsafe = plugin.standingRoom(destination, player.getHeight());
+        if (unsafe != null) return unsafe;
+        try { points.setWarp(key, destination); return new Msg(true, "gate.warp-set", key); }
         catch (IOException failure) { return new Msg(false, "failed"); }
     }
 
@@ -294,7 +316,32 @@ final class TravelGates {
         return null;
     }
 
-    private static TravelPoints.Point here(Player player) {
+    String describe(TravelPoints.Point point) {
+        World world=plugin.getServer().getWorld(point.world());
+        return String.format(Locale.ROOT,"%s (%.2f, %.2f, %.2f)",world==null?point.world():world.getName(),point.x(),point.y(),point.z());
+    }
+
+    private TravelPoints.Point saved(Player player, Kind kind, String key) {
+        return kind==Kind.HOME ? points.homes(player.getUniqueId()).get(key) : points.warps().get(key);
+    }
+
+    void requestSet(Player player, Kind kind, String name, Runnable done) {
+        String key=name==null?"home":name.toLowerCase(Locale.ROOT);
+        Msg denied=refusal(player,kind==Kind.HOME?"vystormportals.home":"vystormportals.warp.manage");
+        if(denied!=null) {say(player,denied);done.run();return;}
+        TravelPoints.Point old=saved(player,kind,key);
+        TravelPoints.Point proposed=here(player);
+        Runnable save=()->{
+            if(java.util.Objects.equals(old,saved(player,kind,key))) {
+                say(player,kind==Kind.HOME?setHomeMsg(player,key,proposed):setWarpMsg(player,key,proposed));
+            } else plugin.say(player,"qol.changed");
+            done.run();
+        };
+        if(old==null) save.run();
+        else plugin.confirm(player,kind==Kind.HOME?"travel.set-home":"travel.set-warp",key+"\n"+describe(old)+" → "+describe(proposed),save,done);
+    }
+
+    static TravelPoints.Point here(Player player) {
         Location l = player.getLocation();
         return new TravelPoints.Point(player.getWorld().getUID(), l.getX(), l.getY(), l.getZ(), l.getYaw(), l.getPitch());
     }
@@ -323,27 +370,23 @@ final class TravelGates {
         TravelGate shape = place(player);
         if (shape == null) { plugin.say(player, "gate.no-room"); return; }
         Gate previous = gates.get(player.getUniqueId());
-        if (previous != null && !previous.used && previous.cost > 0) {   // replacing an unused gate gives its energy back first
-            try { energy.refund(player.getUniqueId(), previous.cost, clock.getAsLong()); }
-            catch (IOException failure) { plugin.getLogger().warning("Cannot save energy.yml: " + failure.getMessage()); }
-        }
-        close(player.getUniqueId(), false);
+        double credit = previous != null && !previous.used ? previous.cost : 0;
         double cost = 0;
         PortalEnergy.Rules rules = energy.rules();
         if (charge && rules.enabled() && !player.hasPermission("vystormportals.energy.bypass")) {
             double distance = destination.equals(player.getWorld())
                     ? Math.sqrt(shape.centre().distanceSquared(new Point3(target.x(), target.y(), target.z()))) : -1;
             cost = rules.cost(distance);
-            long now = clock.getAsLong();
-            try {
-                if (!energy.take(player.getUniqueId(), cost, now)) {
-                    double have = energy.current(player.getUniqueId(), now);
-                    plugin.say(player, "gate.no-energy", (long) cost, (long) Math.floor(have), time(rules.secondsUntil(have, cost)));
-                    return;
-                }
-            } catch (IOException failure) { plugin.say(player, "failed"); return; }
-            showEnergy(player, cost);
         }
+        long now = clock.getAsLong();
+        if (!energy.replace(player.getUniqueId(), credit, cost, now)) {
+            double available = Math.min(rules.max(),energy.current(player.getUniqueId(),now) + credit);
+            plugin.say(player, rules.perMinute() == 0 ? "gate.no-recharge" : "gate.no-energy",
+                    (long) cost, (long) available, time(rules.secondsUntil(available,cost)));
+            return;
+        }
+        close(player.getUniqueId(), false);
+        if (cost > 0) showEnergy(player,cost);
         // 1.29.0: the gate forms for build-time seconds (upgrade), then stays open for the opener's open time
         int build = upgrades.buildTicks(player.getUniqueId()), open = upgrades.openTicks(player.getUniqueId());
         Gate gate = new Gate(shape, player.getUniqueId(), kind, name, target, tick + build, tick + build + open, cost,
@@ -354,8 +397,8 @@ final class TravelGates {
         chunks.touch(gate.exit, tick);
         if (build <= 0) { ready(gate, player.getWorld()); return; }
         Point3 c = shape.centre();
-        player.getWorld().playSound(new Location(player.getWorld(), c.x(), c.y(), c.z()), "minecraft:block.respawn_anchor.charge", 0.6f, 1.2f);
-        plugin.say(player, "gate.forming", name, (build + 19) / 20);
+        if (PortalsPlugin.effect(player,"sound")) player.playSound(new Location(player.getWorld(), c.x(), c.y(), c.z()), "minecraft:block.respawn_anchor.charge", 0.6f, 1.2f);
+        plugin.actionBar(player, "gate.forming-bar", (build + 19) / 20);
     }
 
     /** The gate has formed: sound, particles and the line that names how long it stays open. */
@@ -363,10 +406,13 @@ final class TravelGates {
         gate.announced = true;
         Point3 c = gate.shape.centre();
         Location at = new Location(world, c.x(), c.y(), c.z());
-        world.playSound(at, "minecraft:block.beacon.activate", 0.6f, 1.6f);
-        world.spawnParticle(Particle.REVERSE_PORTAL, at, 60, 0.6, 0.6, 0.6, 0.05);
+        for (Player viewer : world.getPlayers()) {
+            if (!mayEnter(viewer, gate) || viewer.getLocation().distanceSquared(at) > 48 * 48) continue;
+            if (PortalsPlugin.effect(viewer,"sound")) viewer.playSound(at, "minecraft:block.beacon.activate", 0.6f, 1.6f);
+            if (PortalsPlugin.effect(viewer,"particles")) viewer.spawnParticle(Particle.REVERSE_PORTAL, at, 60, 0.6, 0.6, 0.6, 0.05);
+        }
         Player opener = plugin.getServer().getPlayer(gate.opener);
-        if (opener != null) plugin.say(opener, gate.kind == Kind.HOME ? "gate.opened-home" : gate.kind == Kind.SPAWN ? "gate.opened-spawn" : "gate.opened-warp",
+        if (opener != null) plugin.actionBar(opener, gate.kind == Kind.HOME ? "gate.opened-home" : gate.kind == Kind.SPAWN ? "gate.opened-spawn" : settings.shareWarps() ? "gate.opened-warp" : "gate.opened-private",
                 gate.name, (gate.expires - gate.ready) / 20);
     }
 
@@ -382,7 +428,16 @@ final class TravelGates {
         if (!world.isChunkLoaded((int) Math.floor(t.x()) >> 4, (int) Math.floor(t.z()) >> 4)) return;
         gate.farTried = true;
         if (!plugin.getConfig().getBoolean("travel-gates.return", true)) return;
-        gate.ends[1].shape = TravelGate.placeBehind(t.world(), t.x(), t.y(), t.z(), Float.isNaN(t.yaw()) ? 0 : t.yaw(), gate.size, probe(world));
+        TravelGate.Size size = gate.shape.floor() ? gate.size : new TravelGate.Size(gate.shape.width(), gate.shape.height());   // both ends alike
+        gate.ends[1].shape = TravelGate.placeBehind(t.world(), t.x(), t.y(), t.z(), Float.isNaN(t.yaw()) ? 0 : t.yaw(), size, probe(world));
+        if (gate.ends[1].shape == null) {
+            Player opener = plugin.getServer().getPlayer(gate.opener);
+            if (opener != null) warnOneWay(opener,gate);
+        }
+    }
+
+    private void warnOneWay(Player player, Gate gate) {
+        if (gate.oneWayWarnings.add(player.getUniqueId())) plugin.say(player,"gate.one-way");
     }
 
     /** spawn.use-gate false: cooldown and energy as for a gate, then the teleport at once (energy back when it fails). */
@@ -398,7 +453,7 @@ final class TravelGates {
             try {
                 if (!energy.take(player.getUniqueId(), cost, now)) {
                     double have = energy.current(player.getUniqueId(), now);
-                    plugin.say(player, "gate.no-energy", (long) cost, (long) Math.floor(have), time(rules.secondsUntil(have, cost)));
+                    plugin.say(player, rules.perMinute() == 0 ? "gate.no-recharge" : "gate.no-energy", (long) cost, (long) Math.floor(have), time(rules.secondsUntil(have, cost)));
                     return;
                 }
             } catch (IOException failure) { plugin.say(player, "failed"); return; }
@@ -417,13 +472,12 @@ final class TravelGates {
         location = plugin.settle(exact, player.getHeight());
         if (location == null) { plugin.say(player, "unsafe"); return false; }
         if (location.getY() != exact.getY()) plugin.say(player, "gate.moved", (int) Math.round(location.getY() - exact.getY()));
-        World world = location.getWorld();
         release(player.getUniqueId());
         if (!player.teleport(location, PlayerTeleportEvent.TeleportCause.PLUGIN)) { plugin.say(player, "cancelled"); return false; }
         plugin.travelled(player);
         player.setFallDistance(0);
-        world.spawnParticle(Particle.REVERSE_PORTAL, location.clone().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0.05);
-        world.playSound(location, "minecraft:entity.enderman.teleport", 0.5f, 1.3f);
+        if (PortalsPlugin.effect(player,"particles")) player.spawnParticle(Particle.REVERSE_PORTAL, location.clone().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0.05);
+        if (PortalsPlugin.effect(player,"sound")) player.playSound(location, "minecraft:entity.enderman.teleport", 0.5f, 1.3f);
         return true;
     }
 
@@ -599,7 +653,7 @@ final class TravelGates {
         PortalEnergy.Rules rules = energy.rules();
         double value = energy.current(player.getUniqueId(), clock.getAsLong());
         try {
-            plugin.core().gui().huds().of(plugin).show(player, Vystorm.vystorm_core.screen.HudCard.of(Material.ENDER_PEARL,
+            plugin.core().gui().huds().of(plugin.owner).show(player, Vystorm.vystorm_core.screen.HudCard.of(Material.ENDER_PEARL,
                     plugin.plain(player, "gate.energy-title"), (long) Math.floor(value) + "/" + (long) rules.max(),
                     value / rules.max(), "-" + (long) cost).withAccent(Vystorm.vystorm_core.screen.HudCard.Accent.PURPLE), 60);
             return;
@@ -614,7 +668,7 @@ final class TravelGates {
         tick = now;
         for (Gate gate : List.copyOf(gates.values())) {
             World world = plugin.getServer().getWorld(gate.shape.world());
-            if (world == null || now >= gate.expires) { breakDown(gate, world); continue; }
+            if (world == null || now >= gate.expires || switchedOff(gate)) { breakDown(gate, world); continue; }
             chunks.touch(gate.exit, now);
             if (now < gate.ready) { forming(gate, world, now); continue; }
             if (!gate.announced) ready(gate, world);
@@ -623,16 +677,23 @@ final class TravelGates {
             long left = gate.expires - now;
             if (now % 5 == 0 || (left < 60 && now % 2 == 0)) {
                 Particle particle = left < 60 ? Particle.SMOKE : Particle.PORTAL;
-                for (End end : gate.ends) outline(end.shape, particle, end.shape == null ? List.of() : end.shape.edges(5));
+                for (End end : gate.ends) outline(gate, end, particle, end.shape == null ? List.of() : end.shape.edges(5));
             }
             if (left % 20 == 0) {
                 Player opener = plugin.getServer().getPlayer(gate.opener);
-                if (opener != null && left <= 60) plugin.actionBar(opener, "gate.closing", left / 20);
+                if (left <= 60) {
+                    if (opener != null) plugin.actionBar(opener, "gate.closing", left / 20);
+                    for (UUID id : gate.travellers) {
+                        if (id.equals(gate.opener)) continue;
+                        Player visitor = plugin.getServer().getPlayer(id);
+                        if (visitor != null) plugin.actionBar(visitor,"gate.closing",left / 20);
+                    }
+                }
             }
         }
-        if (!gates.isEmpty() && plugin.getConfig().getBoolean("travel-gates.entities", true)) {
-            try { entities(now); }
-            catch (RuntimeException failure) { plugin.getLogger().warning("Gate entity travel failed: " + failure.getMessage()); }
+        if (!gates.isEmpty() && plugin.getConfig().getBoolean("travel-gates.entities", true) && plugin.retry("Gate entity travel",now)) {
+            try { entities(now); plugin.recovered("Gate entity travel"); }
+            catch (RuntimeException failure) { plugin.failed("Gate entity travel",now,failure); }
         }
         if (now % 200 == 0) {
             cooldown.entrySet().removeIf(e -> e.getValue() <= now); blocked.entrySet().removeIf(e -> e.getValue() <= now);
@@ -644,24 +705,31 @@ final class TravelGates {
         }
     }
 
+    /** A switch turned off by a reload closes the gates it covers (spawn gates follow the spawn switch). */
+    private boolean switchedOff(Gate gate) {
+        return gate.kind == Kind.SPAWN ? !PortalSwitches.spawn(plugin.getConfig()) : !settings.enabled()
+                || !PortalSwitches.on(plugin.getConfig(), gate.kind == Kind.HOME ? PortalSwitches.HOMES : PortalSwitches.WARPS);
+    }
+
     /** A gate that is still forming: its outline grows, the opener sees the seconds left. */
     private void forming(Gate gate, World world, long now) {
         double part = 1 - (gate.ready - now) / (double) Math.max(1, gate.build);
-        if (now % 3 == 0) outline(gate.shape, Particle.PORTAL, gate.shape.edges(6, part));
+        if (now % 3 == 0) outline(gate, gate.ends[0], Particle.PORTAL, gate.shape.edges(6, part));
         if ((gate.ready - now) % 20 == 0) {
             Player opener = plugin.getServer().getPlayer(gate.opener);
             if (opener != null) plugin.actionBar(opener, "gate.forming-bar", (gate.ready - now) / 20);
         }
     }
 
-    private void outline(TravelGate shape, Particle particle, List<Point3> points) {
+    private void outline(Gate gate, End end, Particle particle, List<Point3> points) {
+        TravelGate shape = end.shape;
         if (shape == null || points.isEmpty()) return;
         World world = plugin.getServer().getWorld(shape.world());
         if (world == null) return;
         Vector centre = toVector(shape.centre());
         if (!world.isChunkLoaded(centre.getBlockX() >> 4, centre.getBlockZ() >> 4)) return;
         for (Player viewer : world.getPlayers()) {
-            if (viewer.getLocation().toVector().distanceSquared(centre) > 48 * 48) continue;
+            if (!PortalsPlugin.effect(viewer,"particles") || !mayEnter(viewer, gate, end == gate.ends[0] ? 0 : 1) || viewer.getLocation().toVector().distanceSquared(centre) > 48 * 48) continue;
             plugin.core().particle().visuals().particles(viewer, particle, points, null);
         }
     }
@@ -675,6 +743,7 @@ final class TravelGates {
 
     private void breakDown(Gate gate, World world) {
         gates.remove(gate.opener, gate);
+        plugin.recovered("Gate preview " + gate.opener);
         closeViews(gate);
         for (End end : gate.ends) {
             if (end.shape == null) continue;
@@ -682,9 +751,14 @@ final class TravelGates {
             Point3 c = end.shape.centre();
             if (at == null || !at.isChunkLoaded((int) Math.floor(c.x()) >> 4, (int) Math.floor(c.z()) >> 4)) continue;
             Location where = new Location(at, c.x(), c.y(), c.z());
-            at.spawnParticle(Particle.SMOKE, where, 40, 0.6, 0.6, 0.6, 0.02);
-            at.spawnParticle(Particle.REVERSE_PORTAL, where, 40, 0.5, 0.5, 0.5, 0.2);
-            at.playSound(where, "minecraft:block.respawn_anchor.deplete", 0.7f, 1.2f);
+            for (Player viewer : at.getPlayers()) {
+                if (!mayEnter(viewer,gate,end == gate.ends[0] ? 0 : 1) || viewer.getLocation().distanceSquared(where) > 48 * 48) continue;
+                if (PortalsPlugin.effect(viewer,"particles")) {
+                    viewer.spawnParticle(Particle.SMOKE, where, 40, 0.6, 0.6, 0.6, 0.02);
+                    viewer.spawnParticle(Particle.REVERSE_PORTAL, where, 40, 0.5, 0.5, 0.5, 0.2);
+                }
+                if (PortalsPlugin.effect(viewer,"sound")) viewer.playSound(where, "minecraft:block.respawn_anchor.deplete", 0.7f, 1.2f);
+            }
         }
         if (!gate.used && gate.cost > 0) {
             try { energy.refund(gate.opener, gate.cost, clock.getAsLong()); }
@@ -702,6 +776,15 @@ final class TravelGates {
         else { gates.remove(opener); closeViews(gate); }
     }
 
+    /**
+     * Whether the player may use this end: end 0 as before; the return end only the opener and who came through end 0
+     * (a stranger at the warp or spawn point must not end up at the opener's base).
+     */
+    boolean mayEnter(Player player, Gate gate, int end) {
+        if (end == 1) return player.getUniqueId().equals(gate.opener) || gate.travellers.contains(player.getUniqueId());
+        return mayEnter(player, gate);
+    }
+
     boolean mayEnter(Player player, Gate gate) {
         if (player.getUniqueId().equals(gate.opener)) return true;
         if (gate.kind == Kind.SPAWN) return plugin.getConfig().getBoolean("spawn.take-others-along", true) && spawnRefusal(player, "vystormportals.spawn") == null;
@@ -713,10 +796,10 @@ final class TravelGates {
         Side best = null; double bestDistance = VIEW_RANGE * VIEW_RANGE;
         UUID world = player.getWorld().getUID();
         for (Gate gate : gates.values()) {
-            if (tick < gate.ready || !mayEnter(player, gate)) continue;
+            if (tick < gate.ready) continue;
             for (int e = 0; e < 2; e++) {
                 TravelGate shape = gate.ends[e].shape;
-                if (shape == null || !shape.world().equals(world) || !shape.seenFrom(eye)) continue;
+                if (shape == null || !shape.world().equals(world) || !shape.seenFrom(eye) || !mayEnter(player, gate, e)) continue;
                 double d = eye.distanceSquared(shape.centre());
                 if (d < bestDistance) { bestDistance = d; best = new Side(gate, e); }
             }
@@ -731,6 +814,8 @@ final class TravelGates {
     void show(Player player, Side side, Point3 eye, long now) {
         End end = side.here();
         for (Gate other : gates.values()) for (End e : other.ends) if (e != end) release(e, player.getUniqueId());
+        String operation = "Gate preview " + side.gate().opener;
+        if (!plugin.retry(operation,now)) { release(end,player.getUniqueId()); return; }
         TravelGate shape = end.shape;
         boolean door = door(shape);
         PortalView.Window preview = end.views.get(player.getUniqueId());
@@ -744,7 +829,8 @@ final class TravelGates {
             else if (door) preview.gate(shape.entry(), side.gate().exitFrame(side.end()), eye, door(shape, eye), now);
             else preview.upright(shape.entry(), side.gate().exitFrame(side.end()), eye, shape.inWall() ? Set.copyOf(shape.blocks()) : Set.of(), now);
         }
-        catch (RuntimeException failure) { release(end, player.getUniqueId()); plugin.getLogger().warning("Gate view failed: " + failure.getMessage()); }
+        catch (RuntimeException failure) { release(end, player.getUniqueId()); plugin.failed(operation,now,failure); return; }
+        plugin.recovered(operation);
     }
 
     /** travel-gates.look: door (1.28.0): the gate looks like a door that stands in the wall or free, without a portal rim. */
@@ -797,13 +883,14 @@ final class TravelGates {
         return false;
     }
 
-    /** The formed gate end whose space holds this position, or null. */
-    private Side at(UUID world, double x, double y, double z) {
+    /** The formed gate end whose space holds this position and that this player may use, or null. */
+    private Side at(Player player, double x, double y, double z) {
+        UUID world = player.getWorld().getUID();
         for (Gate gate : gates.values()) {
             if (tick < gate.ready) continue;
             for (int e = 0; e < 2; e++) {
                 TravelGate shape = gate.ends[e].shape;
-                if (shape != null && shape.world().equals(world) && shape.contains(x, y, z)) return new Side(gate, e);
+                if (shape != null && shape.world().equals(world) && shape.contains(x, y, z) && mayEnter(player, gate, e)) return new Side(gate, e);
             }
         }
         return null;
@@ -813,17 +900,19 @@ final class TravelGates {
     boolean enter(Player player, Location to) {
         if (gates.isEmpty()) return false;
         UUID id = player.getUniqueId();
-        Side side = at(player.getWorld().getUID(), to.getX(), to.getY(), to.getZ());
+        Side side = at(player, to.getX(), to.getY(), to.getZ());
         if (side == null) { inside.remove(id); return false; }
         // 1.29.0: who came out here walks away first; standing in front of the gate does not send them back
         if (inside.get(id) == side.here()) return false;
         inside.remove(id);
-        if (blocked.getOrDefault(id, 0L) > tick || !mayEnter(player, side.gate())) return false;
+        // mayEnter (with the return-end rule) is checked where the side is found
+        if (blocked.getOrDefault(id, 0L) > tick) return false;
         if (side.gate().deniedUntil.getOrDefault(id, 0L) > tick) return false;
         BlockPosition base = side.here().shape.base();
         Location at = new Location(player.getWorld(), base.x(), base.y(), base.z());
         if (!plugin.flags.allowed(PortalFlags.Key.GATES, player, at, false)) {
-            side.gate().deniedUntil.put(id, tick + 10);
+            plugin.actionBar(player, "area-blocked", "travel-gates");
+            inside.put(id, side.here());
             return false;
         }
         if (travel(player, side)) return true;
@@ -839,20 +928,27 @@ final class TravelGates {
         Location location = plugin.settle(exact(player, target), player.getHeight());
         if (location == null) { plugin.say(player, "unsafe"); return false; }
         if (location.getY() != target.y()) plugin.say(player, "gate.moved", (int) Math.round(location.getY() - target.y()));
-        boolean along = plugin.getConfig().getBoolean("travel-gates.entities", true);
-        List<org.bukkit.entity.Mob> hunters = along ? GateCompany.hunters(player, HUNT_RANGE) : List.of();
+        boolean along = plugin.getConfig().getBoolean("travel-gates.entities", true) && plugin.getConfig().getBoolean("entity-travel.enabled",true) && plugin.getConfig().getBoolean("entity-travel.mobs",true);
+        List<org.bukkit.entity.Mob> hunters = along && (gate.kind == Kind.WARP && settings.shareWarps() || PortalSwitches.on(plugin.getConfig(), "entity-travel.private-hunters")) ? GateCompany.following(player, HUNT_RANGE) : List.of();
         List<org.bukkit.entity.LivingEntity> leashed = along ? GateCompany.leashed(player, 12) : List.of();
+        placeFar(gate);
+        if (side.end() == 0 && gate.ends[1].shape == null) warnOneWay(player,gate);
         release(player.getUniqueId());
         if (!player.teleport(location, PlayerTeleportEvent.TeleportCause.PLUGIN)) { plugin.say(player, "cancelled"); return false; }
         gate.used = true;
+        if (side.end() == 0 && gate.travellers.add(player.getUniqueId()) && gate.ends[1].shape != null) {
+            gate.expires = Math.max(gate.expires,tick + 60);
+            plugin.actionBar(player,"gate.closing", (gate.expires - tick + 19) / 20);
+        }
         plugin.travelled(player);
         player.setFallDistance(0);
-        world.spawnParticle(Particle.REVERSE_PORTAL, location.clone().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0.05);
-        world.playSound(location, "minecraft:entity.enderman.teleport", 0.5f, 1.3f);
+        if (PortalsPlugin.effect(player,"particles")) player.spawnParticle(Particle.REVERSE_PORTAL, location.clone().add(0, 1, 0), 40, 0.4, 0.7, 0.4, 0.05);
+        if (PortalsPlugin.effect(player,"sound")) player.playSound(location, "minecraft:entity.enderman.teleport", 0.5f, 1.3f);
         placeFar(gate);   // the arrival chunk is loaded now
         inside.put(player.getUniqueId(), side.other());
-        for (org.bukkit.entity.Mob mob : hunters) gate.hunters.put(mob.getUniqueId(), new Hunt(player.getUniqueId(), side.end(), tick));
-        for (UUID id : GateCompany.bring(leashed, player, location)) inside.put(id, side.other());
+        for (org.bukkit.entity.Mob mob : hunters) gate.hunters.put(mob.getUniqueId(), new Hunt(player.getUniqueId(), side.end(), tick, player.equals(mob.getTarget())));
+        for (UUID id : GateCompany.bring(leashed, player, location)) { inside.put(id, side.other()); if (side.end() == 0 && gate.travellers.add(id) && side.other().shape != null)
+                gate.expires = Math.max(gate.expires,tick + 60); }
         return true;
     }
 
@@ -864,6 +960,8 @@ final class TravelGates {
     private void entities(long now) {
         Set<UUID> seen = new HashSet<>();
         int moved = 0;
+        EntityTravel.Options options = EntityTravel.Options.read(plugin.getConfig());
+        if (!options.enabled()) return;
         for (Gate gate : gates.values()) {
             if (now < gate.ready) continue;
             for (int e = 0; e < 2; e++) {
@@ -872,15 +970,18 @@ final class TravelGates {
                 World world = shape == null ? null : plugin.getServer().getWorld(shape.world());
                 Point3 c = shape == null ? null : shape.centre();
                 if (world == null || !world.isChunkLoaded((int) Math.floor(c.x()) >> 4, (int) Math.floor(c.z()) >> 4)) continue;
-                if (now % 10 == 0) lead(gate, e, world, shape);
+                if (options.mobs() && now % 10 == 0) lead(gate, e, world, shape);
                 double reach = Math.max(shape.width(), shape.height()) / 2.0 + TravelGate.REACH + 1;
                 for (org.bukkit.entity.Entity entity : world.getNearbyEntities(new Location(world, c.x(), c.y(), c.z()), reach, reach, reach)) {
-                    if (EntityTravel.kind(entity) == null || entity.isDead() || entity.isInsideVehicle() || !entity.getPassengers().isEmpty() || GateCompany.leashed(entity)) continue;
+                    if (!gateMayCarry(entity, options) || entity.isDead() || entity.isInsideVehicle() || !entity.getPassengers().isEmpty() || GateCompany.leashed(entity)) continue;
                     Location l = entity.getLocation();
                     if (!shape.contains(l.getX(), l.getY(), l.getZ())) continue;
                     UUID id = entity.getUniqueId();
                     seen.add(id);
-                    if (inside.get(id) == side.here() || moved >= 16) continue;
+                    if (inside.get(id) == side.here() || moved >= Math.min(16, options.perTick())) continue;
+                    // at a warp or spawn the return end takes back only what came through: things standing at the
+                    // destination stay there (a home is the opener's own place, its animals may come to him)
+                    if (e == 1 && (gate.kind != Kind.HOME || !PortalSwitches.on(plugin.getConfig(), "travel-gates.bring-from-home")) && !gate.travellers.contains(id) && !gate.hunters.containsKey(id)) continue;
                     // a mob that fights somebody in front of this gate stays and fights
                     if (GateCompany.fightsHere(entity, new Location(world, c.x(), c.y(), c.z()), 8)) continue;
                     if (send(entity, side)) moved++;
@@ -921,6 +1022,19 @@ final class TravelGates {
         for (org.bukkit.entity.Mob mob : follow) send(mob, new Side(gate, end));   // send() takes the hunt off the list
     }
 
+    /**
+     * What may pass a gate on its own: the entity-travel groups that are switched on, never primed TNT or falling
+     * blocks (a gate must not carry them past region rules to a spawn or warp).
+     */
+    private static boolean gateMayCarry(org.bukkit.entity.Entity entity, EntityTravel.Options options) {
+        if (entity instanceof org.bukkit.entity.TNTPrimed || entity instanceof org.bukkit.entity.FallingBlock) return false;
+        EntityTravel.Kind kind = EntityTravel.kind(entity);
+        return kind != null && switch (kind) {
+            case OBJECT -> options.objects(); case PROJECTILE -> options.projectiles();
+            case MOB -> options.mobs(); case VEHICLE -> options.vehicles();
+        };
+    }
+
     private boolean send(org.bukkit.entity.Entity entity, Side side) {
         TravelPoints.Point a = side.other().arrival;
         World world = plugin.getServer().getWorld(a.world());
@@ -933,6 +1047,12 @@ final class TravelGates {
         if (!entity.teleport(location, PlayerTeleportEvent.TeleportCause.PLUGIN)) return false;
         placeFar(side.gate());
         inside.put(id, side.other());
+        if (!side.gate().used && side.gate().cost > 0) {
+            Player opener = plugin.getServer().getPlayer(side.gate().opener);
+            if (opener != null) plugin.say(opener,"gate.entity-used",entity.getType().name(),(long)side.gate().cost);
+        }
+        side.gate().used = true;   // carried things count as a use: no energy back
+        if (side.end() == 0 && side.gate().travellers.add(id) && side.other().shape != null) side.gate().expires = Math.max(side.gate().expires,tick + 60);
         // cross-world teleports can replace the entity instance
         org.bukkit.entity.Entity arrived = plugin.getServer().getEntity(id);
         if (arrived == null) arrived = entity;
@@ -943,9 +1063,12 @@ final class TravelGates {
             Vector forward = location.getDirection().setY(0);
             if (forward.lengthSquared() > 1e-6) arrived.setVelocity(forward.normalize().multiply(speed).setY(velocity.getY()));
         }
-        world.spawnParticle(Particle.REVERSE_PORTAL, location, 6, .15, .15, .15, .02);
+        for (Player viewer : world.getPlayers()) {
+            if (mayEnter(viewer, side.gate(), 1 - side.end()) && PortalsPlugin.effect(viewer,"particles") && viewer.getLocation().distanceSquared(location) <= 48 * 48)
+                viewer.spawnParticle(Particle.REVERSE_PORTAL, location, 6, .15, .15, .15, .02);
+        }
         Hunt hunt = side.gate().hunters.remove(id);
-        if (hunt != null && arrived instanceof org.bukkit.entity.Mob mob) {
+        if (hunt != null && hunt.hunts() && arrived instanceof org.bukkit.entity.Mob mob) {   // followers do not attack
             Player prey = plugin.getServer().getPlayer(hunt.player());
             if (prey != null && prey.getWorld().equals(world) && !prey.isDead() && prey.getGameMode() != GameMode.CREATIVE && prey.getGameMode() != GameMode.SPECTATOR) mob.setTarget(prey);
         }

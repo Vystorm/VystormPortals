@@ -122,6 +122,12 @@ class PortalTrustTest {
         assertEquals(0, TrustMenuEntries.trustedOn(all, OWNER, OTHER));
     }
 
+    @Test void accessCountsIncludeLaterPages() {
+        var portals = java.util.stream.IntStream.range(0, 60).mapToObj(i -> portal("gate-" + i).trust(FRIEND)).toList();
+        assertEquals(60, TrustMenuEntries.own(portals, OWNER).size());
+        assertEquals(60, TrustMenuEntries.trustedOn(portals, OWNER, FRIEND));
+    }
+
     private static Portal portal(String id) { return new Portal(id, OWNER, frame(), null, false, 0); }
     private static ViewFrame frame() { return new ViewFrame(WORLD, new Point3(0.5, 64, 0.5), 0, 1.5, 3); }
 }

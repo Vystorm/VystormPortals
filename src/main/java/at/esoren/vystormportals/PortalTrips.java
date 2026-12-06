@@ -18,6 +18,7 @@ final class PortalTrips implements Listener {
         Location anchor;
         int next = 1;
         long due, legDeadline;
+        boolean paused;
         Journey(Preview preview, Location anchor, long now) {
             this.preview = preview;
             this.anchor = anchor.clone();
@@ -25,7 +26,7 @@ final class PortalTrips implements Listener {
             waitAt(now, 0);
         }
         void waitAt(long now, int stop) {
-            due = now + Math.max(1000, preview.portals().get(stop).warmupTicks() * 50L) + (stop == 0 ? 0 : 3000);
+            due = now + preview.portals().get(stop).warmupTicks() * 50L + (stop == 0 ? 0 : 3000);
             legDeadline = due + 15000;
         }
     }
@@ -45,6 +46,17 @@ final class PortalTrips implements Listener {
         this.clock = clock;
         store = new TripStore(plugin.getDataFolder().toPath().resolve("trips.yml"), plugin.core().data().files());
     }
+    Map<String,PortalTrip> renameStop(String old, String name) throws java.io.IOException {
+        return store.renameStop(old,name);
+    }
+    void restoreStops(Map<String,PortalTrip> before) throws java.io.IOException { store.restoreStops(before); }
+    List<PortalTrip> saved(Player player) {
+        return store.all(player.getUniqueId()).stream().sorted(Comparator.comparing(PortalTrip::id)).toList();
+    }
+    boolean previewing(Player player,PortalTrip trip) {
+        Preview preview=previews.get(player.getUniqueId());
+        return preview!=null && preview.trip().equals(trip);
+    }
     boolean active(Player player) {
         return active.containsKey(player.getUniqueId());
     }
@@ -57,12 +69,20 @@ final class PortalTrips implements Listener {
         if (!player.hasPermission("vystormportals.use") || args.length == 0) return List.of();
         String action = args[0].toLowerCase(Locale.ROOT), prefix = args[args.length - 1].toLowerCase(Locale.ROOT);
         List<String> candidates;
-        if (args.length == 1) candidates = List.of("save", "list", "show", "start", "confirm", "cancel", "delete");
+        if (args.length == 1) {
+            candidates = new ArrayList<>(List.of("save", "list", "show", "start", "confirm", "cancel", "delete"));
+            Journey journey = active.get(player.getUniqueId());
+            if (journey != null && journey.next > 1) candidates.add(journey.paused ? "resume" : "pause");
+        }
+        else if (args.length==2 && action.equals("save")) {
+            String name=prefix.isEmpty()?"trip":prefix;
+            candidates=name.matches("[a-z0-9_-]{1,24}")?List.of(name):List.of();
+        }
         else if (args.length == 2 && Set.of("show", "start", "delete").contains(action))
             candidates = store.all(player.getUniqueId()).stream().map(PortalTrip::id).sorted().toList();
         else if (action.equals("save") && args.length >= 3 && args.length <= 10) {
             Set<String> used = new HashSet<>(Arrays.stream(args).skip(2).limit(args.length - 3).map(s -> s.toLowerCase(Locale.ROOT)).toList());
-            candidates = plugin.portals().values().stream().filter(p -> !used.contains(p.id()) && !p.paused() && plugin.allowed(player, p)
+            candidates = plugin.portals().values().stream().filter(p -> !used.contains(p.id()) && !(PortalSwitches.maintenance(plugin.getConfig()) && p.paused()) && plugin.allowed(player, p)
                     && plugin.getServer().getWorld(p.frame().world()) != null).map(Portal::id).sorted().toList();
         } else return List.of();
         return candidates.stream().filter(candidate -> candidate.startsWith(prefix)).toList();
@@ -76,7 +96,7 @@ final class PortalTrips implements Listener {
         String action = args[0].toLowerCase(Locale.ROOT), id = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
         UUID owner = player.getUniqueId();
         boolean valid = switch (action) {
-            case "cancel", "confirm", "list" -> args.length == 1;
+            case "pause", "resume", "cancel", "confirm", "list" -> args.length == 1;
             case "delete", "show", "start" -> args.length == 2;
             case "save" -> args.length >= 4 && args.length <= 10;
             default -> false;
@@ -86,6 +106,20 @@ final class PortalTrips implements Listener {
             return;
         }
         try {
+            if (action.equals("pause") || action.equals("resume")) {
+                Journey journey = active.get(owner);
+                if (journey == null || journey.next <= 1) { plugin.say(player,"trip-unavailable"); return; }
+                String stop = journey.preview.portals().get(journey.next - 1).id();
+                if (action.equals("pause")) {
+                    journey.paused = true;
+                    plugin.say(player,"trip-paused",stop);
+                } else if (journey.paused && sameSpot(player.getLocation(),journey.anchor)) {
+                    journey.paused = false;
+                    journey.waitAt(clock.getAsLong(),journey.next - 1);
+                    plugin.say(player,"trip-started",journey.preview.trip().id());
+                } else if (journey.paused) plugin.say(player,"trip-paused",stop);
+                return;
+            }
             if (action.equals("cancel")) {
                 cancel(player, "trip-cancelled");
                 return;
@@ -99,13 +133,32 @@ final class PortalTrips implements Listener {
                 return;
             }
             if (action.equals("save") && args.length >= 4) {
-                PortalTrip trip = new PortalTrip(id, owner, Arrays.stream(args).skip(2).map(s -> s.toLowerCase(Locale.ROOT)).toList());
-                if (resolve(player, trip) == null) {
-                    plugin.say(player, "trip-unavailable");
+                if (!id.matches("[a-z0-9_-]{1,24}")) { plugin.say(player,"trip-name"); return; }
+                List<String> stops = Arrays.stream(args).skip(2).map(s -> s.toLowerCase(Locale.ROOT)).toList();
+                Set<String> unique = new HashSet<>();
+                for (String stop : stops) {
+                    if (!unique.add(stop)) { plugin.say(player,"trip-repeat",stop); return; }
+                    if (!stop.matches("[a-z0-9_-]{1,40}")) { plugin.say(player,"trip-stop-unavailable",stop); return; }
+                }
+                int limit = store.limit(owner,id);
+                if (limit > 0) { plugin.say(player,"trip-limit",limit); return; }
+                PortalTrip trip = new PortalTrip(id, owner, stops);
+                if (resolve(player, trip, true) == null) {
+                    return;
+                }
+                PortalTrip previous = store.get(owner, id);
+                if (previous != null && !previous.equals(trip)) {
+                    plugin.confirm(player, "qol.save", id + " → " + String.join(" → ", trip.stops()), () -> {
+                        if (!Objects.equals(store.get(owner,id), previous) || resolve(player,trip) == null) return;
+                        try {
+                            store.put(trip);
+                            invalidate(owner,id);
+                            plugin.say(player,"trip-saved",id);
+                        } catch (java.io.IOException failure) { plugin.say(player,"failed"); }
+                    }, () -> {});
                     return;
                 }
                 store.put(trip);
-                cancel(player, null);
                 plugin.say(player, "trip-saved", id);
                 return;
             }
@@ -116,18 +169,18 @@ final class PortalTrips implements Listener {
             }
             if (action.equals("delete")) {
                 store.remove(trip);
-                cancel(player, null);
+                invalidate(owner,id);
                 plugin.say(player, "trip-deleted", id);
                 return;
             }
             if (action.equals("show") || action.equals("start")) {
-                List<Portal> route = resolve(player, trip);
+                List<Portal> route = resolve(player, trip, true);
                 if (route == null) {
-                    plugin.say(player, "trip-unavailable");
                     return;
                 }
-                plugin.say(player, "trip-preview", id, route.size());
-                for (int i = 0; i < route.size(); i++) {
+                plugin.say(player, "trip-preview", id, String.join(" → ", trip.stops()));
+                // Keep short route previews as released. Long tours have an explicit coordinate listing in "show".
+                if (action.equals("show") || route.size() <= 3) for (int i = 0; i < route.size(); i++) {
                     Portal portal = route.get(i);
                     Point3 at = portal.frame().origin();
                     World world = plugin.getServer().getWorld(portal.frame().world());
@@ -154,16 +207,44 @@ final class PortalTrips implements Listener {
         plugin.say(player, "trip-usage");
     }
     private List<Portal> resolve(Player player, PortalTrip trip) {
+        return resolve(player, trip, false);
+    }
+    private List<Portal> resolve(Player player, PortalTrip trip, boolean explain) {
         List<Portal> route = new ArrayList<>();
         for (String id : trip.stops()) {
             Portal portal = plugin.portals().get(id);
-            if (portal == null || portal.paused() || !plugin.hoursOpen(portal) || !plugin.allowed(player, portal) || plugin.getServer().getWorld(portal.frame().world()) == null || portal.shape() != Portal.Shape.UPRIGHT && !plugin.reachable(portal)) return null;
+            String reason = null;
+            if (portal == null || !plugin.allowed(player,portal)) reason = "trip-stop-unavailable";
+            else if (PortalSwitches.maintenance(plugin.getConfig()) && portal.paused()) reason = "status-paused";
+            else if (!plugin.hoursOpen(portal)) reason = "trip-stop-hours";
+            else if (plugin.getServer().getWorld(portal.frame().world()) == null) reason = "trip-stop-world";
+            else if (portal.shape() != Portal.Shape.UPRIGHT && loaded(portal) && !plugin.reachable(portal)) reason = "trip-stop-frame";
+            if (reason != null) {
+                if (explain) plugin.say(player,reason,id);
+                return null;
+            }
             route.add(portal);
         }
         return List.copyOf(route);
     }
+    private boolean loaded(Portal portal) {
+        Point3 at = portal.frame().origin();
+        World world = plugin.getServer().getWorld(portal.frame().world());
+        if (world == null) return false;
+        if (portal.flat()) {
+            FlatPortals.Hole hole = FlatPortals.Hole.of(portal.frame());
+            for (int x = (hole.minX() - 1) >> 4; x <= (hole.minX() + hole.width()) >> 4; x++)
+                for (int z = (hole.minZ() - 1) >> 4; z <= (hole.minZ() + hole.depth()) >> 4; z++)
+                    if (!world.isChunkLoaded(x,z)) return false;
+            return true;
+        }
+        if (portal.shape() == Portal.Shape.DOOR)
+            return DoorPortals.cells(portal.frame()).stream().allMatch(cell -> world.isChunkLoaded(cell.x() >> 4,cell.z() >> 4));
+        return world.isChunkLoaded((int)Math.floor(at.x()) >> 4, (int)Math.floor(at.z()) >> 4);
+    }
+
     private void confirm(Player player) {
-        Preview preview = previews.remove(player.getUniqueId());
+        Preview preview = previews.get(player.getUniqueId());
         long now = clock.getAsLong();
         if (preview == null || now >= preview.expires()) {
             plugin.say(player, "trip-expired");
@@ -186,6 +267,7 @@ final class PortalTrips implements Listener {
                     return;
                 }
         if (!plugin.mayDepart(player, origin, true)) return;
+        previews.remove(player.getUniqueId());
         active.put(player.getUniqueId(), new Journey(preview, at, now));
         plugin.say(player, "trip-started", preview.trip().id());
     }
@@ -199,21 +281,23 @@ final class PortalTrips implements Listener {
                 active.remove(entry.getKey());
                 continue;
             }
-            if (player.isDead() || player.isInsideVehicle() || !player.getPassengers().isEmpty() || !sameSpot(player.getLocation(), journey.anchor)) {
+            if (player.isDead() || player.isInsideVehicle() || !player.getPassengers().isEmpty() || !journey.paused && !sameSpot(player.getLocation(), journey.anchor)) {
                 cancel(player, "trip-cancelled");
                 continue;
             }
-            if (now >= journey.expires || now >= journey.legDeadline) {
+            if (now >= journey.expires || !journey.paused && now >= journey.legDeadline) {
                 cancel(player, "trip-timeout");
                 continue;
             }
+            if (journey.paused) continue;
+            Portal destination = journey.preview.portals().get(journey.next);
+            chunks.touch(destination.frame(), serverTick);
+            if (now < journey.due && serverTick % 20 != 0) continue;
             if (!journey.preview.portals().equals(resolve(player, journey.preview.trip()))) {
                 cancel(player, "trip-unavailable");
                 continue;
             }
-            Portal destination = journey.preview.portals().get(journey.next);
-            chunks.touch(destination.frame(), serverTick);
-            if (now < journey.due) continue;
+            if (now < journey.due || !loaded(destination)) continue;
             World world = plugin.getServer().getWorld(destination.frame().world());
             Point3 point = destination.frame().global(new Point3(0, .05, .8));
             if (destination.flat()) {   // 1.28.0: beside a floor portal, below a ceiling portal
@@ -227,7 +311,7 @@ final class PortalTrips implements Listener {
                 cancel(player, "trip-unsafe");
                 continue;
             }
-            if (!plugin.mayDepart(player, journey.preview.portals().get(journey.next - 1), false)) {
+            if (!plugin.mayDepart(player, journey.preview.portals().get(journey.next - 1), true)) {
                 cancel(player, null);
                 continue;
             }
@@ -260,16 +344,24 @@ final class PortalTrips implements Listener {
             player.setFallDistance(0);
             journey.anchor = player.getLocation().clone();
             plugin.tripCooldown(player);
-            plugin.say(player, "trip-arrived", destination.id(), journey.next + 1, journey.preview.portals().size());
+
             if (++journey.next >= journey.preview.portals().size()) {
                 active.remove(player.getUniqueId());
-                plugin.say(player, "trip-complete", journey.preview.trip().id());
-            } else journey.waitAt(now, journey.next - 1);
+                plugin.say(player, "trip-complete", journey.preview.trip().id(), destination.id());
+            } else {
+                journey.waitAt(now, journey.next - 1);
+                plugin.say(player, "trip-arrived", destination.id(), journey.next, journey.preview.portals().size(), (journey.due - now) / 1000.0);
+            }
         }
     }
     static boolean sameSpot(Location at, Location anchor) {
         return Objects.equals(at.getWorld(), anchor.getWorld()) && at.distanceSquared(anchor) <= 1.25 * 1.25;
     }
+    private void invalidate(UUID owner, String id) {
+        previews.computeIfPresent(owner,(key,p) -> p.trip().id().equals(id) ? null : p);
+        active.computeIfPresent(owner,(key,j) -> j.preview.trip().id().equals(id) ? null : j);
+    }
+
     private void cancel(Player player, String message) {
         active.remove(player.getUniqueId());
         previews.remove(player.getUniqueId());
@@ -284,11 +376,11 @@ final class PortalTrips implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) public void move(PlayerMoveEvent event) {
         if (event instanceof PlayerTeleportEvent || event.getTo() == null) return;
         Journey journey = active.get(event.getPlayer().getUniqueId());
-        if (journey != null && !sameSpot(event.getTo(), journey.anchor)) cancel(event.getPlayer(), "trip-cancelled");
+        if (journey != null && !journey.paused && !sameSpot(event.getTo(), journey.anchor)) cancel(event.getPlayer(), "trip-cancelled");
     }
     /** A foreign teleport ends the itinerary: read in Core's stage OBSERVE, so only for a teleport nobody cancelled. */
     void handleSharedEvents(Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages stages) {
-        stages.handle(plugin, PlayerTeleportEvent.class, Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE, this::teleport);
+        stages.handle(plugin.owner, PlayerTeleportEvent.class, Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE, this::teleport);
     }
     /** Stage OBSERVE, registered in {@link #handleSharedEvents}. */
     public void teleport(PlayerTeleportEvent event) {

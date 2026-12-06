@@ -18,8 +18,8 @@ final class TravelPoints {
 
     static final String NAME = "[a-z0-9_-]{1,32}";
     private final Path file;
-    private final Map<UUID, TreeMap<String, Point>> homes = new HashMap<>();
-    private final TreeMap<String, Point> warps = new TreeMap<>();
+    private Map<UUID, TreeMap<String, Point>> homes = new HashMap<>();
+    private TreeMap<String, Point> warps = new TreeMap<>();
 
     private final Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files;
     /** @param files Core's file part, {@code api.data().files()} */
@@ -62,32 +62,43 @@ final class TravelPoints {
     SortedMap<String, Point> warps() { return Collections.unmodifiableSortedMap(warps); }
 
     void setHome(UUID owner, String name, Point point) throws IOException {
-        homes.computeIfAbsent(owner, k -> new TreeMap<>()).put(name, point); save();
+        addAll(Map.of(owner, Map.of(name, point)), Map.of());
     }
     boolean deleteHome(UUID owner, String name) throws IOException {
-        TreeMap<String, Point> mine = homes.get(owner);
-        if (mine == null || mine.remove(name) == null) return false;
-        if (mine.isEmpty()) homes.remove(owner);
-        save(); return true;
+        TreeMap<String,Point> mine = new TreeMap<>(homes(owner));
+        if (mine.remove(name) == null) return false;
+        Map<UUID,TreeMap<String,Point>> next = new HashMap<>(homes);
+        if (mine.isEmpty()) next.remove(owner); else next.put(owner,mine);
+        save(next,warps);
+        return true;
     }
-    void setWarp(String name, Point point) throws IOException { warps.put(name, point); save(); }
+    void setWarp(String name, Point point) throws IOException { addAll(Map.of(),Map.of(name,point)); }
     boolean deleteWarp(String name) throws IOException {
-        if (warps.remove(name) == null) return false;
-        save(); return true;
+        TreeMap<String,Point> next = new TreeMap<>(warps);
+        if (next.remove(name) == null) return false;
+        save(homes,next);
+        return true;
     }
 
-    /** Import (1.22.0): puts all given homes and warps and saves once. Callers leave out names that already exist. */
     void addAll(Map<UUID, Map<String, Point>> newHomes, Map<String, Point> newWarps) throws IOException {
-        newHomes.forEach((owner, mine) -> { if (!mine.isEmpty()) homes.computeIfAbsent(owner, k -> new TreeMap<>()).putAll(mine); });
-        warps.putAll(newWarps);
-        save();
+        Map<UUID,TreeMap<String,Point>> next = new HashMap<>(homes);
+        newHomes.forEach((owner, additions) -> {
+            TreeMap<String,Point> mine = new TreeMap<>(homes(owner));
+            mine.putAll(additions);
+            next.put(owner,mine);
+        });
+        TreeMap<String,Point> destinations = new TreeMap<>(warps);
+        destinations.putAll(newWarps);
+        save(next,destinations);
     }
 
-    private void save() throws IOException {
+    private void save(Map<UUID,TreeMap<String,Point>> homes, TreeMap<String,Point> warps) throws IOException {
         YamlConfiguration yaml = new YamlConfiguration();
         homes.forEach((owner, mine) -> mine.forEach((name, p) -> write(yaml.createSection("homes." + owner + "." + name), p)));
         warps.forEach((name, p) -> write(yaml.createSection("warps." + name), p));
         Files.createDirectories(file.getParent());
         files.write(file, yaml);
+        this.homes = homes;
+        this.warps = warps;
     }
 }

@@ -11,7 +11,12 @@ import org.bukkit.event.world.WorldUnloadEvent;
 final class InstantPortalTravel implements Listener, AutoCloseable {
     private final Map<World, Map<GameRule<Integer>, Integer>> previous = new HashMap<>();
 
+    private final java.util.function.Predicate<World> enabled;
+    InstantPortalTravel() { this(world -> true); }
+    InstantPortalTravel(java.util.function.Predicate<World> enabled) { this.enabled = enabled; }
+
     void apply(World world) {
+        if (!enabled.test(world)) { restore(world); return; }
         if (previous.containsKey(world)) return;
         Map<GameRule<Integer>, Integer> values = new HashMap<>();
         for (GameRule<Integer> rule : PortalApi.INSTANCE.delays()) {

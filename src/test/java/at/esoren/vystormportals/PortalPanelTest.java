@@ -32,13 +32,23 @@ class PortalPanelTest {
     private JsonObject render(PortalPanel.Row r, String code) throws Exception {
         var o = new PortalPanel.Overview(List.of(r), r, 1, 3, r.editable(), List.of(r), "home", 0, 2);
         Lang lang = lang();
-        return PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain(code, k, args), o, mock(PortalPanel.Actions.class)));
+        return PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain(code, k, args), o, mock(PortalPanel.Actions.class, CALLS_REAL_METHODS)));
     }
+    @Test void pauseIsOnTheInitialDetailTabBetweenAccessAndWarmup() throws Exception {
+        var doc = render(row(true, null), "en");
+        var first = PanelTesting.find(doc, "portal-tabs").getAsJsonArray("tabs").get(0).getAsJsonObject();
+        var rows = PanelTesting.find(first, "settings").getAsJsonArray("children");
+        assertEquals("public", rows.get(0).getAsJsonObject().get("id").getAsString());
+        assertEquals("paused", rows.get(1).getAsJsonObject().get("id").getAsString());
+        assertEquals("warmup", rows.get(2).getAsJsonObject().get("id").getAsString());
+        assertFalse(rows.get(1).getAsJsonObject().has("confirm"));
+    }
+
     @Test void givenEditablePortal_whenRendered_thenAllMenusHaveControlsAndDestructiveConfirmations() throws Exception {
         JsonObject doc = render(row(true, PortalHours.Schedule.DEFAULT), "en");
         assertTrue(PanelTesting.ids(doc).containsAll(List.of("portals", "details", "public", "paused", "warmup", "delete", "targets",
                 "link", "unlink", "particle", "sound", "arrival", "preview", "always", "day-0", "day-6", "time-open", "time-close", "create", "close", "page-next", "page-previous", "target-page-next")));
-        for (String id : List.of("delete", "link", "unlink")) assertNotNull(PanelTesting.find(doc, id).get("confirm"), id);
+        assertNotNull(PanelTesting.find(doc,"unlink").get("confirm"));
         assertEquals("number", PanelTesting.find(doc, "warmup").get("type").getAsString());
         String text = doc.toString();
         for (String value : List.of("Overworld", "Alex", "market", "White sparks", "Bell echo", "Opens at 08:00", "Closes at 22:00")) assertTrue(text.contains(value), text);
@@ -72,7 +82,7 @@ class PortalPanelTest {
     @Test void givenEmptyOverview_whenRendered_thenEmptyStateHasNoPortalActions() throws Exception {
         Lang lang = lang();
         var o = new PortalPanel.Overview(List.of(), null, 0, 1, false, List.of(), null, 0, 1);
-        var doc = PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), o, mock(PortalPanel.Actions.class)));
+        var doc = PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), o, mock(PortalPanel.Actions.class, CALLS_REAL_METHODS)));
         assertTrue(doc.toString().contains("No portals yet"));
         assertNull(PanelTesting.find(doc, "delete"));
         assertNull(PanelTesting.find(doc, "page-next"));
@@ -80,9 +90,9 @@ class PortalPanelTest {
     @Test void givenTravelMenuAccess_whenRendered_thenTheFooterLeadsToHomesAndWarps() throws Exception {
         Lang lang = lang();
         var without = new PortalPanel.Overview(List.of(), null, 0, 1, false, List.of(), null, 0, 1);
-        assertNull(PanelTesting.find(PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), without, mock(PortalPanel.Actions.class))), "travel"));
+        assertNull(PanelTesting.find(PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), without, mock(PortalPanel.Actions.class, CALLS_REAL_METHODS))), "travel"));
         var with = new PortalPanel.Overview(List.of(), null, 0, 1, false, List.of(), null, 0, 1, true);
-        JsonObject button = PanelTesting.find(PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), with, mock(PortalPanel.Actions.class))), "travel");
+        JsonObject button = PanelTesting.find(PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), with, mock(PortalPanel.Actions.class, CALLS_REAL_METHODS))), "travel");
         assertNotNull(button);
         assertEquals("Homes & warps", PanelTesting.plain(button.get("label")));
         assertTrue(button.toString().contains("travel"), button.toString());

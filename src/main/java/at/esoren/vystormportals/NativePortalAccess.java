@@ -39,13 +39,26 @@ final class NativePortalAccess {
         return config.getClass().getField("environment").get(config);
     }
 
-    BlockPosition resolve(Plan plan, NetherSurface entrance, Player actor, boolean create) throws ReflectiveOperationException {
+    BlockPosition resolve(Plan plan, NetherSurface entrance, Player actor, boolean create,
+                          boolean matchSize, java.util.logging.Logger logger) throws ReflectiveOperationException {
         Method search = searchMethod(plan.forcer.getClass());
         Optional<?> found = (Optional<?>) search.invoke(plan.forcer, plan.position, plan.border, plan.searchRadius);
         Object position = found.orElse(null);
         if (position != null && search.getName().equals("findPortalAround"))
             position = position.getClass().getField("minCorner").get(position);
         if (position == null && create) {
+            if (matchSize && (entrance.width() > 2 || entrance.height() > 3)) {
+                int y = coordinate(plan.position, "getY");
+                var frame = new MatchedNetherPortal(entrance.axis(), entrance.width(), entrance.height());
+                var site = frame.find(plan.world, plan.x, y, plan.z, plan.createRadius);
+                if (site == null) {
+                    logger.fine("No room for a " + entrance.width() + "x" + entrance.height() + " Nether portal near "
+                            + plan.x + ", " + plan.z + " in " + plan.world.getName() + ". Trying vanilla size.");
+                    frame = new MatchedNetherPortal(entrance.axis(), 2, 3);
+                    site = frame.find(plan.world, plan.x, y, plan.z, plan.createRadius);
+                }
+                return site != null && frame.place(plan.world, site, actor) ? site.origin() : null;
+            }
             Object entity = actor.getClass().getMethod("getHandle").invoke(actor);
             Method creator = null;
             for (Method method : plan.forcer.getClass().getMethods())

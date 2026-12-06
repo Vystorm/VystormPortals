@@ -29,14 +29,14 @@ final class EntityTravel {
     private Map<UUID,Seen> previous=new HashMap<>();
     private final Map<UUID,Long> cooldown=new HashMap<>();
     /** 1.29.0: a mob that hunted {@code player} when he went through {@code portal}; it may follow until {@code until}. */
-    private record Chase(String portal,UUID player,long until) {}
+    private record Chase(String portal,UUID player,long until,boolean hunts) {}
     private final Map<UUID,Chase> chases=new HashMap<>();
     static final double HUNT_RANGE=24;
     static final int CHASE_TICKS=600;
 
     /** The mobs that hunt the player now (before he travels); empty with entity travel or mob travel off. */
     List<Mob> hunters(Player player) {
-        return options.enabled() && options.mobs() ? GateCompany.hunters(player,HUNT_RANGE) : List.of();
+        return options.enabled() && options.mobs() ? GateCompany.following(player,HUNT_RANGE) : List.of();
     }
     /** The animals the player holds on a lead (they arrive with him); empty with entity travel or mob travel off. */
     List<LivingEntity> leashed(Player player) {
@@ -47,7 +47,7 @@ final class EntityTravel {
      * portal, and hunt him again on the other side.
      */
     void chase(List<Mob> hunters,Player player,Portal portal,long tick) {
-        for(Mob mob:hunters)chases.put(mob.getUniqueId(),new Chase(portal.id(),player.getUniqueId(),tick+CHASE_TICKS));
+        for(Mob mob:hunters)chases.put(mob.getUniqueId(),new Chase(portal.id(),player.getUniqueId(),tick+CHASE_TICKS,player.equals(mob.getTarget())));
     }
     private boolean chased(Portal portal) {
         if(chases.isEmpty())return false;
@@ -65,7 +65,7 @@ final class EntityTravel {
             Location at=mob.getLocation();
             Point3 goal=portal.flat()?portal.frame().origin():PortalsPlugin.oriented(portal.frame(),new Point3(at.getX(),at.getY(),at.getZ())).global(new Point3(0,0,-.7));
             Location target=new Location(world,goal.x(),portal.frame().origin().y(),goal.z());
-            double away=at.distance(target);
+            double away=at.distance(target); if(away>HUNT_RANGE+8)continue;   // a mob that lost the trail far away does not walk to the portal
             if(GateCompany.walk(mob,target) || away>TravelGates.FOLLOW_NEAR || tick-(e.getValue().until()-CHASE_TICKS)<TravelGates.followTicks(away))continue;
             follow.add(mob);
         }
@@ -123,6 +123,7 @@ final class EntityTravel {
             BoundingBox box=BoundingBox.of(new Vector(origin.x(),origin.y()+portal.frame().height()/2,origin.z()),reach,reach,reach);
             for(Entity entity:world.getNearbyEntities(box)) {
                 Kind kind=kind(entity);
+                if ((entity instanceof TNTPrimed || entity instanceof FallingBlock) && !PortalSwitches.on(plugin.getConfig(), "entity-travel.tnt-and-falling-blocks")) continue;
                 if(!allows(kind) || entity.isDead() || entity.isInsideVehicle() || !entity.getPassengers().isEmpty() || GateCompany.leashed(entity))continue;
                 if(!open && !follows(entity,portal))continue;
                 Location at=entity.getLocation();
@@ -147,7 +148,7 @@ final class EntityTravel {
     /** The mob arrived: it hunts its player again when he is there. */
     private void resume(Entity arrived,UUID id) {
         Chase chase=chases.remove(id);
-        if(chase==null || !(arrived instanceof Mob mob))return;
+        if(chase==null || !chase.hunts() || !(arrived instanceof Mob mob))return;   // a following animal or pet does not attack
         Player prey=Bukkit.getPlayer(chase.player());
         if(prey!=null && prey.getWorld().equals(mob.getWorld()) && !prey.isDead() && prey.getGameMode()!=GameMode.CREATIVE && prey.getGameMode()!=GameMode.SPECTATOR)mob.setTarget(prey);
     }

@@ -22,6 +22,22 @@ class TripStoreTest {
         }
     }
 
+    @Test void renameUpdatesOnlyMatchingStopsAcrossOwnersAndCanRollBack() throws Exception {
+        Path path = folder.resolve("trips.yml");
+        var files = Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT;
+        var store = new TripStore(path,files);
+        var route = new PortalTrip("tour",UUID.randomUUID(),List.of("a","b"));
+        var other = new PortalTrip("tour",UUID.randomUUID(),List.of("b","c"));
+        store.put(route);
+        store.put(other);
+        var previous = store.renameStop("a","town");
+        var reloaded = new TripStore(path,files);
+        assertEquals(List.of("town","b"),reloaded.get(route.owner(),"tour").stops());
+        assertEquals(other,reloaded.get(other.owner(),"tour"));
+        store.restoreStops(previous);
+        assertEquals(route,new TripStore(path,files).get(route.owner(),"tour"));
+    }
+
     @Test void fractionalSchemaIsRejectedWithoutRewriting() throws Exception {
         Path file=folder.resolve("trips.yml");String original="schema: 1.5\ntrips: {}\n";
         Files.writeString(file,original);

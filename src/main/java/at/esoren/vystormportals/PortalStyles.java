@@ -117,17 +117,17 @@ final class PortalStyles {
     }
 
     /** A few particles along the frame, seen by everyone nearby. */
-    static void ambient(Vystorm.vystorm_core.visual.ParticlePathsInterface paths, World world, Portal portal, Style style) {
+    static void ambient(Vystorm.vystorm_core.visual.ParticlePathsInterface paths, Player viewer, Portal portal, Style style) {
         Particle particle = particle(style.particle());
         if (particle == null || particle.getDataType() != Void.class) return;
-        for (Point3 p : PortalShapes.outline(paths, portal, 4)) world.spawnParticle(particle, p.x(), p.y(), p.z(), 1, 0.05, 0.05, 0.05, 0.0);
+        for (Point3 p : PortalShapes.outline(paths, portal, 4)) viewer.spawnParticle(particle, p.x(), p.y(), p.z(), 1, 0.05, 0.05, 0.05, 0.0);
     }
 
-    static void ambientSound(World world, Portal portal, Style style) {
+    static void ambientSound(Player viewer, Portal portal, Style style) {
         String sound = sound(style.sound());
         if (sound == null) return;
         Point3 o = portal.frame().origin();
-        world.playSound(new Location(world, o.x(), o.y() + portal.frame().height() / 2, o.z()), sound, 0.35f, 1.0f);
+        viewer.playSound(new Location(viewer.getWorld(), o.x(), o.y() + portal.frame().height() / 2, o.z()), sound, 0.35f, 1.0f);
     }
 
     /** The arrival effect at {@code at}; {@code only} limits it to one viewer (menu preview). */

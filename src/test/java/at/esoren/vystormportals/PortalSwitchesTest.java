@@ -52,7 +52,7 @@ class PortalSwitchesTest {
     }
 
     private PortalsPlugin plugin(YamlConfiguration config, Map<String, Portal> portals) throws Exception {
-        PortalsPlugin plugin = mock(PortalsPlugin.class, CALLS_REAL_METHODS);
+        PortalsPlugin plugin = TestCore.mode(CALLS_REAL_METHODS);
         doReturn(config).when(plugin).getConfig();
         doReturn(Logger.getLogger("switches-test")).when(plugin).getLogger();
         set(plugin, "portals", portals);
@@ -216,14 +216,14 @@ class PortalSwitchesTest {
         var commands = mock(Vystorm.vystorm_core._uiMethods.commands.CommandInterface.class);
         when(core.command()).thenReturn(commands);
         set(plugin, "core", core);
-        doNothing().when(plugin).reloadConfig();
+        doNothing().when(plugin.owner).reloadConfig();
         Server server = mock(Server.class);
         when(server.getWorlds()).thenReturn(List.of());
         when(server.getPluginManager()).thenReturn(mock(PluginManager.class));
         doReturn(server).when(plugin).getServer();
         plugin.reloadSettings();
         verify(commands, never()).refresh();
-        doAnswer(invocation -> { config.set(PortalSwitches.WARPS, false); return null; }).when(plugin).reloadConfig();
+        doAnswer(invocation -> { config.set(PortalSwitches.WARPS, false); return null; }).when(plugin.owner).reloadConfig();
         plugin.reloadSettings();
         verify(commands, times(1)).refresh();
         verify(commands, never()).register(any(), any(), any());
@@ -253,8 +253,8 @@ class PortalSwitchesTest {
     @Test void givenReload_whenInstantTravelOrManualPortalsChange_thenAppliedAtOnce() throws Exception {
         YamlConfiguration config = shipped();
         PortalsPlugin plugin = plugin(config, Map.of());
-        doReturn("VystormPortals").when(plugin).getName();
-        doNothing().when(plugin).reloadConfig();
+        doReturn("VystormPortals").when(plugin.owner).getName();
+        doNothing().when(plugin.owner).reloadConfig();
         Server server = mock(Server.class);
         when(server.getWorlds()).thenReturn(List.of());
         when(server.getPluginManager()).thenReturn(mock(PluginManager.class));

@@ -41,6 +41,8 @@ final class PortalPreview implements PortalView.Window {
     private Set<BlockPosition> biomeQuarts = Set.of();
     private org.bukkit.block.structure.StructureRotation rotation;
     private Map<BlockPosition, BlockData> desired = Map.of();
+    /** 1.29.0: which cells of the portal plane hide what lies behind them (read again with every refresh). */
+    private final Map<BlockPosition, Boolean> solid = new HashMap<>();
     private final Material rim;
     /** 1.28.1: the block of the dark shell (config views.shell-block), asked at every sampling; null = no shell. */
     private final java.util.function.Supplier<Material> shell;
@@ -74,7 +76,8 @@ final class PortalPreview implements PortalView.Window {
             fixed = new LinkedHashMap<>();
             // Open the actual aperture first, instead of queueing it behind the terrain.
             for (BlockPosition p : opening) fixed.put(p, shape.get(p));
-            if (rim != null) { BlockData concrete = rim.createBlockData(); for (BlockPosition p : border) fixed.putIfAbsent(p, concrete); }
+            // 1.29.0: the rim only fills air around the opening; a real frame (obsidian, a wall) stays as it is
+            if (rim != null) { BlockData concrete = rim.createBlockData(); for (BlockPosition p : border) if (!realFrame(player.getWorld(), p)) fixed.putIfAbsent(p, concrete); }
             lattice = StableView.upright(entrance, RADIUS, VIEW_DEPTH, ViewShell.CELL_CAP - opening.size() - border.size(), dark != null);
             rotation = rotation(entrance, destination);
         }
@@ -103,7 +106,7 @@ final class PortalPreview implements PortalView.Window {
         if (rekey(List.of(entrance, destination, Set.copyOf(opening), String.valueOf(dark)))) {
             Set<BlockPosition> border = rim == null ? Set.of() : PortalBorder.horizontal(opening);
             fixed = new LinkedHashMap<>();
-            if (rim != null) { BlockData concrete = rim.createBlockData(); for (BlockPosition p : border) fixed.put(p, concrete); }
+            if (rim != null) { BlockData concrete = rim.createBlockData(); for (BlockPosition p : border) if (!realFrame(player.getWorld(), p)) fixed.put(p, concrete); }
             lattice = StableView.horizontal(entrance, opening, RADIUS, VIEW_DEPTH, ViewShell.CELL_CAP - border.size(), dark != null);
             rotation = null;
         }
@@ -118,7 +121,7 @@ final class PortalPreview implements PortalView.Window {
     /** A new portal pair, opening or shell block: a new lattice (and depth), nothing kept from the old one. */
     private boolean rekey(Object key) {
         if (key.equals(this.key)) return false;
-        this.key = key; shown = Set.of(); copied.clear(); missing.clear(); eye = null; sampled = Long.MIN_VALUE; biomeQuarts = Set.of();
+        this.key = key; shown = Set.of(); copied.clear(); missing.clear(); solid.clear(); eye = null; sampled = Long.MIN_VALUE; biomeQuarts = Set.of();
         return true;
     }
 
@@ -127,7 +130,7 @@ final class PortalPreview implements PortalView.Window {
         // never sampled (no eye yet) counts as due: tick - Long.MIN_VALUE would overflow
         boolean refreshDue = this.eye == null || tick - sampled >= REFRESH;
         if (!refreshDue && eye.equals(this.eye)) return false;
-        if (refreshDue) { copied.clear(); missing.clear(); sampled = tick; }
+        if (refreshDue) { copied.clear(); missing.clear(); solid.clear(); sampled = tick; }
         this.eye = eye;
         return true;
     }
@@ -141,7 +144,8 @@ final class PortalPreview implements PortalView.Window {
         World own = player.getWorld();
         World source = Bukkit.getWorld(target);
         org.bukkit.util.BoundingBox body = player.getBoundingBox();
-        Set<BlockPosition> chosen = lattice.select(eye, shown, p -> fixed.containsKey(p) || keep.contains(p) || !sendable(own, p) || inside(body, p));
+        Set<BlockPosition> chosen = lattice.select(eye, shown, p -> fixed.containsKey(p) || keep.contains(p) || !sendable(own, p) || inside(body, p),
+                p -> solid.computeIfAbsent(p, q -> hides(own, q, opening, keep)));
         BlockData block = dark == null ? null : dark.createBlockData();
         var air = Material.AIR.createBlockData();
         Map<BlockPosition, BlockData> blocks = new LinkedHashMap<>(fixed);
@@ -186,6 +190,32 @@ final class PortalPreview implements PortalView.Window {
             biomeViews.project(owner, player, biomes);
         }
         return any;
+    }
+
+    /**
+     * Whether the block at {@code p} in the portal plane hides what lies behind it: the opening's own cells and a
+     * door never do, our client rim does when its block is solid, else the real block when it is occluding.
+     */
+    private boolean hides(World world, BlockPosition p, Set<BlockPosition> opening, Set<BlockPosition> keep) {
+        if (opening.contains(p) || keep.contains(p)) return false;
+        BlockData rimData = fixed.get(p);
+        if (rimData != null) return occluding(rimData.getMaterial());
+        if (!sendable(world, p)) return false;
+        return occluding(world.getBlockAt(p.x(), p.y(), p.z()).getType());
+    }
+
+    /** Whether a real, occluding block (a built frame, a wall) stands at {@code p}; unknown counts as none. */
+    private static boolean realFrame(World world, BlockPosition p) {
+        if (world == null || !sendable(world, p)) return false;
+        try { Material m = world.getBlockAt(p.x(), p.y(), p.z()).getType(); return m != null && m.isOccluding(); }
+        catch (RuntimeException | LinkageError unknown) { return false; }
+    }
+
+    /** A material that hides what lies behind it; unknown (no registry, as in unit tests) counts as hiding, as before 1.29.0. */
+    private static boolean occluding(Material m) {
+        if (m == null) return true;
+        try { return m.isOccluding(); }
+        catch (RuntimeException | LinkageError unknown) { return true; }
     }
 
     /**

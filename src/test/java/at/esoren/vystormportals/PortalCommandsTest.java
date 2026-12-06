@@ -132,6 +132,32 @@ class PortalCommandsTest {
         verifyNoInteractions(plugin);
     }
 
+    @Test void warpDeletionCompletesTheManagersWarpsThroughBothCommandTrees() throws Exception {
+        var gates=mock(TravelGates.class);
+        var points=mock(TravelPoints.class);
+        var field=PortalsPlugin.class.getDeclaredField("gates");
+        field.setAccessible(true);
+        field.set(plugin,gates);
+        when(gates.points()).thenReturn(points);
+        when(points.warps()).thenReturn(new java.util.TreeMap<>(Map.of("vip",new TravelPoints.Point(UUID.randomUUID(),1,2,3,0,0))));
+        var viewer=player(Locale.US);
+        var root=registration(plugin);
+        assertEquals(List.of("portal-1"),root.suggest(viewer,"vportal",new String[]{"create",""}));
+        assertEquals(List.of("2","3","4","5","6","7","8"),root.suggest(viewer,"vportal",new String[]{"create","gate",""}));
+        assertEquals(List.of("8"),root.suggest(viewer,"vportal",new String[]{"create","gate","3","8"}));
+        assertEquals(List.of("20","200"),root.suggest(viewer,"vportal",new String[]{"warmup","gate","2"}));
+        assertEquals(List.of("vip"),root.suggest(viewer,"vportal",new String[]{"delwarp","v"}));
+        assertEquals(List.of(),root.suggest(viewer,"vportal",new String[]{"warp","v"}));
+        var owner=mock(Plugin.class);
+        when(owner.isEnabled()).thenReturn(true);
+        when(owner.getName()).thenReturn("VystormPortals");
+        var shortSpec=PortalsPlugin.gateCommands(plugin).stream().filter(s->s.name().equals("delwarp")).findFirst().orElseThrow();
+        var shortRoot=CommandTesting.detached(owner,root.lang(),shortSpec);
+        assertEquals(List.of("vip"),shortRoot.suggest(viewer,"delwarp",new String[]{"v"}));
+        when(viewer.hasPermission("vystormportals.warp.manage")).thenReturn(false);
+        assertEquals(List.of(),shortRoot.suggest(viewer,"delwarp",new String[]{""}));
+    }
+
     @Test
     void givenHelp_whenGerman_thenLocalizedUsageAndDescriptions() throws Exception {
         registration(null).execute(player(Locale.GERMANY), "portale", new String[]{"hilfe"});
@@ -151,6 +177,7 @@ class PortalCommandsTest {
     void givenTree_whenChecked_thenNoNameConflictsAndRootAliases() throws Exception {
         CommandRegistration r = registration(null);
         assertEquals(List.of(), r.conflicts());
+        assertTrue(r.spec().aliases().contains("vportals"));
         assertEquals("portale", r.lang().raw("de", "commands.vportal.aliases"));
         assertEquals("传送门", r.lang().raw("zh_cn", "commands.vportal.aliases"));
     }

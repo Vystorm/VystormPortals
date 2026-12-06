@@ -32,12 +32,24 @@ errors:
   door-taken: "Cette porte est déjà le portail {0}."
   flat-taken: "Ce trou est déjà le portail {0}."
   protected: "Tu n'as pas le droit de construire ici."
+area-blocked: "La règle de zone {0} empêche le départ ici."
+warmup-moved: "Attente annulée. Rentrez dans le portail et restez immobile."
+view-busy: "Aperçu occupé. Patientez un instant."
+view-hint: "Ce bloc est une projection. Sortez de la vue pour atteindre le bloc réel."
+trip-stop-hours: "L’arrêt {0} est fermé. Vérifiez ses horaires."
+trip-stop-world: "Chargez le monde de l’arrêt {0}."
+trip-stop-frame: "Vérifiez la porte ou le cadre à l’arrêt {0}."
+trip-stop-unavailable: "Vérifiez l’étape {0} et votre accès."
+trip-paused: "Pause à {0}. Revenez ici et tapez /vportal trip resume."
+trip-repeat: "Étape {0} en double."
+trip-limit: "Limite de trajets atteinte ({0})."
+trip-name: "Nom du trajet : 1–24 caractères parmi a–z, 0–9, _ et -."
 trip-list: "<yellow>Vos itinéraires : {0}"
 trip-saved: "<yellow>Itinéraire {0} enregistré."
 trip-deleted: "<yellow>Itinéraire {0} supprimé."
 trip-missing: "<yellow>Aucun itinéraire personnel de ce nom."
 trip-unavailable: "<yellow>Un portail a changé, est suspendu ou inaccessible. Voyage arrêté."
-trip-preview: "<yellow>Parcours complet {0} : {1} arrêts"
+trip-preview: "<yellow>{0} → {1}"
 trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}) ; attente {6}s"
 trip-confirm: "<yellow>Près du premier portail, utilisez /vportal trip confirm sous 30s. Éloignez-vous ou utilisez /vportal trip cancel pour annuler."
 trip-expired: "<yellow>Aperçu expiré. Relancez /vportal trip start NOM."
@@ -47,13 +59,14 @@ trip-started: "<yellow>Voyage {0} commencé. Restez immobile entre les arrêts."
 trip-cancelled: "<yellow>Voyage annulé. Vous restez à votre position actuelle."
 trip-timeout: "<yellow>Délai dépassé ; aucune autre téléportation ne sera tentée."
 trip-unsafe: "<yellow>La prochaine sortie est dangereuse. Voyage arrêté à votre position."
-trip-arrived: "<yellow>Arrivée à {0} ({1}/{2})."
-trip-complete: "<yellow>Voyage {0} terminé."
+trip-arrived: "<yellow>Arrivée à {0} ({1}/{2}). → {3} s"
+trip-complete: "<yellow>Voyage {0} terminé. ({1})"
 trip-usage: "<yellow>/vportal trip save NOM A B [C...] | list | show NOM | start NOM | confirm | cancel | delete NOM"
 # Français — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
 nearby-title: '<gold>Portails accessibles dans les 256 blocs (le plus proche 10):'
 nearby-empty: <gray>Aucun portail accessible dans 256 blocs.
 nearby-entry: '<gray>{0}: {1} blocs → {2}'
+route-unavailable: "Le portail {0} n’a aucune connexion accessible."
 route-paused: <gold>Cette route est interrompue pour maintenance.
 status-paused: <gold>Le portail {0} est interrompu.
 status-open: <green>Portail {0} est ouvert (l'autre extrémité doit également être ouverte).
@@ -167,8 +180,8 @@ menu:
   delete: <red>Supprimer le portail
   delete-lore:
   - <gray>Supprime le portail et ses liens.
-  - <red>Cliquez sur Maj pour supprimer
-  delete-hint: <red>Cliquez sur le bouton de suppression pour supprimer réellement {name}.
+  - "<red>Maj-clic pour vérifier la suppression"
+  delete-hint: "<red>Maj-clic pour vérifier la suppression de {name}."
   locate: <aqua>Montre-moi où
   locate-lore:
   - <gray>Surmonte le portail et vous dit
@@ -191,7 +204,7 @@ trust-menu:
   - <yellow>Cliquez pour donner accès
 commands:
   vportal:
-    description: 'Portails liés : liste, menu, création, lien, accès, échauffement et joueurs de confiance'
+    description: "Ouvrez les portails avec /vportal ou /vportals. /vportal list affiche la liste dans le chat."
     aliases: []
     values:
       public: public
@@ -474,6 +487,7 @@ hours:
   closed: "<gold>🕒 {name} est fermé pour le moment. Ouverture dans {time}."
   bar-open: "<green>🕒 {name} est ouvert · ferme dans {time}"
   bar-closed: "<gold>🕒 {name} est fermé · ouvre dans {time}"
+  bar-paused: "{name} est en pause."
   bar-always: "<green>🕒 {name} est ouvert"
   bar-never: "<gray>🕒 {name} n’a aucun jour d’ouverture"
   day:
@@ -524,6 +538,11 @@ panel:
   trust-title: "Accès aux portails"
   change-failed: "La modification a échoué. Consultez le message dans le chat."
 gate:
+  unsafe-save: "Placez-vous sur un sol sûr avec assez de place au-dessus."
+  entity-used: "{0} a utilisé ce portail. Les {1} unités d’énergie sont dépensées."
+  one-way: "Trajet simple. Aucun portail de retour à destination."
+  no-recharge: "Énergie requise {0}, disponible {1}. Recharge désactivée."
+  opened-private: "Le warp {0} vous est ouvert pendant {1} s."
   disabled: "<red>Les portails de voyage sont désactivés."
   import-started: "<gray>Lecture des homes et warps de HuskHomes …"
   import-failed: "<red>Échec de l'import HuskHomes : {0}"
@@ -566,6 +585,11 @@ gate:
 feature-off: "<red>Cette fonction est désactivée sur ce serveur."
 feature-needs: "<red>Cela nécessite « {0} » ({1}), qui est désactivé sur ce serveur."
 feature-names:
+  native-instant-travel: "Passage instantané au Nether"
+  entity-travel-tnt-and-falling-blocks: "Autoriser la TNT et les blocs en chute"
+  entity-travel-private-hunters: "Autoriser les poursuivants sur les trajets privés"
+  travel-gates-bring-from-home: "Ramener les entités du foyer"
+  opening-hours-continuous-countdown: "Afficher les horaires en continu"
   manual-portals: "Portails personnels"
   trips: "Voyages à étapes"
   designer: "Créateur de portails"
@@ -594,6 +618,7 @@ feature-names:
   travel-gates-short-commands: "Commandes courtes /home et /warp"
   travel-gates-warps-take-others-along: "Emmener les autres par warp"
   nether-portals-prepare-counterpart: "Préparer le portail opposé du Nether"
+  nether-portals-match-size: "Reproduire la taille du portail du Nether"
   end-portals-prepare-arrival-platform: "Préparer la plateforme d'arrivée de l'End"
   end-portals-generate-destination-chunks: "Générer les chunks de destination de l'End"
   travel-gates-warps-permission-per-warp: "Permission par warp"
@@ -614,6 +639,11 @@ feature-names:
   travel-gates-floor-gates: "Portails dans le sol"
   travel-gates-entities: "Créatures et objets passent les portails"
 features:
+  native-instant-travel: "Passage instantané au Nether"
+  entity-travel-tnt-and-falling-blocks: "Autoriser la TNT et les blocs en chute"
+  entity-travel-private-hunters: "Autoriser les poursuivants sur les trajets privés"
+  travel-gates-bring-from-home: "Ramener les entités du foyer"
+  opening-hours-continuous-countdown: "Afficher les horaires en continu"
   manual-portals: "Portails personnels : vue, voyage et commandes de portail de /vportal"
   trips: "Voyages à plusieurs étapes par plusieurs portails"
   designer: "Créateur de portails : particules, son et effet d'arrivée"
@@ -642,6 +672,7 @@ features:
   travel-gates-short-commands: "Commandes courtes /home et /warp ; nécessite un redémarrage"
   travel-gates-warps-take-others-along: "Les portes de warp emmènent les autres joueurs"
   nether-portals-prepare-counterpart: "Préparer le portail opposé d'un portail du Nether"
+  nether-portals-match-size: "Préparer le portail opposé avec les mêmes dimensions et la même orientation"
   end-portals-prepare-arrival-platform: "Préparer la plateforme d'arrivée dans l'End"
   end-portals-generate-destination-chunks: "Générer les chunks de destination des portails de l'End"
   travel-gates-warps-permission-per-warp: "Chaque warp demande sa propre permission"
@@ -800,3 +831,23 @@ travel:
   menu-item: "<green>Maisons et warps"
   menu-item-lore:
     - "<gray>Ouvrir une porte vers une maison ou un warp"
+
+qol:
+  delete-trip: "Supprimer le voyage"
+  hub: "Retour à /vmenu"
+  trips: "Voyages"
+  rename: "Renommer le portail"
+  trusted: "Joueurs de confiance"
+  add: "Ajouter un joueur"
+  revoke: "Retirer l’accès de {name}"
+  new-trip: "Nouveau voyage"
+  cancel: "Annuler le voyage"
+  start: "Démarrer le voyage"
+  save: "Enregistrer le trajet"
+  stops: "Choisir les étapes dans l’ordre"
+  width: "Largeur · {value}"
+  height: "Hauteur · {value}"
+  changed: "La destination a changé. Vérifiez-la à nouveau."
+  homes: "Foyers"
+  warps: "Destinations"
+  filter: "Filtrer par nom"

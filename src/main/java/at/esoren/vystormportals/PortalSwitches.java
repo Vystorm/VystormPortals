@@ -8,6 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
  * reload hook applies them at once; a missing key counts as on. Switching a feature off never deletes saved data.
  */
 final class PortalSwitches {
+    static final String MATCH_SIZE = "nether-portals.match-size";
     // new in 1.24.0
     /** Manual portals: their views, travel through them, entity travel, styles and the /vportal portal commands. */
     static final String MANUAL = "manual-portals.enabled";
@@ -48,10 +49,11 @@ final class PortalSwitches {
     static final List<String> DECLARED = List.of("instant-travel", "end-portals.gateways", "end-portals.return-view",
             "entity-travel.objects", "entity-travel.projectiles", "entity-travel.mobs", "entity-travel.vehicles", "trust.player-menu",
             "travel-gates.short-commands", "travel-gates.warps.take-others-along",
-            "nether-portals.prepare-counterpart", "end-portals.prepare-arrival-platform", "end-portals.generate-destination-chunks",
+            "nether-portals.prepare-counterpart", MATCH_SIZE, "end-portals.prepare-arrival-platform", "end-portals.generate-destination-chunks",
             "travel-gates.warps.permission-per-warp", WORLD_LINKS, "spawn.short-commands", "spawn.use-gate", "spawn.energy",
             "spawn.take-others-along", "spawn.on-first-join", "spawn.on-join", "spawn.on-respawn", "doors.view",
-            "travel-gates.return", "travel-gates.floor-gates", "travel-gates.entities");
+            "travel-gates.return", "travel-gates.floor-gates", "travel-gates.entities", "travel-gates.bring-from-home",
+            "entity-travel.tnt-and-falling-blocks", "entity-travel.private-hunters", "opening-hours.continuous-countdown");
     /** Read only at startup: the short root commands are registered once, the tutorial too. */
     static final List<String> RESTART = List.of("travel-gates.short-commands", TUTORIAL, "spawn.short-commands");
 

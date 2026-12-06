@@ -113,6 +113,33 @@ class StableViewTest {
         assertFalse(chosen.contains(body));
     }
 
+    /**
+     * 1.29.0 (owner's screenshots: black blocks beside a free-standing portal): with only a one-block frame around the
+     * opening, no sent cell may be seen beyond the frame from any eye in front; inside a wall nothing is left out.
+     */
+    @Test void givenAFreeStandingFrame_whenSelectedFromAnyEye_thenNoCellShowsBesideTheFrame() {
+        ViewFrame frame = upright(1.5, 3);   // opening x -1..1, y 64..66 at z 0
+        StableView v = StableView.upright(frame, 8, 16, ROOM, true);
+        java.util.function.Predicate<BlockPosition> ring = p -> p.z() == 0 && p.x() >= -2 && p.x() <= 2 && p.y() >= 63 && p.y() <= 67
+                && !(p.x() >= -1 && p.x() <= 1 && p.y() >= 64 && p.y() <= 66);
+        java.util.function.Predicate<BlockPosition> wall = p -> p.z() == 0 && !(p.x() >= -1 && p.x() <= 1 && p.y() >= 64 && p.y() <= 66);
+        Random random = new Random(11);
+        int sentFree = 0;
+        for (int i = 0; i < 300; i++) {
+            Point3 eye = new Point3(.5 + random.nextDouble() * 16 - 8, 64 + random.nextDouble() * 6 - 1, 1 + random.nextDouble() * 8);
+            Set<BlockPosition> free = v.select(eye, Set.of(), p -> false, ring);
+            sentFree += free.size();
+            Point3 local = frame.local(eye);
+            for (StableView.Cell c : v.cells()) {
+                if (!free.contains(c.pos())) continue;
+                double[] r = StableView.projected(local, c.box());
+                assertTrue(r[0] >= -2.5 - 1e-6 && r[1] <= 2.5 + 1e-6 && r[2] >= -1 - 1e-6 && r[3] <= 4 + 1e-6, "cell " + c.pos() + " shows beside the frame from " + eye + ": " + Arrays.toString(r));
+            }
+            assertEquals(v.select(eye, Set.of(), p -> false), v.select(eye, Set.of(), p -> false, wall), "a wall hides everything around the opening");
+        }
+        assertTrue(sentFree > 0);
+    }
+
     private static Point3 jitter(Point3 c, Random r, double d) {
         return new Point3(c.x() + (r.nextDouble() * 2 - 1) * d, c.y() + (r.nextDouble() * 2 - 1) * d, c.z() + (r.nextDouble() * 2 - 1) * d);
     }

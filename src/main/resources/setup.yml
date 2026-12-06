@@ -36,6 +36,52 @@
             "zh_cn": "开启"
           },
           "set": {
+            "config.yml:native-instant-travel": true
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "it": "Disattivo",
+            "pt_br": "Desligado",
+            "ru": "Выкл.",
+            "zh_cn": "关闭"
+          },
+          "set": {
+            "config.yml:native-instant-travel": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "manual-warmup",
+      "text": {
+        "en": "Skip configured upright portal warmups?",
+        "de": "Aufwärmzeit aufrechter Portale überspringen?",
+        "fr": "Ignorer le délai des portails verticaux ?",
+        "it": "Saltare l’attesa dei portali verticali?",
+        "pt_br": "Ignorar a espera dos portais verticais?",
+        "ru": "Пропускать ожидание у вертикальных порталов?",
+        "zh_cn": "跳过竖直传送门的预热时间？"
+      },
+      "type": "choice",
+      "recommended": "on",
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "en": "On",
+            "de": "An",
+            "fr": "Activé",
+            "it": "Attivo",
+            "pt_br": "Ligado",
+            "ru": "Вкл.",
+            "zh_cn": "开启"
+          },
+          "set": {
             "config.yml:instant-travel": true
           }
         },
@@ -52,6 +98,56 @@
           },
           "set": {
             "config.yml:instant-travel": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "prepare-worlds",
+      "text": {
+        "en": "Prepare new Nether and End destinations for previews?",
+        "de": "Neue Nether- und End-Ziele für Vorschauen vorbereiten?",
+        "fr": "Préparer de nouvelles destinations pour les aperçus ?",
+        "it": "Preparare nuove destinazioni per le anteprime?",
+        "pt_br": "Preparar novos destinos para prévias?",
+        "ru": "Подготавливать новые места для предпросмотра?",
+        "zh_cn": "为预览准备新的下界和末地目的地？"
+      },
+      "type": "choice",
+      "recommended": "off",
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "en": "On",
+            "de": "An",
+            "fr": "Activé",
+            "it": "Attivo",
+            "pt_br": "Ligado",
+            "ru": "Вкл.",
+            "zh_cn": "开启"
+          },
+          "set": {
+            "config.yml:nether-portals.prepare-counterpart": true,
+            "config.yml:end-portals.prepare-arrival-platform": true,
+            "config.yml:end-portals.generate-destination-chunks": true
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "it": "Disattivo",
+            "pt_br": "Desligado",
+            "ru": "Выкл.",
+            "zh_cn": "关闭"
+          },
+          "set": {
+            "config.yml:nether-portals.prepare-counterpart": false,
+            "config.yml:end-portals.prepare-arrival-platform": false,
+            "config.yml:end-portals.generate-destination-chunks": false
           }
         }
       ]
@@ -86,7 +182,8 @@
             "config.yml:entity-travel.objects": true,
             "config.yml:entity-travel.projectiles": true,
             "config.yml:entity-travel.mobs": true,
-            "config.yml:entity-travel.vehicles": true
+            "config.yml:entity-travel.vehicles": true,
+            "config.yml:entity-travel.tnt-and-falling-blocks": true
           }
         },
         {
@@ -105,7 +202,8 @@
             "config.yml:entity-travel.objects": true,
             "config.yml:entity-travel.projectiles": false,
             "config.yml:entity-travel.mobs": false,
-            "config.yml:entity-travel.vehicles": true
+            "config.yml:entity-travel.vehicles": true,
+            "config.yml:entity-travel.tnt-and-falling-blocks": false
           }
         },
         {
@@ -260,6 +358,58 @@
           "set": {
             "config.yml:opening-hours.enabled": false
           }
+        }
+      ]
+    },
+    {
+      "id": "spawn-only",
+      "text": {
+        "en": "Use only spawn travel? Disable manual portals, homes, warps, native previews and instant Nether travel.",
+        "de": "Nur Spawn-Reisen verwenden? Eigene Portale, Heime, Warps, Vorschauen und sofortige Nether-Reisen werden deaktiviert.",
+        "fr": "Activer uniquement le spawn et désactiver les portails, foyers, warps, aperçus et trajets instantanés du Nether ?",
+        "it": "Usare solo lo spawn disattivando portali, case, warp, anteprime e viaggi istantanei nel Nether?",
+        "pt_br": "Usar só o spawn e desativar portais, casas, warps, prévias e viagem instantânea no Nether?",
+        "ru": "Оставить только спавн, отключив порталы, дома, варпы, предпросмотр и мгновенный переход в Нижний мир?",
+        "zh_cn": "仅使用出生点旅行，并关闭自定义传送门、家、地标、原生预览和下界瞬移？"
+      },
+      "type": "choice",
+      "recommended": "off",
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "en": "On",
+            "de": "An",
+            "fr": "Activé",
+            "it": "Attivo",
+            "pt_br": "Ligado",
+            "ru": "Вкл.",
+            "zh_cn": "开启"
+          },
+          "set": {
+            "config.yml:manual-portals.enabled": false,
+            "config.yml:travel-gates.enabled": false,
+            "config.yml:end-portals.enabled": false,
+            "config.yml:nether-portals.enabled": false,
+            "config.yml:native-instant-travel": false,
+            "config.yml:entity-travel.enabled": false,
+            "config.yml:import.enabled": false,
+            "config.yml:rankings.enabled": false,
+            "config.yml:spawn.enabled": true
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "it": "Disattivo",
+            "pt_br": "Desligado",
+            "ru": "Выкл.",
+            "zh_cn": "关闭"
+          },
+          "set": {}
         }
       ]
     }

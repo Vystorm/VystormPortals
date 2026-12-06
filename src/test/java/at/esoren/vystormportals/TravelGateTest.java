@@ -28,6 +28,17 @@ class TravelGateTest {
         return out;
     }
 
+    @Test void replacementCreditsUnusedGateOnlyWhenAffordable(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        var energy = new PortalEnergy(dir.resolve("energy.yml"),new PortalEnergy.Rules(true,100,0,1,1,0),
+                Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        UUID id = UUID.randomUUID();
+        energy.take(id,80,0);
+        assertFalse(energy.replace(id,30,51,0));
+        assertEquals(20,energy.current(id,0));
+        assertTrue(energy.replace(id,30,50,0));
+        assertEquals(0,energy.current(id,0));
+    }
+
     @Test
     void gateFormsInTheWallAhead() {
         // player at 0/64/0 looking south (+z), wall at z = 2

@@ -12,6 +12,8 @@ final class PortalPanel {
 
     @FunctionalInterface interface Text { String get(String key, Object... args); }
     interface Actions {
+        default String zone() { return java.time.ZoneId.systemDefault().toString(); }
+        default boolean visible(String feature) { return true; }
         Result choose(Player player, String scope, String value);
         Result change(Player player, String portal, String setting, Object value);
         void leave(Player player, String portal, String action);
@@ -47,7 +49,13 @@ final class PortalPanel {
         if (o.selected() != null) detail.child(detail(t, o, actions));
         else detail.child(Ui.text(t.get("menu.empty")));
         Panel panel = Panel.page(t.get("menu.entry")).subtitle(t.get("menu.title", "page", o.page() + 1, "pages", o.pages()))
-                .icon(Ui.item(Material.ENDER_EYE)).size(Panel.Size.LARGE).child(Ui.row().gap(8).children(list, detail));
+                .icon(Ui.item(Material.ENDER_EYE)).size(Panel.Size.LARGE);
+        Ui.Box browser = Ui.col().gap(6).grow(2).child(list);
+        browser.child(Ui.button("open-hub").label(t.get("qol.hub"))
+                .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "hub")); return Result.ok(); }));
+        if (actions.visible("trips")) browser.child(Ui.button("open-trips").label(t.get("qol.trips"))
+                .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "trips")); return Result.ok(); }));
+        panel.child(Ui.row().gap(8).children(browser, detail));
         if (o.page() > 0) panel.footer(pageButton(t, actions, "previous", "page", o.page() - 1));
         if (o.page() + 1 < o.pages()) panel.footer(pageButton(t, actions, "next", "page", o.page() + 1));
         if (o.create()) panel.footer(Ui.button("create").label(t.get("menu.create")).icon(Ui.item(Material.NETHER_STAR)).primary()
@@ -77,18 +85,23 @@ final class PortalPanel {
         Ui.Tabs tabs = Ui.tabs("portal-tabs").tab("details", t.get("panel.details"), summary);
         if (!r.editable()) return tabs;
         // 1.25.0: the settings of a portal are a list on Vystorm Screens (Core 0.66.0): name left, value right.
-        summary.children(
-                Ui.section(t.get("panel.setting.title")).list().id("settings").children(
-                        Ui.toggle("public", t.get("panel.setting.public")).description(t.get("panel.setting.public-desc")).value(p.publicAccess())
-                                .onChange((a, value) -> refresh(a, actions.change(a.player(), id, "access", value))),
-                        Ui.toggle("paused", t.get("panel.setting.paused")).description(t.get("panel.setting.paused-desc")).value(p.paused())
-                                .onChange((a, value) -> refresh(a, actions.change(a.player(), id, "paused", value))),
-                        Ui.number("warmup", t.get("panel.setting.warmup")).tooltip(t.get("panel.setting.warmup-desc"))
-                                .range(0, 200, 10).value(p.warmupTicks()).decimals(0)
-                                .onChange((a, value) -> refresh(a, actions.change(a.player(), id, "warmup", value)))),
-                Ui.button("delete").label(t.get("menu.delete")).icon(Ui.item(Material.LAVA_BUCKET)).danger()
-                        .confirm(t.get("menu.delete"), t.get("panel.delete-confirm", "name", id))
-                        .onClick(a -> refresh(a, actions.change(a.player(), id, "delete", ""))));
+        Ui.Section settings = Ui.section(t.get("panel.setting.title")).list().id("settings")
+                .child(Ui.toggle("public", t.get("panel.setting.public")).description(t.get("panel.setting.public-desc")).value(p.publicAccess())
+                        .onChange((a, value) -> refresh(a, actions.change(a.player(), id, "access", value))));
+        if (actions.visible("maintenance")) settings.child(Ui.toggle("paused", t.get("panel.setting.paused")).description(t.get("panel.setting.paused-desc")).value(p.paused())
+                .onChange((a, value) -> refresh(a, actions.change(a.player(), id, "paused", value))));
+        settings.child(Ui.number("warmup", t.get("panel.setting.warmup")).tooltip(t.get("panel.setting.warmup-desc"))
+                .range(0, 200, 10).value(p.warmupTicks()).decimals(0)
+                .onChange((a, value) -> refresh(a, actions.change(a.player(), id, "warmup", value))));
+        summary.child(settings);
+
+        Ui.Box controls = Ui.col().gap(6).child(Ui.input("rename", t.get("qol.rename")).maxLength(40)
+                .onChange((a, name) -> refresh(a, actions.change(a.player(), id, "rename", name))));
+        if (actions.visible("trust")) controls.child(Ui.button("trusted").label(t.get("qol.trusted"))
+                .onClick(a -> { a.closeAndThen(v -> actions.leave(v, id, "trusted")); return Result.ok(); }));
+        controls.child(Ui.button("delete").label(t.get("menu.delete")).icon(Ui.item(Material.LAVA_BUCKET)).danger()
+                .onClick(a -> { a.closeAndThen(v -> actions.leave(v, id, "delete")); return Result.ok(); }));
+        tabs.tab("edit", t.get("panel.setting.title"), controls);
 
         Ui.Box links = Ui.col().gap(6).child(Ui.list("targets").empty(t.get("menu.empty"))
                 .items(o.targets(), target -> Ui.listItem(target.portal().id(), target.portal().id()).icon(Ui.item(icon(target.portal())))
@@ -99,8 +112,7 @@ final class PortalPanel {
         if (o.targetPage() + 1 < o.targetPages()) navigation.child(pageButton(t, actions, "next", "target-page", o.targetPage() + 1));
         links.children(Ui.text(t.get("menu.link-title", "page", o.targetPage() + 1, "pages", o.targetPages())), navigation);
         if (o.target() != null) links.child(Ui.button("link").label(t.get("menu.link")).icon(Ui.item(Material.LEAD)).primary()
-                .confirm(t.get("menu.link"), t.get("panel.link-confirm", "name", id, "target", o.target()))
-                .onClick(a -> refresh(a, actions.change(a.player(), id, "link", o.target()))));
+                .onClick(a->{a.closeAndThen(v->actions.leave(v,id,"link/"+o.target()));return Result.ok();}));
         if (p.target() != null) links.child(Ui.button("unlink").label(t.get("menu.unlink")).icon(Ui.item(Material.SHEARS))
                 .confirm(t.get("menu.unlink"), t.get("panel.unlink-confirm", "name", id))
                 .onClick(a -> refresh(a, actions.change(a.player(), id, "unlink", ""))));
@@ -115,6 +127,7 @@ final class PortalPanel {
                     Ui.button("preview").label(t.get("style.preview")).icon(Ui.item(Material.SPYGLASS))
                             .onClick(a -> { a.closeAndThen(v -> actions.leave(v, id, "preview")); return Result.ok(); })));
         }
+        if(!actions.visible("hours")) return tabs;
         PortalHours.Schedule s = r.hours() == null ? PortalHours.Schedule.DEFAULT : r.hours();
         Ui.Section hours = Ui.section(t.get("hours.menu")).list().id("hours-settings")
                 .child(Ui.toggle("always", t.get("hours.always")).description(t.get("panel.setting.always-desc")).value(r.hours() == null)
@@ -131,9 +144,9 @@ final class PortalPanel {
         return tabs.tab("hours", t.get("hours.menu"), Ui.col().gap(6).child(hours));
     }
 
-    private static Ui.NumberField time(Text t, Actions actions, String id, String key, int minute) {
-        return Ui.number("time-" + key, t.get("hours." + key, "time", PortalHours.clock(minute)))
-                .range(0, 1439, 1).value(minute).decimals(0).tooltip(t.get("panel.minutes"))
+    private static Ui.Input time(Text t, Actions actions, String id, String key, int minute) {
+        return Ui.input("time-" + key, t.get("hours." + key, "time", PortalHours.clock(minute)) + " (" + actions.zone() + ")")
+                .value(PortalHours.clock(minute)).maxLength(5).placeholder("HH:mm").tooltip("HH:mm (" + actions.zone() + ")")
                 .onChange((a, value) -> refresh(a, actions.change(a.player(), id, "time-" + key, value)));
     }
     private static Ui.Select style(Text t, Actions actions, String id, String key, String value, List<String> choices) {

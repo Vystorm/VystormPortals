@@ -16,6 +16,11 @@ import java.util.concurrent.ConcurrentHashMap;
 final class TestCore {
     private TestCore() {}
 
+    static PortalsPlugin mode(org.mockito.stubbing.Answer<?> defaults) {
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        return mock(PortalsPlugin.class, org.mockito.Mockito.withSettings().useConstructor(owner).defaultAnswer(defaults));
+    }
+
     static API api() {
         Map<Method, Object> managers = new ConcurrentHashMap<>();
         return mock(API.class, invocation -> {

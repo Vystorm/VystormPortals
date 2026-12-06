@@ -67,6 +67,57 @@ class PortalMaintenanceTest {
         assertFalse(plugin.portals().get("renamed").paused());
     }
 
+    @Test void replacingLinksAndDeletingRequireApprovalOfTheNamedPortals() throws Exception {
+        Portal a=portal("a","b"), b=portal("b","a"), c=portal("c","d"), d=portal("d","c");
+        Map<String,Portal> original=Map.of("a",a,"b",b,"c",c,"d",d);
+        PortalsPlugin plugin=plugin(original);
+        set(plugin,"lang",PortalPanelTest.lang());
+        Player player=player(owner,true,false);
+        when(player.locale()).thenReturn(Locale.US);
+        var yes=org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        doNothing().when(plugin).confirm(eq(player),anyString(),anyString(),any(),any());
+        plugin.run(player,"link","a","c");
+        verify(plugin).confirm(eq(player),eq("menu.link"),argThat(text->text.contains("b") && text.contains("d")),yes.capture(),any());
+        assertEquals(original,plugin.portals());
+        yes.getValue().run();
+        assertEquals("c",plugin.portals().get("a").target());
+        plugin.run(player,"delete","a");
+        verify(plugin).confirm(eq(player),eq("menu.delete"),contains("c"),yes.capture(),any());
+        assertTrue(plugin.portals().containsKey("a"));
+        yes.getValue().run();
+        assertFalse(plugin.portals().containsKey("a"));
+        assertNull(plugin.portals().get("c").target());
+    }
+
+    @Test void rootOpensMenuForEligiblePlayersAndFallsBackToList() throws Exception {
+        var plugin=plugin(Map.of());
+        var chest=mock(PortalMenu.class);
+        set(plugin,"menu",chest);
+        doReturn(true).when(plugin).isEnabled();
+        var viewer=player(owner,false,false);
+        doNothing().when(plugin).say(any(),anyString(),any(Object[].class));
+        plugin.run(viewer);
+        verify(plugin).say(viewer,"list",List.of());
+        when(viewer.hasPermission("vystormportals.menu")).thenReturn(true);
+        plugin.run(viewer);
+        verify(chest).open(viewer);
+        plugin.run(viewer,"list");
+        verify(plugin,times(2)).say(viewer,"list",List.of());
+    }
+
+    @Test void flatPermissionOnlyManagesOwnFlatPortals() throws Exception {
+        var flat = new Portal("flat",owner,portal("base",null).frame(),null,true,0,Set.of(),false,Portal.Shape.FLOOR);
+        var upright = portal("gate",null);
+        var plugin = plugin(Map.of("flat",flat,"gate",upright));
+        var player = player(owner,false,false);
+        when(player.hasPermission("vystormportals.flat")).thenReturn(true);
+        assertTrue(plugin.canEdit(player,flat));
+        assertFalse(plugin.canEdit(player,upright));
+        assertFalse(plugin.canEdit(player(UUID.randomUUID(),false,false),flat));
+        plugin.run(player,"access","flat","private");
+        assertFalse(plugin.portals().get("flat").publicAccess());
+    }
+
     @Test void onlyEditorsCanPauseAndFailedSaveKeepsRuntimeState() throws Exception {
         Portal a=portal("a",null);
         PortalsPlugin plugin=plugin(Map.of("a",a));
@@ -197,7 +248,7 @@ class PortalMaintenanceTest {
     }
 
     private PortalsPlugin plugin(Map<String,Portal> portals) throws Exception {
-        PortalsPlugin plugin=mock(PortalsPlugin.class,CALLS_REAL_METHODS);
+        PortalsPlugin plugin=TestCore.mode(CALLS_REAL_METHODS);
         plugin.flags = PortalFlags.NONE;
         doReturn(new YamlConfiguration()).when(plugin).getConfig();
         doReturn(Logger.getLogger("maintenance-test")).when(plugin).getLogger();

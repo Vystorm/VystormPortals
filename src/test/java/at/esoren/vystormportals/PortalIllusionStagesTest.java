@@ -44,9 +44,9 @@ class PortalIllusionStagesTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        portals = mock(PortalsPlugin.class, CALLS_REAL_METHODS);
-        doReturn("VystormPortals").when(portals).getName();
-        doReturn(true).when(portals).isEnabled();
+        portals = TestCore.mode(CALLS_REAL_METHODS);
+        doReturn("VystormPortals").when(portals.owner).getName();
+        doReturn(true).when(portals.owner).isEnabled();
         NativeEndViews endViews = mock(NativeEndViews.class);
         when(endViews.covers(eq(viewer), any())).thenAnswer(call -> call.<BlockPosition>getArgument(1).equals(new BlockPosition(3, 70, 3)));
         set("views", new HashMap<>());

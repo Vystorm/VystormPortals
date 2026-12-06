@@ -16,12 +16,11 @@ import org.bukkit.inventory.Inventory;
  * which of their portals the target may use, through the same code as {@code /vportal trust|untrust NAME PLAYER}.
  */
 final class TrustMenuEntries {
-    static final int MAX_SHOWN=45;
     private TrustMenuEntries() {}
 
-    /** The viewer's own portals by name, at most one chest page. */
+    /** The viewer's own portals by name, including every chest page. */
     static List<Portal> own(Collection<Portal> portals,UUID viewer) {
-        return portals.stream().filter(p->p.owner().equals(viewer)).sorted(Comparator.comparing(Portal::id)).limit(MAX_SHOWN).toList();
+        return portals.stream().filter(p->p.owner().equals(viewer)).sorted(Comparator.comparing(Portal::id)).toList();
     }
     static long trustedOn(Collection<Portal> portals,UUID viewer,UUID target) {
         return own(portals,viewer).stream().filter(p->p.trusted().contains(target)).count();
@@ -33,7 +32,7 @@ final class TrustMenuEntries {
     }
 
     static void register(PortalsPlugin plugin,Lang lang) {
-        plugin.core().gui().playerMenu().register(plugin,PlayerMenuEntry.builder("portal-access")
+        plugin.core().gui().playerMenu().register(plugin.owner,PlayerMenuEntry.builder("portal-access")
                 .priority(130)
                 .visibleWhen((viewer,target)->visible(plugin,viewer,target))
                 .icon((viewer,target)->MenuItems.item(plugin.core().compat().platform(),lang,viewer,Material.ENDER_EYE,"trust-menu.entry","trust-menu.entry-lore",
@@ -44,33 +43,44 @@ final class TrustMenuEntries {
     }
 
     static void picker(PortalsPlugin plugin,Lang lang,Player viewer,Player target) {
+        picker(plugin,lang,viewer,target,0);
+    }
+    private static void picker(PortalsPlugin plugin,Lang lang,Player viewer,Player target,int wanted) {
         if(!target.isOnline() || !visible(plugin,viewer,target)) {viewer.closeInventory();return;}
         List<Portal> portals=own(plugin.portals().values(),viewer.getUniqueId());
+        int page=PortalMenu.page(wanted,portals.size());
+        boolean previous=page>0, next=page+1<PortalMenu.pages(portals.size());
         Map<Integer,String> slots=new HashMap<>();
-        Inventory inventory=plugin.core().gui().createInventory(plugin,null,viewer.getUniqueId(),54,
+        Inventory inventory=plugin.core().gui().createInventory(plugin.owner,null,viewer.getUniqueId(),54,
                 lang.text(viewer,"trust-menu.title","player",target.getName()),new GuiCallbacks() {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
                         int slot=event.getRawSlot();
-                        if(slot==49) {plugin.getServer().getScheduler().runTask(plugin,()->viewer.closeInventory());return;}
+                        if(slot==49) {plugin.getServer().getScheduler().runTask(plugin.owner,()->viewer.closeInventory());return;}
+                        if(slot==45 && previous || slot==53 && next) {
+                            plugin.getServer().getScheduler().runTask(plugin.owner,()->picker(plugin,lang,viewer,target,page+(slot==45?-1:1)));
+                            return;
+                        }
                         String id=slots.get(slot);
                         if(id==null) return;
-                        plugin.getServer().getScheduler().runTask(plugin,()->{
+                        plugin.getServer().getScheduler().runTask(plugin.owner,()->{
                             Portal portal=plugin.portals().get(id);
-                            if(portal==null || !viewer.isOnline()) return;
+                            if(portal==null || !viewer.isOnline() || !target.isOnline() || !visible(plugin,viewer,target)) return;
                             plugin.run(viewer,portal.trusted().contains(target.getUniqueId())?"untrust":"trust",id,target.getName());
-                            picker(plugin,lang,viewer,target);
+                            picker(plugin,lang,viewer,target,page);
                         });
                     }
                 });
-        for(int i=0;i<portals.size();i++) {
-            Portal portal=portals.get(i);
+        for(int i=0;i<PortalMenu.PAGE_SIZE && page*PortalMenu.PAGE_SIZE+i<portals.size();i++) {
+            Portal portal=portals.get(page*PortalMenu.PAGE_SIZE+i);
             boolean trusted=portal.trusted().contains(target.getUniqueId());
             inventory.setItem(i,MenuItems.item(plugin.core().compat().platform(),lang,viewer,trusted?Material.LIME_DYE:Material.GRAY_DYE,
                     trusted?"trust-menu.trusted":"trust-menu.not-trusted",trusted?"trust-menu.trusted-lore":"trust-menu.not-trusted-lore",
                     "name",portal.id(),"player",target.getName(),"access",lang.plain(viewer,portal.publicAccess()?"menu.public":"menu.private")));
             slots.put(i,portal.id());
         }
+        if(previous) inventory.setItem(45,MenuItems.item(plugin.core().compat().platform(),lang,viewer,Material.ARROW,"menu.previous",null));
+        if(next) inventory.setItem(53,MenuItems.item(plugin.core().compat().platform(),lang,viewer,Material.ARROW,"menu.next",null));
         inventory.setItem(49,MenuItems.item(plugin.core().compat().platform(),lang,viewer,Material.BARRIER,"menu.close",null));
         viewer.openInventory(inventory);
     }

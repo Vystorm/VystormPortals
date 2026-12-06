@@ -88,6 +88,15 @@ final class PortalEnergy {
         return true;
     }
 
+    boolean replace(UUID player, double credit, double price, long now) {
+        if (credit == 0 && price == 0) return true;
+        double available = Math.min(rules.max(),current(player,now) + credit);
+        if (available + 1e-9 < price) return false;
+        saved.put(player,new Saved(available - price,now));
+        dirty = true;
+        return true;
+    }
+
     /** Gives back {@code amount} (a gate nobody used). */
     void refund(UUID player, double amount, long now) throws IOException {
         saved.put(player, new Saved(Math.min(rules.max(), current(player, now) + amount), now));

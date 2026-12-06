@@ -59,6 +59,8 @@ final class PortalMenu {
                 actions.put(52,click->{player.closeInventory();plugin.run(player,"door");});
             }
         }
+        button(inventory,actions,49,player,Material.COMPASS,"qol.hub",()->player.performCommand("vmenu"));
+        if(plugin.tripsAvailable(player)) button(inventory,actions,48,player,Material.MAP,"qol.trips",()->trips(player));
         TravelMenu travel=plugin.travelMenu();
         if(travel!=null && travel.access(player)) {   // 1.27.0: homes and warps
             inventory.setItem(47,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.RED_BED,"travel.menu-item","travel.menu-item-lore"));
@@ -95,9 +97,13 @@ final class PortalMenu {
         inventory.setItem(22,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.ARROW,"menu.back",null));
         actions.put(22,c->overview(player,0));
         if(plugin.canEdit(player,portal)) {
-            inventory.setItem(15,MenuItems.item(plugin.core().compat().platform(),lang,player,portal.paused()?Material.REDSTONE_TORCH:Material.LEVER,
-                    portal.paused()?"menu.resume":"menu.pause","menu.pause-lore"));
-            actions.put(15,c->change(player,id,portal.paused()?"resume":"pause",id));
+            if(PortalSwitches.maintenance(plugin.getConfig())) {
+                inventory.setItem(15,MenuItems.item(plugin.core().compat().platform(),lang,player,portal.paused()?Material.REDSTONE_TORCH:Material.LEVER,
+                        portal.paused()?"menu.resume":"menu.pause","menu.pause-lore"));
+                actions.put(15,c->change(player,id,portal.paused()?"resume":"pause",id));
+            }
+            button(inventory,actions,18,player,Material.NAME_TAG,"qol.rename",()->rename(player,id));
+            if(plugin.trust().enabled()) button(inventory,actions,19,player,Material.PLAYER_HEAD,"qol.trusted",()->trusted(player,id,0));
             boolean open=portal.publicAccess();
             inventory.setItem(10,MenuItems.item(plugin.core().compat().platform(),lang,player,open?Material.LIME_DYE:Material.GRAY_DYE,open?"menu.access-public":"menu.access-private","menu.access-lore"));
             actions.put(10,c->change(player,id,"access",id,open?"private":"public"));
@@ -110,7 +116,7 @@ final class PortalMenu {
             inventory.setItem(13,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.CLOCK,"menu.warmup","menu.warmup-lore","ticks",portal.warmupTicks(),
                     "seconds",portal.warmupTicks()/20.0));
             actions.put(13,c->change(player,id,"warmup",id,Integer.toString(warmupStep(portal.warmupTicks(),c.isRightClick(),c.isShiftClick()))));
-            if(plugin.hours()!=null) {
+            if(plugin.hours()!=null && PortalSwitches.on(plugin.getConfig(),"opening-hours.enabled")) {
                 String summary=plugin.hours().of(id).map(s->hoursSummary(player,s)).orElse(lang.plain(player,"hours.always"));
                 inventory.setItem(9,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.DAYLIGHT_DETECTOR,"hours.menu","hours.menu-lore","hours",summary));
                 actions.put(9,c->hours(player,id));
@@ -122,7 +128,7 @@ final class PortalMenu {
             inventory.setItem(16,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.LAVA_BUCKET,"menu.delete","menu.delete-lore"));
             actions.put(16,c->{
                 if(!c.isShiftClick()) {lang.send(player,"menu.delete-hint","name",id);return;}
-                plugin.run(player,"delete",id);overview(player,0);
+                plugin.run(player,"delete",id);
             });
         }
         player.openInventory(inventory);
@@ -159,7 +165,7 @@ final class PortalMenu {
     /** Opening hours page: day toggles, open and close time (left +1 h, right −1 h, shift ±15 min), always open. */
     private void hours(Player player,String id) {
         Portal portal=plugin.portals().get(id);
-        if(portal==null || !plugin.canEdit(player,portal) || plugin.hours()==null) {overview(player,0);return;}
+        if(portal==null || !plugin.canEdit(player,portal) || plugin.hours()==null || !PortalSwitches.on(plugin.getConfig(),"opening-hours.enabled")) {overview(player,0);return;}
         Optional<PortalHours.Schedule> current=plugin.hours().of(id);
         PortalHours.Schedule s=current.orElse(PortalHours.Schedule.DEFAULT);
         Map<Integer,Consumer<ClickType>> actions=new HashMap<>();
@@ -185,7 +191,7 @@ final class PortalMenu {
 
     private void setHours(Player player,String id,PortalHours.Schedule schedule) {
         Portal portal=plugin.portals().get(id);
-        if(portal==null || !plugin.canEdit(player,portal)) {overview(player,0);return;}
+        if(portal==null || !plugin.canEdit(player,portal) || !PortalSwitches.on(plugin.getConfig(),"opening-hours.enabled")) {overview(player,0);return;}
         try { plugin.hours().set(id,schedule); }
         catch(java.io.IOException failure) { lang.send(player,"hours.save-failed"); plugin.getLogger().warning("hours.yml not saved: "+failure); }
         hours(player,id);
@@ -216,7 +222,7 @@ final class PortalMenu {
         List<Portal> targets=ordered(plugin.portals().values(),player.getUniqueId(),p->!p.id().equals(id) && plugin.canEdit(player,p));
         Map<Integer,Consumer<ClickType>> actions=new HashMap<>();
         Inventory inventory=list(player,"menu.link-title",targets,wanted,p->icon(player,p,"menu.link-target-lore"),
-                p->change(player,id,"link",id,p.id()),(viewer,page)->linkPicker(viewer,id,page),actions);
+                p->plugin.run(player,"link",id,p.id()),(viewer,page)->linkPicker(viewer,id,page),actions);
         inventory.setItem(47,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.ARROW,"menu.back",null));
         actions.put(47,c->detail(player,id));
         player.openInventory(inventory);
@@ -242,12 +248,156 @@ final class PortalMenu {
         plugin.core().particle().visuals().particles(player,Particle.END_ROD,PortalShapes.outline(plugin.core().particle().paths(),portal,12),null);
     }
 
+    private void button(Inventory inv, Map<Integer,Consumer<ClickType>> actions, int slot, Player player, Material icon, String key, Runnable action, Object... args) {
+        inv.setItem(slot,MenuItems.item(plugin.core().compat().platform(),lang,player,icon,key,null,args));
+        actions.put(slot,click->action.run());
+    }
+
+    record Choice(String label,Material icon,Runnable action) {}
+    private void choices(Player player,String title,List<Choice> choices,int wanted, Runnable back) {
+        if(plugin.openChoices(player,title,choices,wanted,back)) return;
+        chestChoices(player,title,choices,wanted,back);
+    }
+
+    void chestChoices(Player player,String title,List<Choice> choices,int wanted,Runnable back) {
+        int page=page(wanted,choices.size());
+        Map<Integer,Consumer<ClickType>> actions=new HashMap<>();
+        Inventory inv=inventory(player,54,title,actions);
+        for(int i=0;i<PAGE_SIZE && page*PAGE_SIZE+i<choices.size();i++) {
+            Choice choice=choices.get(page*PAGE_SIZE+i);
+            button(inv,actions,i,player,choice.icon(),"menu.portal",choice.action(),"name",choice.label());
+        }
+        if(page>0) button(inv,actions,45,player,Material.ARROW,"menu.previous",()->chestChoices(player,title,choices,page-1,back));
+        if(page+1<pages(choices.size())) button(inv,actions,53,player,Material.ARROW,"menu.next",()->chestChoices(player,title,choices,page+1,back));
+        button(inv,actions,49,player,Material.ARROW,"menu.back",back);
+        player.openInventory(inv);
+    }
+
+    void worlds(Player player, org.bukkit.World source) {
+        if (!player.hasPermission("vystormportals.admin")) return;
+        List<Choice> rows = new ArrayList<>();
+        for (org.bukkit.World world : plugin.getServer().getWorlds()) {
+            String key = switch (world.getEnvironment()) {
+                case NORMAL -> "overworld"; case NETHER -> "nether"; case THE_END -> "end"; default -> null;
+            };
+            if (key == null || source != null && (world.getEnvironment() == source.getEnvironment()
+                    || source.getEnvironment() != org.bukkit.World.Environment.NORMAL && !key.equals("overworld"))) continue;
+            rows.add(new Choice(world.getName(),Material.COMPASS,() -> {
+                if (source == null) worlds(player,world);
+                else if (player.hasPermission("vystormportals.admin")) {
+                    var path = plugin.getDataFolder().toPath().resolve("config.yml");
+                    try {
+                        var yaml = new org.bukkit.configuration.file.YamlConfiguration();
+                        yaml.load(path.toFile());
+                        yaml.set("world-links." + source.getUID() + "." + key,world.getName());
+                        plugin.core().data().files().write(path,yaml);
+                        plugin.reloadSettings();
+                        player.sendMessage(source.getName() + " → " + world.getName());
+                    } catch (Exception failure) { plugin.say(player,"failed"); plugin.getLogger().warning("Cannot save world mapping: " + failure); }
+                }
+            }));
+        }
+        choices(player, source == null ? "🌐 →" : source.getName() + " →",rows,0,() -> open(player));
+    }
+
+    void trusted(Player player,String id,int page) {
+        Portal portal=plugin.portals().get(id);
+        if(portal==null || !plugin.canEdit(player,portal) || !plugin.trust().enabled()) return;
+        List<Choice> rows=new ArrayList<>();
+        rows.add(new Choice(lang.plain(player,"qol.add"),Material.PLAYER_HEAD,()->{
+            List<Choice> candidates=plugin.getServer().getOnlinePlayers().stream()
+                    .filter(p->!p.getUniqueId().equals(portal.owner()) && !portal.trusted().contains(p.getUniqueId()))
+                    .sorted(Comparator.comparing(Player::getName)).map(p->new Choice(p.getName(),Material.PLAYER_HEAD,()->{
+                        plugin.run(player,"trust",id,p.getName());trusted(player,id,0);
+                    })).toList();
+            choices(player,lang.plain(player,"qol.add"),candidates,0,()->trusted(player,id,0));
+        }));
+        portal.trusted().stream().sorted(Comparator.comparing(plugin::playerName)).forEach(uuid->rows.add(
+                new Choice(lang.plain(player,"qol.revoke","name",plugin.playerName(uuid)),Material.SHEARS,()->{
+                    plugin.run(player,"untrust",id,uuid.toString());trusted(player,id,page);
+                })));
+        choices(player,lang.plain(player,"qol.trusted"),rows,page,()->detail(player,id));
+    }
+
+    void trips(Player player) {
+        if(!plugin.tripsAvailable(player)) return;
+        List<Choice> rows=new ArrayList<>();
+        rows.add(new Choice(lang.plain(player,"qol.new-trip"),Material.WRITABLE_BOOK,()->stops(player,List.of())));
+        for(PortalTrip trip:plugin.trips().saved(player))
+            rows.add(new Choice(trip.id(),Material.MAP,()->route(player,trip)));
+        rows.add(new Choice(lang.plain(player,"qol.cancel"),Material.BARRIER,()->tripCommand(player,"cancel")));
+        choices(player,lang.plain(player,"qol.trips"),rows,0,()->plugin.run(player,"menu"));
+    }
+
+    private void tripCommand(Player player,String args) {
+        if(plugin.tripsAvailable(player)) plugin.trips().command(player,args);
+    }
+
+    private void route(Player player,PortalTrip trip) {
+        if(!plugin.tripsAvailable(player)) return;
+        String preview=String.join(" → ",trip.stops());
+        List<Choice> rows=List.of(new Choice(preview,Material.MAP,()->tripCommand(player,"show "+trip.id())),
+                new Choice(lang.plain(player,"qol.start"),Material.COMPASS,()->{
+                    tripCommand(player,"start "+trip.id());
+                    if(plugin.trips().previewing(player,trip)) plugin.confirm(player,"qol.start",preview,()->{if(plugin.trips().previewing(player,trip)) tripCommand(player,"confirm");},()->tripCommand(player,"cancel"));
+                }),new Choice(lang.plain(player,"qol.delete-trip"),Material.LAVA_BUCKET,()->plugin.confirm(player,"qol.delete-trip",trip.id()+" · "+preview,()->{
+                    if(plugin.trips().saved(player).contains(trip)) tripCommand(player,"delete "+trip.id());
+                    trips(player);
+                },()->route(player,trip))));
+        choices(player,trip.id(),rows,0,()->trips(player));
+    }
+
+    private void stops(Player player,List<String> stops) {
+        if(!plugin.tripsAvailable(player)) return;
+        List<Choice> rows=new ArrayList<>();
+        if(stops.size()>=2) rows.add(new Choice(lang.plain(player,"qol.save"),Material.WRITABLE_BOOK,()->
+                prompt(player,"qol.new-trip","",name->{
+                    if(name.matches("[a-zA-Z0-9_-]{1,24}")) tripCommand(player,"save "+name+" "+String.join(" ",stops));
+                    else plugin.say(player,"trip-usage");
+                    trips(player);
+                },()->stops(player,stops))));
+        if(stops.size()<8) for(String id:plugin.trips().suggest(player,new String[]{"save","route",""})) {
+            if(!stops.contains(id)) rows.add(new Choice(id,Material.ENDER_EYE,()->{
+                List<String> next=new ArrayList<>(stops);next.add(id);stops(player,List.copyOf(next));
+            }));
+        }
+        choices(player,lang.plain(player,"qol.stops")+" "+String.join(" → ",stops),rows,0,
+                ()->{if(stops.isEmpty()) trips(player);else stops(player,stops.subList(0,stops.size()-1));});
+    }
+
+    private void prompt(Player player,String key,String value,Consumer<String> done,Runnable back) {
+        plugin.core().dialogs().prompt(plugin.owner,player,lang.ref(key),lang.ref(key),value,done,back,Player::isOnline);
+    }
+
+    void rename(Player player,String id) {
+        prompt(player,"qol.rename",id,name->{plugin.run(player,"rename",id,name.strip());overview(player,0);},()->detail(player,id));
+    }
+
     void create(Player player) {
+        if(plugin.creatingFlat(player)) create(player,3,3);
+        else dimensions(player,3,3);
+    }
+
+    private void dimensions(Player player,int width,int height) {
+        List<Choice> fields=new ArrayList<>();
+        for(boolean horizontal:List.of(true,false)) {
+            String label=lang.plain(player,horizontal?"qol.width":"qol.height","value",horizontal?width:height);
+            fields.add(new Choice(label,Material.REPEATER,()->{
+                List<Choice> sizes=java.util.stream.IntStream.rangeClosed(2,8).mapToObj(value->
+                        new Choice(Integer.toString(value),Material.REPEATER,()->dimensions(player,horizontal?value:width,horizontal?height:value))).toList();
+                choices(player,label,sizes,0,()->dimensions(player,width,height));
+            }));
+        }
+        fields.add(new Choice(lang.plain(player,"menu.create"),Material.NETHER_STAR,()->create(player,width,height)));
+        choices(player,lang.plain(player,"menu.create-title"),fields,0,()->plugin.run(player,"menu"));
+    }
+
+    private void create(Player player,int width,int height) {
         player.closeInventory();
         try {
             Vystorm.vystorm_core.compat.dialog.DialogInterface dialogs=plugin.core().dialogs();
-            dialogs.prompt(plugin,player,lang.ref("menu.create-title"),lang.ref("menu.create-question"),"",
-                    name->plugin.run(player,"create",name.strip().replace(' ','-')),()->{},Player::isOnline);
+            dialogs.prompt(plugin.owner,player,lang.ref("menu.create-title"),lang.ref("menu.create-question"),"",
+                    name->plugin.run(player,"create",name.strip().replace(' ','-'),Integer.toString(width),Integer.toString(height)),()->{},Player::isOnline);
         } catch(RuntimeException | LinkageError noDialogs) { lang.send(player,"menu.create-fallback"); }
     }
 
@@ -260,13 +410,13 @@ final class PortalMenu {
     }
 
     private Inventory inventory(Player player,int size,String title,Map<Integer,Consumer<ClickType>> actions) {
-        return plugin.core().gui().createInventory(plugin,null,player.getUniqueId(),size,title,new GuiCallbacks() {
+        return plugin.core().gui().createInventory(plugin.owner,null,player.getUniqueId(),size,title,new GuiCallbacks() {
             @Override public void click(InventoryClickEvent event) {
                 event.setCancelled(true);
                 if(event.getRawSlot()<0 || event.getRawSlot()>=size) return;
                 Consumer<ClickType> action=actions.get(event.getRawSlot());
                 ClickType click=event.getClick();
-                if(action!=null) plugin.getServer().getScheduler().runTask(plugin,()->{ if(player.isOnline()) action.accept(click); });
+                if(action!=null) plugin.getServer().getScheduler().runTask(plugin.owner,()->{ if(player.isOnline()) action.accept(click); });
             }
         });
     }

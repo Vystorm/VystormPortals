@@ -102,20 +102,51 @@ final class HuskHomesImport {
      * HuskHomes world (uuid text, name) to the loaded world's id, or null when it is not loaded here.
      */
     static Outcome apply(List<Row> rows, TravelPoints points, BiFunction<String, String, UUID> world) throws IOException {
+        return apply(rows, points, world, ignored -> {});
+    }
+    static Outcome apply(List<Row> rows, TravelPoints points, BiFunction<String,String,UUID> world,
+                         java.util.function.Consumer<String> report) throws IOException {
         Map<UUID, Map<String, TravelPoints.Point>> homes = new HashMap<>();
         Map<String, TravelPoints.Point> warps = new HashMap<>();
         int existing = 0, noWorld = 0;
-        for (Row row : rows) {
+        record Source(UUID owner, String key) {}
+        Map<Source,Row> first = new HashMap<>();
+        Set<Source> reserved = new HashSet<>();
+        for (Row row : rows) reserved.add(new Source(row.owner(),key(row.name())));
+        List<Row> ordered = rows.stream().sorted(Comparator.comparing((Row r) -> Objects.toString(r.name(),""))
+                .thenComparing(r -> Objects.toString(r.worldUuid(),"")).thenComparing(r -> Objects.toString(r.worldName(),""))
+                .thenComparingDouble(Row::x).thenComparingDouble(Row::y).thenComparingDouble(Row::z)).toList();
+        for (Row row : ordered) {
             UUID id = world.apply(row.worldUuid(), row.worldName());
-            if (id == null) { noWorld++; continue; }
             String key = key(row.name());
+            Source source = new Source(row.owner(),key);
+            Row previous = first.putIfAbsent(source,row);
+            if (previous != null && !(Objects.toString(previous.name(),"").equalsIgnoreCase(Objects.toString(row.name(),""))
+                    && Objects.equals(previous.worldName(),row.worldName()) && Objects.equals(previous.worldUuid(),row.worldUuid())
+                    && previous.x() == row.x() && previous.y() == row.y() && previous.z() == row.z())) {
+                String base = key;
+                for (int n = 2; ; n++) {
+                    String suffix = "-" + n;
+                    key = base.substring(0, Math.min(base.length(),32 - suffix.length())) + suffix;
+                    if (reserved.add(new Source(row.owner(),key))) break;
+                }
+            }
+            String label = (row.owner() == null ? "warp" : row.owner()) + " | " + row.name() + " | "
+                    + row.worldName() + " (" + row.worldUuid() + ") | " + key + " | ";
+            if (id == null) {
+                noWorld++;
+                report.accept(label + "Load this world and retry /vportal import huskhomes.");
+                continue;
+            }
             TravelPoints.Point point = new TravelPoints.Point(id, row.x(), row.y(), row.z(), row.yaw(), row.pitch());
+            int before = existing;
             if (row.owner() == null) {
                 if (points.warps().containsKey(key) || warps.putIfAbsent(key, point) != null) existing++;
             } else {
                 Map<String, TravelPoints.Point> mine = homes.computeIfAbsent(row.owner(), k -> new HashMap<>());
                 if (points.homes(row.owner()).containsKey(key) || mine.putIfAbsent(key, point) != null) existing++;
             }
+            report.accept(label + (existing == before ? "Imported." : "Existing entry kept. Rename the source to import it separately."));
         }
         int homeCount = homes.values().stream().mapToInt(Map::size).sum();
         if (homeCount > 0 || !warps.isEmpty()) points.addAll(homes, warps);

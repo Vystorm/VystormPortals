@@ -31,6 +31,24 @@ final class TripStore {
     private static String key(UUID owner,String id) { return owner + "/" + id; }
     PortalTrip get(UUID owner,String id) { return trips.get(key(owner,id)); }
     List<PortalTrip> all(UUID owner) { return trips.values().stream().filter(trip -> trip.owner().equals(owner)).toList(); }
+    int limit(UUID owner, String id) {
+        if (get(owner,id) != null) return 0;
+        if (all(owner).size() >= 16) return 16;
+        return trips.size() >= 256 ? 256 : 0;
+    }
+    Map<String,PortalTrip> renameStop(String old, String name) throws IOException {
+        Map<String,PortalTrip> before = trips;
+        Map<String,PortalTrip> next = new LinkedHashMap<>(trips);
+        next.replaceAll((key, trip) -> trip.stops().contains(old)
+                ? new PortalTrip(trip.id(), trip.owner(), trip.stops().stream().map(s -> s.equals(old) ? name : s).toList())
+                : trip);
+        if (next.equals(before)) return Map.of();
+        save(next);
+        return before;
+    }
+    void restoreStops(Map<String,PortalTrip> before) throws IOException {
+        if (!before.isEmpty()) save(before);
+    }
     void put(PortalTrip trip) throws IOException {
         Map<String,PortalTrip> next = new LinkedHashMap<>(trips); next.put(key(trip.owner(),trip.id()),trip);
         if (next.size() > 256 || next.values().stream().filter(t -> t.owner().equals(trip.owner())).count() > 16)

@@ -15,7 +15,7 @@ import org.mockito.MockedStatic;
 
 class PortalPanelsTest {
     @TempDir Path dir;
-    private final PortalsPlugin plugin = mock(PortalsPlugin.class);
+    private final PortalsPlugin plugin = TestCore.mode(RETURNS_DEFAULTS);
     private final Player player = mock(Player.class), target = mock(Player.class);
     private final PortalMenu chest = mock(PortalMenu.class);
     private final Panels api = mock(Panels.class);
@@ -28,7 +28,7 @@ class PortalPanelsTest {
     @BeforeEach void setup() throws Exception {
         when(plugin.core()).thenReturn(TestCore.api());
         staticPanels = mockStatic(Panels.class);
-        staticPanels.when(() -> Panels.of(plugin)).thenReturn(api);
+        staticPanels.when(() -> Panels.of(plugin.owner)).thenReturn(api);
         when(plugin.isEnabled()).thenReturn(true);
         when(plugin.getConfig()).thenReturn(new YamlConfiguration());
         when(plugin.getServer()).thenReturn(server);
@@ -53,6 +53,28 @@ class PortalPanelsTest {
         panels = new PortalPanels(plugin, PortalPanelTest.lang(), chest);
     }
     @AfterEach void cleanup() { staticPanels.close(); }
+
+    @Test void panelActionsRouteToTheirMenuOrCommandAndRespectDisabledControls() {
+        panels.leave(player,"","hub");
+        verify(player).performCommand("vmenu");
+        panels.leave(player,"","trips");
+        verify(chest).trips(player);
+        panels.leave(player,"market","trusted");
+        verify(chest).trusted(player,"market",0);
+        panels.leave(player,"market","delete");
+        verify(plugin).run(player,"delete","market");
+        panels.leave(player,"market","link/east");
+        verify(plugin).run(player,"link","market","east");
+        panels.change(player,"market","rename","north");
+        verify(plugin).run(player,"rename","market","north");
+        plugin.getConfig().set("opening-hours.enabled",false);
+        plugin.getConfig().set("maintenance.enabled",false);
+        var doc=PanelTesting.render(PortalPanel.panel((key,args)->key,panels.overview(player),panels));
+        assertNull(PanelTesting.find(doc,"paused"));
+        assertNull(PanelTesting.find(doc,"always"));
+        assertNotNull(PanelTesting.find(doc,"rename"));
+        assertNotNull(PanelTesting.find(doc,"open-hub"));
+    }
 
     @Test void givenPanelRegistration_whenFallbackRuns_thenOriginalChestOpensWithPermissionGuard() {
         panels.register(true);
@@ -107,6 +129,21 @@ class PortalPanelsTest {
         assertTrue(panels.change(player, "market", "always", true).success());
         assertTrue(plugin.hours().of("market").isEmpty());
     }
+    @Test void scheduleAcceptsClockTimesAndRejectsInvalidMinutes() throws Exception {
+        assertTrue(panels.change(player,"market","time-open","18:30").success());
+        assertFalse(panels.change(player,"market","time-open","18:65").success());
+        assertEquals(1110,plugin.hours().of("market").orElseThrow().open());
+    }
+    @Test void pausingFromSettingsRunsOneCommandImmediately() {
+        doAnswer(call -> {
+            portals.set(Map.of("market", portals.get().get("market").pause(true)));
+            return null;
+        }).when(plugin).run(player, "pause", "market");
+        assertTrue(panels.change(player, "market", "paused", true).success());
+        assertTrue(portals.get().get("market").paused());
+        verify(plugin).run(player, "pause", "market");
+    }
+
     @Test void givenFailedCommand_whenPanelActionRuns_thenResultIsAnError() {
         assertFalse(panels.change(player, "market", "delete", "").success());
         verify(plugin).run(player, "delete", "market");

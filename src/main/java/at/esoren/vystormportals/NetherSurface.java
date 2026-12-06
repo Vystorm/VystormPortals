@@ -13,6 +13,11 @@ import org.bukkit.block.data.Orientable;
 
 /** A real, loaded, rectangular vanilla Nether portal. Detection never loads chunks. */
 record NetherSurface(ViewFrame frame, Axis axis, Set<BlockPosition> cells) {
+    static final int MAX_INNER_SIZE = 21;
+
+    int width() { return (int) (frame.halfWidth() * 2); }
+    int height() { return (int) frame.height(); }
+
     static NetherSurface find(Location at, int radius) {
         World world = at.getWorld();
         NetherSurface nearest = null;
@@ -35,14 +40,14 @@ record NetherSurface(ViewFrame frame, Axis axis, Set<BlockPosition> cells) {
         if (axis == Axis.Y) return null;
         int dx = axis == Axis.X ? 1 : 0, dz = axis == Axis.Z ? 1 : 0;
         BlockPosition bottom = start;
-        for (int i = 0; i < 21 && portal(world, offset(bottom, 0, -1, 0), axis); i++) bottom = offset(bottom, 0, -1, 0);
+        for (int i = 0; i < MAX_INNER_SIZE && portal(world, offset(bottom, 0, -1, 0), axis); i++) bottom = offset(bottom, 0, -1, 0);
         if (portal(world, offset(bottom, 0, -1, 0), axis)) return null;
-        for (int i = 0; i < 21 && portal(world, offset(bottom, -dx, 0, -dz), axis); i++) bottom = offset(bottom, -dx, 0, -dz);
+        for (int i = 0; i < MAX_INNER_SIZE && portal(world, offset(bottom, -dx, 0, -dz), axis); i++) bottom = offset(bottom, -dx, 0, -dz);
         if (portal(world, offset(bottom, -dx, 0, -dz), axis)) return null;
         int width = 0, height = 0;
-        while (width <= 21 && portal(world, offset(bottom, width * dx, 0, width * dz), axis)) width++;
-        while (height <= 21 && portal(world, offset(bottom, 0, height, 0), axis)) height++;
-        if (width < 2 || width > 21 || height < 3 || height > 21) return null;
+        while (width <= MAX_INNER_SIZE && portal(world, offset(bottom, width * dx, 0, width * dz), axis)) width++;
+        while (height <= MAX_INNER_SIZE && portal(world, offset(bottom, 0, height, 0), axis)) height++;
+        if (width < 2 || width > MAX_INNER_SIZE || height < 3 || height > MAX_INNER_SIZE) return null;
         Set<BlockPosition> cells = new HashSet<>();
         for (int x = 0; x < width; x++) for (int y = 0; y < height; y++) {
             BlockPosition p = offset(bottom, x * dx, y, x * dz);

@@ -40,24 +40,24 @@ class BrokenFilesTest {
         Path file = folder.resolve("config.yml");
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
         byte[] before = Files.readAllBytes(file);
-        PortalsPlugin plugin = mock(PortalsPlugin.class, CALLS_REAL_METHODS);
+        PortalsPlugin plugin = TestCore.mode(CALLS_REAL_METHODS);
         YamlConfiguration lastGood = new YamlConfiguration();
         lastGood.set("menu.enabled", false);
-        doReturn(folder.toFile()).when(plugin).getDataFolder();
-        doReturn(logger()).when(plugin).getLogger();
+        doReturn(folder.toFile()).when(plugin.owner).getDataFolder();
+        doReturn(logger()).when(plugin.owner).getLogger();
         doReturn(lastGood).when(plugin).getConfig();
-        doNothing().when(plugin).reloadConfig();
-        doNothing().when(plugin).saveConfig();
+        doNothing().when(plugin.owner).reloadConfig();
+        doNothing().when(plugin.owner).saveConfig();
         plugin.reloadSettings();
-        verify(plugin, never()).reloadConfig();
-        verify(plugin, never()).saveConfig();
+        verify(plugin.owner, never()).reloadConfig();
+        verify(plugin.owner, never()).saveConfig();
         assertArrayEquals(before, Files.readAllBytes(file));
         List<LogRecord> severe = logged.stream().filter(r -> r.getLevel() == Level.SEVERE).toList();
         assertEquals(1, severe.size());
         assertTrue(severe.getFirst().getMessage().contains("line 4, column"), severe.getFirst().getMessage());
         // at start the same check runs; Bukkit then serves the jar defaults and nothing is written
         logged.clear();
-        assertNotNull(YamlCheck.readConfig(plugin, false));
+        assertNotNull(YamlCheck.readConfig(plugin.owner, false));
         assertArrayEquals(before, Files.readAllBytes(file));
     }
 
@@ -84,6 +84,21 @@ class BrokenFilesTest {
         Path file = folder.resolve("x.yml");
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
         assertTrue(YamlCheck.problem(file.toFile()).matches("line 4, column \\d+: .+"), YamlCheck.problem(file.toFile()));
+    }
+
+    @Test void restartUsesValidatedSettingsAndKeepsBrokenInput() throws Exception {
+        Path config = folder.resolve("config.yml");
+        Files.writeString(config, "menu:\n  enabled: false\n");
+        var plugin = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        when(plugin.getDataFolder()).thenReturn(folder.toFile());
+        when(plugin.getLogger()).thenReturn(logger());
+        var settings = new YamlConfiguration();
+        when(plugin.getConfig()).thenReturn(settings);
+        assertNull(YamlCheck.readConfig(plugin, false));
+        Files.writeString(config, BROKEN);
+        assertNull(YamlCheck.readConfig(plugin, false));
+        assertEquals(false, settings.get("menu.enabled"));
+        assertEquals(BROKEN, Files.readString(config));
     }
 
     private Path copy(String name) throws Exception {

@@ -1,4 +1,35 @@
-## 1.29.0 — not released yet
+## 1.31.1 — 2026-12-06
+
+- Flat portal builders can manage their own frames.
+- Flat and door portals go out like a Nether portal when their frame breaks, whether by hand, explosion, piston, fire or anything else. Putting the block back does not relight them. Light the frame again with flint and steel, or mark the door again, and the portal keeps its name and link. Water and lava no longer flow into a lit flat portal. Renaming a portal keeps its schedule, style and saved trip stops.
+- A broken manual portal file leaves independent travel available. Startup can recover validated settings without replacing the damaged configuration.
+- Gate upgrades, standing-room checks, private effects and energy messages now reflect the route the player can actually use. Players can choose a default home.
+- Trips support sightseeing pauses and retrying confirmation. Long itineraries have shorter previews, and zero warmup takes effect immediately.
+- Setup offers spawn-only travel, existing-destination previews and separate Nether and manual warmup settings. Admins can pair loaded worlds and enter opening hours as clock times.
+- HuskHomes import keeps distinct normalized names and writes a per-destination report.
+
+## 1.31.0 ? 2026-12-03
+
+- Open the Portals menu with `/vportal` or `/vportals`. The chat list is still available with `/vportal list`.
+- Build a trip by choosing stops in order, preview its route, and start, confirm, cancel or delete it from the menu.
+- Portal owners can choose upright dimensions, rename portals and revoke access for offline players. Portal access now lists every owned portal across pages. Disabled maintenance and opening-hours controls are hidden.
+- Replacing portal links, deleting a portal and overwriting a home or warp now ask for confirmation. Chest menus also confirm the XP price of upgrades and changes to spawn points.
+- `/homes` and `/warps` open the matching section, with a name filter and page buttons. Warp managers can complete every warp name with `/delwarp`. The Portals overview links back to `/vmenu`.
+- Portals can now run standalone. In Lite mode, sneak and right-click a framed lodestone compass to travel to its lodestone. Install Core 0.66.0+ for the full portal plugin.
+
+## 1.30.0 — 2026-12-02
+
+- Lighting a large Nether portal now prepares a counterpart with the same opening and orientation. Existing portals keep their size. If there is no safe space nearby for the larger frame, the plugin tries a safe spot for the usual 2 by 3 opening.
+- Turn off `nether-portals.match-size` in `/vadmin features` to use vanilla size for all new counterparts.
+
+## 1.29.1 — 2026-12-02
+
+- Return gates: only the player who opened a gate and those who came through it can walk back, so somebody standing at a warp or the spawn never ends up at another player's base. Both ends of a gate have the same size.
+- Animals follow you through gates and portals like hunting mobs: an animal that follows the food in your hand (within 10 blocks) and your own wolves, cats and parrots that are not sitting come through after you, also through private portals, without turning on you.
+- At warps and the spawn, mobs, animals and items that are standing there stay; only what came through goes back. Primed TNT and falling blocks never pass a gate, and the `entity-travel` switches (objects, projectiles, mobs, vehicles) now apply to gates too. A gate that carried something counts as used, so its energy is not given back. Gates close when a reload turns their switch off.
+- Fixed black blocks beside portals: a portal view placed every block that was even partly seen through the opening, so beside a free-standing frame whole columns of the dark shell showed next to the portal. Now a block is only shown when everything of it outside the opening lies behind the frame, a wall or the rim. The black rim around a portal view only fills air; a real frame (obsidian, a wall) keeps its look.
+
+## 1.29.0 — 2026-11-30
 
 - Walk back: every home, warp and spawn gate now has a second gate at the destination, right behind the spot where you arrive. Turn round and walk into it to go back while the gate is open; a home gate no longer closes when you use it. Opening a new gate closes your old one, so one home never has more than one open gate. Coming back costs no portal energy. `travel-gates.return: false` makes gates one-way as before.
 - Gates now take 5 seconds to form: the outline grows and the action bar counts down, then you can walk in. The gate stays open for `lifetime-seconds` after it has formed.

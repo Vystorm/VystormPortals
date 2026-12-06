@@ -28,6 +28,36 @@ final class GateCompany {
         return out;
     }
 
+    /**
+     * Who follows the player through a portal (1.29.0): the mobs that hunt him and the animals that follow him, that
+     * is animals within 10 blocks while he holds their food and his own tamed wolves, cats and parrots that are not
+     * sitting. Leashed animals are not in it (they come along with him at once).
+     */
+    static List<Mob> following(Player player, double range) {
+        List<Mob> out = new ArrayList<>();
+        for (Entity entity : player.getNearbyEntities(range, range, range)) {
+            if (!(entity instanceof Mob mob) || mob.isDead() || EntityTravel.kind(mob) == null || leashed(mob)) continue;
+            if (player.equals(mob.getTarget()) || follows(mob, player)) out.add(mob);
+        }
+        return out;
+    }
+
+    /** Whether this animal follows the player now: his pet that is not sitting, or he holds its food close by. */
+    static boolean follows(Mob mob, Player player) {
+        try {
+            if (mob instanceof org.bukkit.entity.Tameable tame && mob instanceof org.bukkit.entity.Sittable sit) {
+                return tame.isTamed() && tame.getOwner() != null && player.getUniqueId().equals(tame.getOwner().getUniqueId()) && !sit.isSitting();
+            }
+            if (!(mob instanceof org.bukkit.entity.Animals animal) || mob.getLocation().distanceSquared(player.getLocation()) > 10 * 10) return false;
+            org.bukkit.inventory.PlayerInventory hands = player.getInventory();
+            return food(animal, hands.getItemInMainHand()) || food(animal, hands.getItemInOffHand());
+        } catch (RuntimeException | LinkageError unknown) { return false; }
+    }
+
+    private static boolean food(org.bukkit.entity.Animals animal, org.bukkit.inventory.ItemStack item) {
+        return item != null && !item.getType().isAir() && animal.isBreedItem(item);
+    }
+
     /** Animals and other mobs within {@code range} blocks that this player holds on a lead. */
     static List<LivingEntity> leashed(Player player, double range) {
         List<LivingEntity> out = new ArrayList<>();

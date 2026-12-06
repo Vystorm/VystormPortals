@@ -13,7 +13,7 @@ import org.bukkit.inventory.Inventory;
 /**
  * The gate upgrades as a chest (1.29.0): {@code /vportal upgrades} and the middle slot of the homes and warps chest
  * open it. One item per track; its name carries what the player has, what the next level gives and the price,
- * because a chest shown as a Vystorm Screen shows names only. A click buys the next level. Clicks run one tick later
+ * because a chest shown as a Vystorm Screen shows names only. A click previews the price for confirmation. Clicks run one tick later
  * on the server thread, like the other chests.
  */
 final class UpgradeChest {
@@ -22,9 +22,22 @@ final class UpgradeChest {
 
     private UpgradeChest() {}
 
-    static void open(TravelMenu menu, Player player) { draw(menu, player, null); }
+    static void open(TravelMenu menu, Player player) { draw(menu, player); }
 
-    static void draw(TravelMenu menu, Player player, TravelGates.Msg status) {
+    static void confirm(TravelMenu menu,Player player,TravelMenu.Offer offer,Runnable back) {
+        PortalsPlugin plugin=menu.plugin();
+        String summary=menu.lang().plain(player,"travel.upgrade-"+offer.track().key,"now",offer.now(),"next",offer.next(),"cost",offer.cost());
+        plugin.confirm(player,"travel.upgrade-title",summary,()->{
+            TravelGates gates=plugin.travelGates();
+            if(TravelMenu.offers(gates,player).contains(offer)) {
+                TravelGates.Msg msg=gates.upgradeMsg(player,offer.track());
+                plugin.say(player,msg.key(),msg.args());
+            }
+            back.run();
+        },back);
+    }
+
+    private static void draw(TravelMenu menu, Player player) {
         PortalsPlugin plugin = menu.plugin();
         Lang lang = menu.lang();
         TravelGates gates = plugin.travelGates();
@@ -32,26 +45,22 @@ final class UpgradeChest {
         if (offers.isEmpty()) { player.closeInventory(); plugin.say(player, PortalSwitches.OFF); return; }
         var platform = plugin.core().compat().platform();
         Map<Integer, Runnable> actions = new HashMap<>();
-        Inventory inventory = plugin.core().gui().createInventory(plugin, null, player.getUniqueId(), 27,
+        Inventory inventory = plugin.core().gui().createInventory(plugin.owner, null, player.getUniqueId(), 27,
                 lang.text(player, "travel.upgrades-title"), new GuiCallbacks() {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
                         Runnable action = event.getRawSlot() < 0 || event.getRawSlot() >= 27 ? null : actions.get(event.getRawSlot());
-                        if (action != null) plugin.getServer().getScheduler().runTask(plugin, () -> { if (player.isOnline()) action.run(); });
+                        if (action != null) plugin.getServer().getScheduler().runTask(plugin.owner, () -> { if (player.isOnline()) action.run(); });
                     }
                 });
         inventory.setItem(LEVELS, MenuItems.item(platform, lang, player, Material.EXPERIENCE_BOTTLE, "travel.upgrades-levels", null, "levels", player.getLevel()));
         for (int i = 0; i < offers.size() && i < SLOTS.length; i++) {
             TravelMenu.Offer o = offers.get(i);
             String key = "travel.upgrade-" + o.track().key;
-            if (o.next() == null) inventory.setItem(SLOTS[i], MenuItems.item(platform, lang, player, TravelMenu.icon(o.track()), key + "-max", key + "-lore", "now", o.now()));
+            if (o.next() == null) inventory.setItem(SLOTS[o.track().ordinal()], MenuItems.item(platform, lang, player, TravelMenu.icon(o.track()), key + "-max", key + "-lore", "now", o.now()));
             else {
-                inventory.setItem(SLOTS[i], MenuItems.item(platform, lang, player, TravelMenu.icon(o.track()), key, key + "-lore", "now", o.now(), "next", o.next(), "cost", o.cost()));
-                actions.put(SLOTS[i], () -> {
-                    TravelGates.Msg msg = gates.upgradeMsg(player, o.track());
-                    plugin.say(player, msg.key(), msg.args());
-                    draw(menu, player, msg);
-                });
+                inventory.setItem(SLOTS[o.track().ordinal()], MenuItems.item(platform, lang, player, TravelMenu.icon(o.track()), key, key + "-lore", "now", o.now(), "next", o.next(), "cost", o.cost()));
+                actions.put(SLOTS[o.track().ordinal()], () -> confirm(menu,player,o,()->draw(menu,player)));
             }
         }
         inventory.setItem(BACK, MenuItems.item(platform, lang, player, Material.ARROW, "travel.upgrades-back", null));

@@ -32,12 +32,24 @@ errors:
   door-taken: "Essa porta já é o portal {0}."
   flat-taken: "Esse buraco já é o portal {0}."
   protected: "Você não pode construir aqui."
+area-blocked: "A regra de área {0} impede a partida aqui."
+warmup-moved: "Espera cancelada. Entre de novo e fique parado."
+view-busy: "Prévia ocupada. Aguarde sua vez."
+view-hint: "Este bloco é uma projeção. Saia da visão para alcançar o bloco real."
+trip-stop-hours: "A parada {0} está fechada. Verifique os horários."
+trip-stop-world: "Carregue o mundo da parada {0}."
+trip-stop-frame: "Verifique a porta ou a moldura na parada {0}."
+trip-stop-unavailable: "Confira a parada {0} e seu acesso."
+trip-paused: "Pausa em {0}. Volte aqui e use /vportal trip resume."
+trip-repeat: "Parada {0} repetida."
+trip-limit: "Limite de rotas atingido ({0})."
+trip-name: "Nome da rota: 1–24 caracteres entre a–z, 0–9, _ e -."
 trip-list: "<yellow>Seus itinerários: {0}"
 trip-saved: "<yellow>Itinerário {0} salvo."
 trip-deleted: "<yellow>Itinerário {0} excluído."
 trip-missing: "<yellow>Nenhum itinerário pessoal com esse nome."
 trip-unavailable: "<yellow>Um portal mudou, foi pausado ou perdeu o acesso. Viagem parada."
-trip-preview: "<yellow>Rota completa {0}: {1} paradas"
+trip-preview: "<yellow>{0} → {1}"
 trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}); espera {6}s"
 trip-confirm: "<yellow>Perto do primeiro portal, use /vportal trip confirm em até 30s. Afaste-se ou use /vportal trip cancel para cancelar."
 trip-expired: "<yellow>Prévia expirada. Use /vportal trip start NOME novamente."
@@ -47,13 +59,14 @@ trip-started: "<yellow>Viagem {0} iniciada. Fique parado entre as paradas."
 trip-cancelled: "<yellow>Viagem cancelada. Você permanece na posição atual."
 trip-timeout: "<yellow>Tempo esgotado; nenhum outro teleporte será tentado."
 trip-unsafe: "<yellow>A próxima saída não é segura. Viagem parada na posição atual."
-trip-arrived: "<yellow>Chegada a {0} ({1}/{2})."
-trip-complete: "<yellow>Viagem {0} concluída."
+trip-arrived: "<yellow>Chegada a {0} ({1}/{2}). → {3} s"
+trip-complete: "<yellow>Viagem {0} concluída. ({1})"
 trip-usage: "<yellow>/vportal trip save NOME A B [C...] | list | show NOME | start NOME | confirm | cancel | delete NOME"
 # Português (Brasil) — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
 nearby-title: '<gold>Portais acessíveis dentro 256 Bloqueios 10):'
 nearby-empty: <gray>Não há portais acessíveis em 256 quarteirões.
 nearby-entry: '<gray>{0}: {1} blocos → {2}'
+route-unavailable: "O portal {0} não tem uma conexão acessível."
 route-paused: <gold>Esta rota está pausada para manutenção.
 status-paused: <gold>Portal {0} está pausado.
 status-open: <green>Portal {0} está aberto (a outra extremidade também deve estar aberta).
@@ -167,8 +180,8 @@ menu:
   delete: <red>Apagar o portal
   delete-lore:
   - <gray>Remove o portal e suas ligações.
-  - <red>Shift-click para apagar
-  delete-hint: <red>Shift-clique no botão apagar para realmente remover {name}.
+  - "<red>Shift-clique para revisar"
+  delete-hint: "<red>Use Shift-clique para revisar a exclusão de {name}."
   locate: <aqua>Mostre-me onde
   locate-lore:
   - <gray>Esboça o portal e lhe diz
@@ -192,7 +205,7 @@ trust-menu:
   - <yellow>Clique para dar acesso
 commands:
   vportal:
-    description: 'Portais ligados: lista, menu, criação, link, acesso, aquecimento e jogadores de confiança'
+    description: "Abra os portais com /vportal ou /vportals. /vportal list mostra a lista no chat."
     aliases: []
     values:
       public: público
@@ -475,6 +488,7 @@ hours:
   closed: "<gold>🕒 {name} está fechado agora. Abre em {time}."
   bar-open: "<green>🕒 {name} está aberto · fecha em {time}"
   bar-closed: "<gold>🕒 {name} está fechado · abre em {time}"
+  bar-paused: "{name} está pausado."
   bar-always: "<green>🕒 {name} está aberto"
   bar-never: "<gray>🕒 {name} não tem dias abertos"
   day:
@@ -525,6 +539,11 @@ panel:
   trust-title: "Acesso aos portais"
   change-failed: "Não foi possível aplicar a alteração. Veja a mensagem no chat."
 gate:
+  unsafe-save: "Fique em um piso seguro com espaço livre acima e tente novamente."
+  entity-used: "{0} usou o portal. As {1} unidades de energia foram gastas."
+  one-way: "Viagem só de ida. Não há portal de retorno."
+  no-recharge: "Energia necessária {0}, disponível {1}. Recarga desativada."
+  opened-private: "O warp {0} está aberto para você por {1} s."
   disabled: "<red>Os portais de viagem estão desativados."
   import-started: "<gray>Lendo homes e warps do HuskHomes …"
   import-failed: "<red>Falha ao importar do HuskHomes: {0}"
@@ -567,6 +586,11 @@ gate:
 feature-off: "<red>Este recurso está desligado neste servidor."
 feature-needs: "<red>Isto precisa de “{0}” ({1}), que está desligado neste servidor."
 feature-names:
+  native-instant-travel: "Viagem instantânea ao Nether"
+  entity-travel-tnt-and-falling-blocks: "Permitir TNT e blocos em queda"
+  entity-travel-private-hunters: "Permitir perseguidores em rotas privadas"
+  travel-gates-bring-from-home: "Trazer entidades locais de casa"
+  opening-hours-continuous-countdown: "Mostrar horários continuamente"
   manual-portals: "Portais próprios"
   trips: "Viagens com várias paradas"
   designer: "Designer de portais"
@@ -595,6 +619,7 @@ feature-names:
   travel-gates-short-commands: "Comandos curtos /home e /warp"
   travel-gates-warps-take-others-along: "Levar outros nos warps"
   nether-portals-prepare-counterpart: "Preparar o portal oposto no Nether"
+  nether-portals-match-size: "Manter o tamanho do portal do Nether"
   end-portals-prepare-arrival-platform: "Preparar a plataforma de chegada no End"
   end-portals-generate-destination-chunks: "Gerar os chunks de destino do End"
   travel-gates-warps-permission-per-warp: "Permissão por warp"
@@ -615,6 +640,11 @@ feature-names:
   travel-gates-floor-gates: "Portais no chão"
   travel-gates-entities: "Criaturas e itens passam pelos portais"
 features:
+  native-instant-travel: "Viagem instantânea ao Nether"
+  entity-travel-tnt-and-falling-blocks: "Permitir TNT e blocos em queda"
+  entity-travel-private-hunters: "Permitir perseguidores em rotas privadas"
+  travel-gates-bring-from-home: "Trazer entidades locais de casa"
+  opening-hours-continuous-countdown: "Mostrar horários continuamente"
   manual-portals: "Portais próprios: visão, viagem e os comandos de portal do /vportal"
   trips: "Viagens com várias paradas por vários portais"
   designer: "Designer de portais: partículas, som e efeito de chegada"
@@ -643,6 +673,7 @@ features:
   travel-gates-short-commands: "Comandos curtos /home e /warp; precisa de reinício"
   travel-gates-warps-take-others-along: "Portões de warp levam outros jogadores junto"
   nether-portals-prepare-counterpart: "Preparar o portal oposto de um portal do Nether"
+  nether-portals-match-size: "Preparar o portal do outro lado com as mesmas dimensões e orientação"
   end-portals-prepare-arrival-platform: "Preparar a plataforma de chegada no End"
   end-portals-generate-destination-chunks: "Gerar os chunks de destino dos portais do End"
   travel-gates-warps-permission-per-warp: "Cada warp precisa de permissão própria"
@@ -801,3 +832,23 @@ travel:
   menu-item: "<green>Casas e warps"
   menu-item-lore:
     - "<gray>Abrir um portal para uma casa ou um warp"
+
+qol:
+  delete-trip: "Excluir viagem"
+  hub: "Voltar ao /vmenu"
+  trips: "Viagens"
+  rename: "Renomear portal"
+  trusted: "Jogadores de confiança"
+  add: "Adicionar jogador"
+  revoke: "Revogar acesso de {name}"
+  new-trip: "Nova viagem"
+  cancel: "Cancelar viagem"
+  start: "Iniciar viagem"
+  save: "Salvar rota"
+  stops: "Selecione as paradas em ordem"
+  width: "Largura · {value}"
+  height: "Altura · {value}"
+  changed: "O destino mudou. Confira novamente."
+  homes: "Casas"
+  warps: "Destinos"
+  filter: "Filtrar por nome"
