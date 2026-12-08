@@ -1,10 +1,9 @@
 name: VystormPortals
 version: '${version}'
 main: at.esoren.vystormportals.PortalsBootstrap
-website: https://www.spigotmc.org/resources/vystorm-core.139848/
 api-version: '1.20.6'
 author: Esoren
-softdepend: [vystorm_core]
+depend: [vystorm_core]
 description: Independent linked portals using the Vystorm Visuals API.
 permissions:
   vystormportals.use:

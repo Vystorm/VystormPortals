@@ -1,3 +1,7 @@
+## 1.31.2
+
+- Requires Vystorm Core again (the no-Core Lite mode was removed).
+
 ## 1.31.1 — 2026-12-06
 
 - Flat portal builders can manage their own frames.

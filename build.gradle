@@ -1,6 +1,6 @@
 plugins { id 'java' }
 group = 'at.esoren'
-version = '1.31.1'
+version = '1.31.2'
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
@@ -47,7 +47,7 @@ sourceSets {
 jar { from sourceSets.modern.output }
 test {
     classpath += sourceSets.modern.output
-    exclude '**/PortalLegacyRuntimeTest.class', '**/LiteModeTest.class'
+    exclude '**/PortalLegacyRuntimeTest.class'
 }
 tasks.register('test1206', Test) {
     dependsOn testClasses, tasks.named('compat1206')
@@ -57,15 +57,6 @@ tasks.register('test1206', Test) {
     include '**/PortalLegacyRuntimeTest.class'
 }
 check.dependsOn tasks.named('test1206')
-tasks.register('testLite', Test) {
-    dependsOn testClasses
-    useJUnitPlatform()
-    testClassesDirs = sourceSets.test.output.classesDirs
-    classpath = sourceSets.main.output + sourceSets.test.output + fileTree(compatLibraries) { include '**/*.jar' } +
-        configurations.testRuntimeClasspath.filter { it != coreArtifact && !it.name.startsWith('paper-api-') }
-    include '**/LiteModeTest.class'
-}
-check.dependsOn tasks.named('testLite')
 tasks.register('integrationJar', Jar) {
     dependsOn integrationClasses
     from(sourceSets.main.output) { exclude 'plugin.yml' }

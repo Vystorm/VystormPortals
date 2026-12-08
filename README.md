@@ -2,12 +2,6 @@
 
 Private portal previews, linked travel and saved multi-stop trips for Bukkit servers. Manual portals can be public, private, trusted-player-only or paused for maintenance. Existing Nether/End portal previews, entity transfer, menus and access checks remain available.
 
-## Standalone linked travel (1.31.0)
-
-Without an enabled Vystorm Core 0.66.0 or newer, Portals starts in Lite mode. Place a lodestone at the destination with two air blocks above it. Use a compass on the lodestone, then put that compass in an item frame at the departure point. Sneak and right-click the frame to travel. For a return trip, set up a second frame with a compass pointing back. Players need `vystormportals.use` to travel. Minecraft saves the link with the item frame.
-
-Install [Vystorm Core](https://www.spigotmc.org/resources/vystorm-core.139848/) for the portal views, commands, menus, settings and other features described below.
-
 ## Nether portal size (1.30.0)
 
 Light a Nether portal with a 4 by 5 opening and the plugin prepares a 4 by 5 opening facing the same way on the other side. This works up to the vanilla limit of 21 by 21 inside the frame. If a portal already links to yours, the plugin uses it as it stands. If a new frame needs more room, the plugin looks nearby within the server's portal creation radius. If the larger frame cannot fit, the plugin tries a 2 by 3 opening with the same block checks.
@@ -96,7 +90,7 @@ These are explicit temporary direct legs between accessible portals; they do not
 
 ## Installation and existing features
 
-Place the VystormPortals release JAR in `plugins/` and restart. For full mode, also install Vystorm Core **0.66.0+**. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Folia is unsupported.
+Install Vystorm Core **0.66.0+**, then the VystormPortals release JAR in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Folia is unsupported.
 
 ## Area flags
 
@@ -172,7 +166,7 @@ elements:
   - {type: top, source: "portals:travels", x: 16, y: 48, rows: 10}
 ```
 
-`rankings.enabled: false` removes both rankings as soon as the settings are reloaded and stops counting; the counts already kept stay. `/vadmin placeholders rankings portals` lists them. Full mode supports Core 0.66.0 and newer. Rankings require Core 0.67.0 or newer.
+`rankings.enabled: false` removes both rankings as soon as the settings are reloaded and stops counting; the counts already kept stay. `/vadmin placeholders rankings portals` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.66.0 or newer.
 
 Use `/vportal help` for portal creation, linking, trust, preview, menu and maintenance commands. Settings live in `config.yml`; portal definitions in `portals.yml`. Localized text is supplied in English, German, French, Italian, Brazilian Portuguese, Russian and Simplified Chinese. Core provides language selection, command aliases and safe fallback dialogs.
 
