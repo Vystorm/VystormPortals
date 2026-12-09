@@ -36,52 +36,6 @@
             "zh_cn": "开启"
           },
           "set": {
-            "config.yml:native-instant-travel": true
-          }
-        },
-        {
-          "id": "off",
-          "label": {
-            "en": "Off",
-            "de": "Aus",
-            "fr": "Désactivé",
-            "it": "Disattivo",
-            "pt_br": "Desligado",
-            "ru": "Выкл.",
-            "zh_cn": "关闭"
-          },
-          "set": {
-            "config.yml:native-instant-travel": false
-          }
-        }
-      ]
-    },
-    {
-      "id": "manual-warmup",
-      "text": {
-        "en": "Skip configured upright portal warmups?",
-        "de": "Aufwärmzeit aufrechter Portale überspringen?",
-        "fr": "Ignorer le délai des portails verticaux ?",
-        "it": "Saltare l’attesa dei portali verticali?",
-        "pt_br": "Ignorar a espera dos portais verticais?",
-        "ru": "Пропускать ожидание у вертикальных порталов?",
-        "zh_cn": "跳过竖直传送门的预热时间？"
-      },
-      "type": "choice",
-      "recommended": "on",
-      "options": [
-        {
-          "id": "on",
-          "label": {
-            "en": "On",
-            "de": "An",
-            "fr": "Activé",
-            "it": "Attivo",
-            "pt_br": "Ligado",
-            "ru": "Вкл.",
-            "zh_cn": "开启"
-          },
-          "set": {
             "config.yml:instant-travel": true
           }
         },
@@ -391,7 +345,7 @@
             "config.yml:travel-gates.enabled": false,
             "config.yml:end-portals.enabled": false,
             "config.yml:nether-portals.enabled": false,
-            "config.yml:native-instant-travel": false,
+            "config.yml:instant-travel": false,
             "config.yml:entity-travel.enabled": false,
             "config.yml:import.enabled": false,
             "config.yml:rankings.enabled": false,
@@ -409,9 +363,255 @@
             "ru": "Выкл.",
             "zh_cn": "关闭"
           },
-          "set": {}
+          "set": {
+            "config.yml:import.enabled": true,
+            "config.yml:rankings.enabled": true
+          }
         }
       ]
     }
-  ]
+  ],
+  "gameplay": {
+    "groups": [
+      {
+        "id": "instant",
+        "label": {
+          "en": "Instant Nether travel",
+          "de": "Sofortige Nether-Reise",
+          "fr": "Voyage instantané vers le Nether",
+          "it": "Viaggio istantaneo nel Nether",
+          "pt_br": "Viagem instantânea ao Nether",
+          "ru": "Мгновенное путешествие в Незер",
+          "zh_cn": "即时下界传送"
+        },
+        "description": {
+          "en": "Nether portals take you through without the usual wait (game rule on all worlds) and portal warmups are skipped.",
+          "de": "Netherportale bringen dich ohne die übliche Wartezeit hindurch (Spielregel in allen Welten), und Portal-Aufwärmzeiten entfallen.",
+          "fr": "Les portails du Nether font passer sans l’attente habituelle (règle de jeu sur tous les mondes) et les temps de chauffe des portails sont ignorés.",
+          "it": "I portali del Nether fanno passare senza la solita attesa (regola di gioco in tutti i mondi) e i tempi di attivazione dei portali vengono saltati.",
+          "pt_br": "Portais do Nether levam você sem a espera habitual (regra de jogo em todos os mundos) e os tempos de aquecimento dos portais são pulados.",
+          "ru": "Порталы в Незер переносят без обычного ожидания (игровое правило во всех мирах), а прогрев порталов пропускается.",
+          "zh_cn": "下界传送门无需常规等待即可传送（所有世界的游戏规则），并跳过传送门预热时间。"
+        },
+        "recommended": true,
+        "switches": [
+          "instant-travel"
+        ]
+      },
+      {
+        "id": "nether",
+        "label": {
+          "en": "Nether portals",
+          "de": "Netherportale",
+          "fr": "Portails du Nether",
+          "it": "Portali del Nether",
+          "pt_br": "Portais do Nether",
+          "ru": "Порталы в Незер",
+          "zh_cn": "下界传送门"
+        },
+        "description": {
+          "en": "Lit Nether portals show the other side and get a prepared counterpart of the same size.",
+          "de": "Entzündete Netherportale zeigen die andere Seite und bekommen ein vorbereitetes Gegenstück gleicher Größe.",
+          "fr": "Les portails du Nether allumés montrent l’autre côté et reçoivent un portail correspondant préparé de même taille.",
+          "it": "I portali del Nether accesi mostrano l’altro lato e ricevono una controparte preparata della stessa dimensione.",
+          "pt_br": "Portais do Nether acesos mostram o outro lado e recebem uma contraparte preparada do mesmo tamanho.",
+          "ru": "Зажжённые порталы в Незер показывают другую сторону и получают подготовленный парный портал того же размера.",
+          "zh_cn": "点燃的下界传送门会显示另一侧，并获得一个预先准备、大小相同的对应传送门。"
+        },
+        "recommended": true,
+        "switches": [
+          "nether-portals.enabled",
+          "nether-portals.prepare-counterpart",
+          "nether-portals.match-size"
+        ]
+      },
+      {
+        "id": "end",
+        "label": {
+          "en": "End portals",
+          "de": "Endportale",
+          "fr": "Portails de l’End",
+          "it": "Portali dell’End",
+          "pt_br": "Portais do End",
+          "ru": "Порталы Энда",
+          "zh_cn": "末地传送门"
+        },
+        "description": {
+          "en": "End portals prepare the arrival platform and load the destination ahead.",
+          "de": "Endportale bereiten die Ankunftsplattform vor und laden das Ziel vorab.",
+          "fr": "Les portails de l’End préparent la plateforme d’arrivée et chargent la destination à l’avance.",
+          "it": "I portali dell’End preparano la piattaforma d’arrivo e caricano prima la destinazione.",
+          "pt_br": "Portais do End preparam a plataforma de chegada e carregam o destino antes.",
+          "ru": "Порталы Энда готовят платформу прибытия и заранее загружают место назначения.",
+          "zh_cn": "末地传送门会准备到达平台并预先加载目的地。"
+        },
+        "recommended": true,
+        "switches": [
+          "end-portals.enabled",
+          "end-portals.prepare-arrival-platform",
+          "end-portals.generate-destination-chunks"
+        ]
+      },
+      {
+        "id": "built",
+        "label": {
+          "en": "Built portals",
+          "de": "Gebaute Portale",
+          "fr": "Portails construits",
+          "it": "Portali costruiti",
+          "pt_br": "Portais construídos",
+          "ru": "Построенные порталы",
+          "zh_cn": "自建传送门"
+        },
+        "description": {
+          "en": "Linked portals players build: manual, floor and ceiling, and door portals, with multi-stop trips and opening hours.",
+          "de": "Verbundene Portale, die Spieler bauen: manuelle, Boden- und Deckenportale sowie Türportale, mit Reisen über mehrere Stationen und Öffnungszeiten.",
+          "fr": "Portails reliés construits par les joueurs : manuels, au sol et au plafond, et portes-portails, avec voyages à plusieurs étapes et horaires d’ouverture.",
+          "it": "Portali collegati costruiti dai giocatori: manuali, a pavimento e a soffitto e porte-portale, con viaggi a più tappe e orari di apertura.",
+          "pt_br": "Portais ligados que os jogadores constroem: manuais, de chão e teto e portas-portal, com viagens de várias paradas e horários de abertura.",
+          "ru": "Связанные порталы, которые строят игроки: ручные, напольные и потолочные, порталы-двери, с поездками через несколько остановок и часами работы.",
+          "zh_cn": "玩家建造的连接传送门：手动、地面与天花板传送门以及门传送门，支持多站行程和开放时间。"
+        },
+        "recommended": true,
+        "switches": [
+          "manual-portals.enabled",
+          "flat-portals.enabled",
+          "doors.enabled",
+          "trips.enabled",
+          "opening-hours.enabled"
+        ]
+      },
+      {
+        "id": "entities",
+        "label": {
+          "en": "Mobs and items through portals",
+          "de": "Mobs und Gegenstände durch Portale",
+          "fr": "Créatures et objets à travers les portails",
+          "it": "Mob e oggetti attraverso i portali",
+          "pt_br": "Mobs e itens pelos portais",
+          "ru": "Мобы и предметы через порталы",
+          "zh_cn": "生物与物品穿越传送门"
+        },
+        "description": {
+          "en": "Items, TNT, projectiles, mobs and empty vehicles fly through public built portals and keep their momentum.",
+          "de": "Gegenstände, TNT, Geschosse, Mobs und leere Fahrzeuge fliegen durch öffentliche gebaute Portale und behalten ihren Schwung.",
+          "fr": "Objets, TNT, projectiles, créatures et véhicules vides traversent les portails construits publics et gardent leur élan.",
+          "it": "Oggetti, TNT, proiettili, mob e veicoli vuoti attraversano i portali costruiti pubblici e mantengono lo slancio.",
+          "pt_br": "Itens, TNT, projéteis, mobs e veículos vazios atravessam portais construídos públicos e mantêm o impulso.",
+          "ru": "Предметы, динамит, снаряды, мобы и пустые транспортные средства пролетают через общедоступные построенные порталы, сохраняя скорость.",
+          "zh_cn": "物品、TNT、弹射物、生物和空载具会穿过公共的自建传送门并保持动量。"
+        },
+        "recommended": true,
+        "switches": [
+          "entity-travel.enabled",
+          "entity-travel.objects",
+          "entity-travel.tnt-and-falling-blocks",
+          "entity-travel.private-hunters",
+          "entity-travel.projectiles",
+          "entity-travel.mobs",
+          "entity-travel.vehicles"
+        ]
+      },
+      {
+        "id": "gates",
+        "label": {
+          "en": "Home and warp gates",
+          "de": "Home- und Warp-Tore",
+          "fr": "Portes de domicile et de warp",
+          "it": "Portali per casa e warp",
+          "pt_br": "Portões de casa e warp",
+          "ru": "Врата домов и варпов",
+          "zh_cn": "家与传送点之门"
+        },
+        "description": {
+          "en": "/home and /warp open a short-lived travel gate to walk through, with return gates, upgrades and optional portal energy.",
+          "de": "/home und /warp öffnen ein kurzlebiges Reisetor zum Durchgehen, mit Rücktoren, Upgrades und optionaler Portalenergie.",
+          "fr": "/home et /warp ouvrent une porte de voyage éphémère à traverser, avec portes de retour, améliorations et énergie de portail optionnelle.",
+          "it": "/home e /warp aprono un portale di viaggio temporaneo da attraversare, con portali di ritorno, potenziamenti ed energia del portale opzionale.",
+          "pt_br": "/home e /warp abrem um portão de viagem temporário para atravessar, com portões de volta, melhorias e energia de portal opcional.",
+          "ru": "/home и /warp открывают недолговечные врата, через которые нужно пройти, с обратными вратами, улучшениями и необязательной энергией порталов.",
+          "zh_cn": "/home 和 /warp 会打开一个短暂的旅行之门供玩家穿过，带返回之门、升级和可选的传送门能量。"
+        },
+        "recommended": true,
+        "switches": [
+          "travel-gates.enabled",
+          "travel-gates.return",
+          "travel-gates.floor-gates",
+          "travel-gates.entities",
+          "travel-gates.bring-from-home",
+          "travel-gates.homes.enabled",
+          "travel-gates.warps.enabled",
+          "travel-gates.warps.take-others-along",
+          "travel-gates.energy.enabled",
+          "travel-gates.upgrades.enabled"
+        ]
+      },
+      {
+        "id": "spawn",
+        "label": {
+          "en": "Spawn gate",
+          "de": "Spawn-Tor",
+          "fr": "Porte du spawn",
+          "it": "Portale dello spawn",
+          "pt_br": "Portão do spawn",
+          "ru": "Врата спавна",
+          "zh_cn": "出生点之门"
+        },
+        "description": {
+          "en": "/spawn opens a travel gate to the spawn; optionally players are sent to the spawn on join or respawn.",
+          "de": "/spawn öffnet ein Reisetor zum Spawn; wahlweise kommen Spieler beim Betreten oder Wiederbeleben zum Spawn.",
+          "fr": "/spawn ouvre une porte de voyage vers le spawn ; en option, les joueurs y sont envoyés à la connexion ou à la réapparition.",
+          "it": "/spawn apre un portale di viaggio verso lo spawn; a scelta i giocatori vi vengono mandati all’accesso o alla rinascita.",
+          "pt_br": "/spawn abre um portão de viagem para o spawn; opcionalmente os jogadores vão para o spawn ao entrar ou renascer.",
+          "ru": "/spawn открывает врата к точке спавна; по желанию игроки попадают туда при входе или возрождении.",
+          "zh_cn": "/spawn 会打开通往出生点的旅行之门；可选在加入或重生时将玩家送往出生点。"
+        },
+        "recommended": true,
+        "switches": [
+          "spawn.enabled",
+          "spawn.use-gate",
+          "spawn.energy",
+          "spawn.take-others-along",
+          "spawn.on-first-join",
+          "spawn.on-join",
+          "spawn.on-respawn"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "nether",
+        "label": {
+          "en": "Only Nether portals",
+          "de": "Nur Netherportale",
+          "fr": "Seulement les portails du Nether",
+          "it": "Solo portali del Nether",
+          "pt_br": "Apenas portais do Nether",
+          "ru": "Только порталы в Незер",
+          "zh_cn": "仅下界传送门"
+        },
+        "groups": [
+          "instant",
+          "nether"
+        ]
+      },
+      {
+        "id": "vanilla",
+        "label": {
+          "en": "Only the vanilla portals (Nether and End)",
+          "de": "Nur die Vanilla-Portale (Nether und End)",
+          "fr": "Seulement les portails vanilla (Nether et End)",
+          "it": "Solo i portali vanilla (Nether ed End)",
+          "pt_br": "Apenas os portais vanilla (Nether e End)",
+          "ru": "Только ванильные порталы (Незер и Энд)",
+          "zh_cn": "仅原版传送门（下界和末地）"
+        },
+        "groups": [
+          "instant",
+          "nether",
+          "end"
+        ]
+      }
+    ]
+  }
 }

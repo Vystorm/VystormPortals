@@ -4,8 +4,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Bukkit entry point. Checks the Core version and starts the Core-backed implementation. */
 public final class PortalsBootstrap extends JavaPlugin {
-    /** 0.66.0: the portal menu draws its settings as lists (Ui.Section.list()). */
-    static final String MIN_CORE = "0.66.0";
+    /** 0.84.0: Core switches the gameplay features of setup.yml off on a fresh install (older Cores ignore that section). */
+    static final String MIN_CORE = "0.84.0";
     private Object delegate;
     private Runnable shutdown;
 
