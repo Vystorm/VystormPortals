@@ -93,10 +93,10 @@ info: <gray>Portal <white>{0}</white> Em {1} a {2}, tamanho {3}, acesso {4}, aqu
 menu-disabled: <red>O menu do portal está desligado neste servidor.
 trust-disabled: <red>Jogadores confiáveis estão desligados neste servidor.
 trusted: <green>{1} agora podem usar o portal {0}, mesmo sendo privado.
-untrusted: <green>{1} não podem mais usar o portal {0}.
+untrusted: "<green>{1} não pode mais usar o portal {0}."
 trusted-list: '<gray>Confiado em {0}: <white>{1}'
 trusted-notify: <aqua>{0} lhe deram acesso ao portal {1}.
-untrusted-notify: <gray>{0} recuperaram seu acesso ao portal {1}.
+untrusted-notify: "<gray>{0} retirou seu acesso ao portal {1}."
 flat-created: "<green>Portal plano {0} criado ({1}). Conectar com /vportal link NAME TARGET."
 flat-lit: "<light_purple>O portal plano {0} está aceso. <gray>Acenda uma segunda moldura plana em até dez minutos para conectá-los, ou use /vportal link {0} TARGET."
 flat-linked: "<light_purple>O portal plano {0} está aceso e ligado a {1}."
@@ -583,6 +583,11 @@ gate:
   first-spawn-none: "<gray>Nenhum spawn do primeiro acesso definido."
   moved: "<yellow>Seu lugar salvo estava bloqueado; você chegou {0} bloco(s) mais alto."
   setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home agora leva você para a casa {0}."
+effects-particles-on: "<green>Você vê as partículas dos portais de novo."
+effects-particles-off: "<yellow>As partículas dos portais estão ocultas para você."
+effects-sound-on: "<green>Você ouve os sons dos portais de novo."
+effects-sound-off: "<yellow>Os sons dos portais estão mudos para você."
 feature-off: "<red>Este recurso está desligado neste servidor."
 feature-needs: "<red>Isto precisa de “{0}” ({1}), que está desligado neste servidor."
 feature-names:

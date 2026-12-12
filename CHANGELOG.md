@@ -1,3 +1,8 @@
+## 1.32.1 — 2026-12-12
+
+- Choosing your default home and switching portal particles or sounds on or off now answers in your own language instead of a short English line.
+- Clearer Italian, Brazilian Portuguese and Russian texts for losing access to a portal.
+
 ## 1.32.0 — 2026-12-09
 
 - New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup VystormPortals` (from the console `/vadmin setup VystormPortals all`). Existing servers keep their current settings.
@@ -18,7 +23,7 @@
 - Setup offers spawn-only travel, existing-destination previews and separate Nether and manual warmup settings. Admins can pair loaded worlds and enter opening hours as clock times.
 - HuskHomes import keeps distinct normalized names and writes a per-destination report.
 
-## 1.31.0 ? 2026-12-03
+## 1.31.0 — 2026-12-03
 
 - Open the Portals menu with `/vportal` or `/vportals`. The chat list is still available with `/vportal list`.
 - Build a trip by choosing stops in order, preview its route, and start, confirm, cancel or delete it from the menu.

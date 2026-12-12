@@ -582,6 +582,11 @@ gate:
   first-spawn-none: "<gray>Aucun spawn de première connexion n'est défini."
   moved: "<yellow>Ton point enregistré était bloqué ; tu es arrivé {0} bloc(s) plus haut."
   setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home vous emmène maintenant à la maison {0}."
+effects-particles-on: "<green>Les particules des portails sont de nouveau visibles pour vous."
+effects-particles-off: "<yellow>Les particules des portails sont masquées pour vous."
+effects-sound-on: "<green>Vous entendez de nouveau les sons des portails."
+effects-sound-off: "<yellow>Les sons des portails sont coupés pour vous."
 feature-off: "<red>Cette fonction est désactivée sur ce serveur."
 feature-needs: "<red>Cela nécessite « {0} » ({1}), qui est désactivé sur ce serveur."
 feature-names:

@@ -584,6 +584,11 @@ gate:
   first-spawn-none: "<gray>No first-join spawn is set."
   moved: "<yellow>Your saved place was blocked; you arrived {0} block(s) higher."
   setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home now takes you to home {0}."
+effects-particles-on: "<green>Portal particles are shown to you again."
+effects-particles-off: "<yellow>Portal particles are hidden for you."
+effects-sound-on: "<green>You hear portal sounds again."
+effects-sound-off: "<yellow>Portal sounds are muted for you."
 feature-off: "<red>This feature is switched off on this server."
 feature-needs: "<red>This needs “{0}” ({1}), which is switched off on this server."
 feature-names:

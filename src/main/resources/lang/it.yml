@@ -96,7 +96,7 @@ trusted: <green>{1} può ora utilizzare il portale {0}, anche se è privato.
 untrusted: <green>{1} non può più utilizzare il portale {0}.
 trusted-list: '<gray>Fiduciata su {0}: <white>{1}'
 trusted-notify: <aqua>{0} ti ha dato accesso al portale {1}.
-untrusted-notify: <gray>{0} ha riportato il suo accesso al portale {1}.
+untrusted-notify: "<gray>{0} ti ha tolto l'accesso al portale {1}."
 flat-created: "<green>Portale piatto {0} creato ({1}). Connettilo con /vportal link NAME TARGET."
 flat-lit: "<light_purple>Il portale piatto {0} è acceso. <gray>Accendi un secondo telaio piatto entro dieci minuti per collegarli, oppure usa /vportal link {0} TARGET."
 flat-linked: "<light_purple>Il portale piatto {0} è acceso e collegato a {1}."
@@ -582,6 +582,11 @@ gate:
   first-spawn-none: "<gray>Nessuno spawn del primo accesso impostato."
   moved: "<yellow>Il tuo punto salvato era bloccato; sei arrivato {0} blocco/i più in alto."
   setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home ora ti porta alla casa {0}."
+effects-particles-on: "<green>Vedi di nuovo le particelle dei portali."
+effects-particles-off: "<yellow>Le particelle dei portali sono nascoste per te."
+effects-sound-on: "<green>Senti di nuovo i suoni dei portali."
+effects-sound-off: "<yellow>I suoni dei portali sono disattivati per te."
 feature-off: "<red>Questa funzione è disattivata su questo server."
 feature-needs: "<red>Questo richiede «{0}» ({1}), che è disattivato su questo server."
 feature-names:

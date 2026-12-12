@@ -96,7 +96,7 @@ trusted: <green>{1} теперь может использовать порта�
 untrusted: <green>{1} больше не может использовать портал {0}.
 trusted-list: '<gray>Доверено {0}: <white>{1}'
 trusted-notify: <aqua>{0} дал вам доступ к порталу {1}.
-untrusted-notify: <gray>{0} вернул вам доступ к порталу {1}.
+untrusted-notify: "<gray>{0} забрал у вас доступ к порталу {1}."
 flat-created: "<green>Плоский портал {0} создан ({1}). Соедините его с /vportal link NAME TARGET."
 flat-lit: "<light_purple>Плоский портал {0} зажжён. <gray>Зажгите второй плоский каркас в течение десяти минут, чтобы соединить их, или используйте /vportal link {0} TARGET."
 flat-linked: "<light_purple>Плоский портал {0} зажжён и соединён с {1}."
@@ -582,6 +582,11 @@ gate:
   first-spawn-none: "<gray>Спавн первого входа не задан."
   moved: "<yellow>Сохранённое место было застроено; ты появился на {0} блок(а) выше."
   setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home теперь ведёт в дом {0}."
+effects-particles-on: "<green>Частицы порталов снова видны вам."
+effects-particles-off: "<yellow>Частицы порталов для вас скрыты."
+effects-sound-on: "<green>Вы снова слышите звуки порталов."
+effects-sound-off: "<yellow>Звуки порталов для вас выключены."
 feature-off: "<red>Эта функция отключена на этом сервере."
 feature-needs: "<red>Для этого нужна функция «{0}» ({1}), а она отключена на этом сервере."
 feature-names:

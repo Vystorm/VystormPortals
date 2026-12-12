@@ -2060,7 +2060,8 @@ public final class PortalsPlugin implements Listener {
                 .mapToObj(Integer::toString).filter(value->value.startsWith(prefix)).toList());
     }
 
-    private void preference(Player player, String input) {
+    /** {@code /vportal menu defaulthome NAME | effects particles|sound on|off | worlds}: a player preference, answered in the player's language. */
+    void preference(Player player, String input) {
         String[] parts = input.strip().split("\\s+");
         if (!player.hasPermission("vystormportals.use")) { say(player,"denied"); return; }
         if (parts.length == 1 && parts[0].equals("worlds")) {
@@ -2072,12 +2073,12 @@ public final class PortalsPlugin implements Listener {
             if (!gates.points().homes(player.getUniqueId()).containsKey(name)) { say(player,"gate.unknown-home",name); return; }
             for (String tag : Set.copyOf(player.getScoreboardTags())) if (tag.startsWith("vportal.home.")) player.removeScoreboardTag(tag);
             player.addScoreboardTag("vportal.home." + name);
-            player.sendMessage("/home → " + name);
+            say(player, "gate.default-home", name);
         } else if (parts.length == 3 && parts[0].equals("effects") && Set.of("particles","sound").contains(parts[1])
                 && Set.of("on","off").contains(parts[2])) {
             String tag = "vportal.mute." + parts[1];
             if (parts[2].equals("on")) player.removeScoreboardTag(tag); else player.addScoreboardTag(tag);
-            player.sendMessage(parts[1] + " " + parts[2]);
+            say(player, "effects-" + parts[1] + "-" + parts[2]);
         } else say(player,"usage");
     }
 

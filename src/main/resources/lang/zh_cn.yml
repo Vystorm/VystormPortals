@@ -584,6 +584,11 @@ gate:
   first-spawn-none: "<gray>没有设置首次出生点。"
   moved: "<yellow>你保存的位置被挡住了；你在高 {0} 格的地方到达。"
   setspawn-usage: "<gray>/setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home 现在会带你去家 {0}。"
+effects-particles-on: "<green>你又能看到传送门粒子了。"
+effects-particles-off: "<yellow>传送门粒子已对你隐藏。"
+effects-sound-on: "<green>你又能听到传送门声音了。"
+effects-sound-off: "<yellow>传送门声音已对你静音。"
 feature-off: "<red>此功能已在本服务器上关闭。"
 feature-needs: "<red>这需要 “{0}”（{1}），但它已在本服务器上关闭。"
 feature-names:
