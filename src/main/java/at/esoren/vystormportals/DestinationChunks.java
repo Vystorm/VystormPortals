@@ -24,11 +24,17 @@ final class DestinationChunks implements AutoCloseable, Listener {
     private volatile boolean closed;
     private final Vystorm.vystorm_core.compat.PlatformCompatInterface platform;
     /** @param platform Core's platform part, {@code api.compat().platform()} */
-    DestinationChunks(Plugin plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface platform) {this.plugin=plugin;this.platform=platform;}
+    DestinationChunks(Plugin plugin, Vystorm.vystorm_core.compat.PlatformCompatInterface platform) {this.plugin=plugin;this.platform=platform;
+        next=work->plugin.getServer().getScheduler().runTask(plugin,work);}
+    /** Where the work after a chunk request runs: next tick on the main thread; Folia (2026-12): the global thread. */
+    private volatile java.util.function.Consumer<Runnable> next;
+    DestinationChunks nextTick(java.util.function.Consumer<Runnable> next) {this.next=next;return this;}
+    /** Runs work on the next tick of the thread these chunks are kept on. */
+    void next(Runnable work) {next.accept(work);}
     void touch(ViewFrame frame,long tick) {
         touch(frame.world(), frame.origin(), tick, false);
     }
-    void touch(UUID worldId, Point3 origin, long tick, boolean generate) {
+    synchronized void touch(UUID worldId, Point3 origin, long tick, boolean generate) {
         if(closed) return;
         World world=plugin.getServer().getWorld(worldId);if(world==null) return;
         int cx=(int)Math.floor(origin.x())>>4,cz=(int)Math.floor(origin.z())>>4;
@@ -45,7 +51,7 @@ final class DestinationChunks implements AutoCloseable, Listener {
             Entry entry=new Entry(tick,generate);entries.put(key,entry);
             platform.getChunkAtAsync(world, key.x,key.z,generate).whenComplete((chunk,error)-> {
                 if(closed || !plugin.isEnabled()) return;
-                try {plugin.getServer().getScheduler().runTask(plugin,()-> {
+                try {next(()-> { synchronized(DestinationChunks.this) {
                     if(closed || !plugin.isEnabled() || entries.get(key)!=entry) return;
                     if(error!=null || chunk==null || plugin.getServer().getWorld(worldId)!=world || !world.isChunkLoaded(key.x,key.z)) {
                         // Retain the entry until expiry to avoid a request storm on absent chunks.
@@ -53,11 +59,11 @@ final class DestinationChunks implements AutoCloseable, Listener {
                         return;
                     }
                     hold(world,key.x,key.z);entry.ticket=true;
-                });} catch(org.bukkit.plugin.IllegalPluginAccessException stopping) { /* no ticket was acquired */ }
+                }});} catch(org.bukkit.plugin.IllegalPluginAccessException stopping) { /* no ticket was acquired */ }
             });
         }
     }
-    void expire(long tick) {
+    synchronized void expire(long tick) {
         for(var item:List.copyOf(entries.entrySet())) if(tick-item.getValue().lastUse>200) {
             release(item.getKey(),item.getValue());entries.remove(item.getKey());
         }
@@ -66,26 +72,26 @@ final class DestinationChunks implements AutoCloseable, Listener {
         if(!entry.ticket) return;
         World world=plugin.getServer().getWorld(key.world);if(world!=null) release(world,key.x,key.z);
     }
-    void hold(World world,int x,int z) {
+    synchronized void hold(World world,int x,int z) {
         Key key=new Key(world.getUID(),x,z);
         if(!leases.containsKey(key))world.addPluginChunkTicket(x,z,plugin);
         leases.merge(key,1,Integer::sum);
     }
-    void release(World world,int x,int z) {
+    synchronized void release(World world,int x,int z) {
         Key key=new Key(world.getUID(),x,z);Integer count=leases.get(key);
         if(count==null)return;
         if(count>1){leases.put(key,count-1);return;}
         leases.remove(key);world.removePluginChunkTicket(x,z,plugin);
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
-    public void unloaded(WorldUnloadEvent event) {
+    public synchronized void unloaded(WorldUnloadEvent event) {
         World world=event.getWorld();
         entries.keySet().removeIf(key->key.world.equals(world.getUID()));
         for(Key key:List.copyOf(leases.keySet())) if(key.world.equals(world.getUID())) {
             leases.remove(key);world.removePluginChunkTicket(key.x,key.z,plugin);
         }
     }
-    @Override public void close() {
+    @Override public synchronized void close() {
         closed=true;entries.clear();
         for(Key key:List.copyOf(leases.keySet())) {
             World world=plugin.getServer().getWorld(key.world);if(world!=null)world.removePluginChunkTicket(key.x,key.z,plugin);

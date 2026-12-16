@@ -30,9 +30,11 @@ public final class PortalsPlugin implements Listener {
     org.bukkit.configuration.file.FileConfiguration getConfig() { return owner.getConfig(); }
     boolean isEnabled() { return owner.isEnabled(); }
 
-    private Map<String, Portal> portals = Map.of();
+    // Folia (2026-12): state that player, region and global threads share is concurrent; on Paper all of it is used
+    // by the main thread only, as before.
+    private volatile Map<String, Portal> portals = Map.of();
     private record Failure(long next, int attempts) {}
-    private final Map<String, Failure> failures = new HashMap<>();
+    private final Map<String, Failure> failures = new java.util.concurrent.ConcurrentHashMap<>();
 
     boolean retry(String operation, long now) {
         Failure failure = failures.get(operation);
@@ -48,27 +50,38 @@ public final class PortalsPlugin implements Listener {
         Failure last = failures.remove(operation);
         if (last != null) getLogger().info(operation + " recovered after " + last.attempts() + " failed attempts");
     }
-    private final Map<UUID, ActiveView> views = new HashMap<>();
-    private final Map<UUID, Passage> pending = new HashMap<>();
-    private final Map<UUID, AdmissionCorrection> corrections = new HashMap<>();
+    private final Map<UUID, ActiveView> views = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Passage> pending = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, AdmissionCorrection> corrections = new java.util.concurrent.ConcurrentHashMap<>();
     private record Approach(String portal, String reason, Location from) {
         boolean near(Location to) { return from.getWorld().equals(to.getWorld()) && from.distanceSquared(to) <= 9; }
     }
-    private final Map<UUID, Approach> approaches = new HashMap<>();
-    private final Map<UUID, Approach> projections = new HashMap<>();
-    private final Map<UUID, String> hourStates = new HashMap<>();
-    private final Map<UUID, Portal> arrivals = new HashMap<>();
-    private final Map<UUID, Long> cooldown = new HashMap<>();
+    private final Map<UUID, Approach> approaches = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Approach> projections = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, String> hourStates = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Portal> arrivals = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> cooldown = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Folia (2026-12): where work about a place or a player runs; at once on Paper. Replaced in onEnable. */
+    private Regions regions = new Regions(null);
+    Regions regions() { return Regions.or(regions); }
+    /** Views granted in the current tick (at most 32; on Folia the players' threads count together). */
+    private final java.util.concurrent.atomic.AtomicInteger viewers = new java.util.concurrent.atomic.AtomicInteger();
     PortalFlags flags = PortalFlags.NONE;
     private PortalStore store;
     private PortalStyles styles;
     private PortalHours hours;
+    /** 1.33.0: more destinations and entry commands per portal (portal-extras.yml). */
+    private PortalExtras extras;
     private UnlitPortals unlit;   // T-325: flat and door portals whose frame broke
     private TaskGroup tasks;
+    /** Folia (2026-12): destination blocks for views, read through their region. */
+    private ChunkReads reads;
     private DestinationChunks destinationChunks;
     private NativeEndViews endViews;
     private NativeNetherViews netherViews;
     private NativeGatewayViews gatewayViews;
+    /** False on Folia: the previews through vanilla portals are off there (see onEnable). */
+    private boolean nativeViews = true;
     private InstantPortalTravel instantTravel;
     private EntityTravel entityTravel;
     private PortalMenu menu;
@@ -78,8 +91,9 @@ public final class PortalsPlugin implements Listener {
     TravelGates gates;
     /** The homes and warps menu (1.27.0); null without the language system. */
     private TravelMenu travel;
-    private Trust trust = new Trust(true, 16, true);
-    private long tick;
+    private volatile Trust trust = new Trust(true, 16, true);
+    /** Ticks of the global timer; written by the global thread only. */
+    private volatile long tick;
     /** trust.* config: trusted players may use a private portal. Disabled = saved lists are kept but ignored. */
     record Trust(boolean enabled, int maxPerPortal, boolean playerMenu) {
         static Trust read(org.bukkit.configuration.ConfigurationSection c) {
@@ -97,7 +111,10 @@ public final class PortalsPlugin implements Listener {
     Vystorm.vystorm_core.API core() { return core; }
     public void onEnable() {
         core = CoreApi.api().orElseThrow();
-        shown = new CoreViews(core, owner);
+        tasks = core.tasks().of(owner, "portal-visuals");
+        regions = new Regions(tasks);
+        reads = new ChunkReads(regions);
+        shown = new CoreViews(core, owner, reads, regions);
         core.admin().updates().spigot(owner, 139879);
         owner.saveDefaultConfig();
         if (YamlCheck.readConfig(owner, false) != null) {
@@ -146,6 +163,8 @@ public final class PortalsPlugin implements Listener {
         if (store != null) hours.retain(portals.keySet());
         unlit = new UnlitPortals(getDataFolder().toPath().resolve("unlit.yml"), core.data().files());
         if (store != null) unlit.retain(portals.keySet());
+        extras = new PortalExtras(getDataFolder().toPath().resolve("portal-extras.yml"), core.data().files());
+        if (store != null) extras.retain(portals.keySet());
         counts = new PlayerCounts(getDataFolder().toPath().resolve("players.yml"), core.data().files());
         if (counts.problem() != null) getLogger().severe(counts.problem());
         getServer().getPluginManager().registerEvents(this, owner);
@@ -177,6 +196,7 @@ public final class PortalsPlugin implements Listener {
                 }
             }
         destinationChunks = new DestinationChunks(owner, core.compat().platform());
+        if (Regions.threaded()) destinationChunks.nextTick(regions()::next);   // Folia (2026-12): no main-thread scheduler
         getServer().getPluginManager().registerEvents(destinationChunks, owner);
         gates = new TravelGates(this, destinationChunks, System::currentTimeMillis);
         try {
@@ -195,10 +215,14 @@ public final class PortalsPlugin implements Listener {
         endViews = new NativeEndViews(owner, core, destinationChunks, shown);
         netherViews = new NativeNetherViews(owner, core, destinationChunks, shown);
         gatewayViews = new NativeGatewayViews(owner, core, destinationChunks, shown);
-        getServer().getPluginManager().registerEvents(netherViews, owner);
+        // Folia (2026-12): the previews into vanilla Nether, End and gateway portals read and prepare the other
+        // dimension from the player's thread (and the Nether one builds its counterpart through Minecraft's portal
+        // code); there is no single thread for that on Folia, so they are off there. Vanilla travel is untouched.
+        nativeViews = TaskGroup.supports(TaskGroup.ServerFeature.MAIN_THREAD);
+        if (nativeViews) getServer().getPluginManager().registerEvents(netherViews, owner);
+        else TaskGroup.unsupported(owner, TaskGroup.ServerFeature.MAIN_THREAD, "Previews through vanilla Nether, End and gateway portals");
         applyInstantTravel();
         entityTravel = new EntityTravel(this, EntityTravel.Options.read(getConfig()));
-        tasks = core.tasks().of(owner, "portal-visuals");
         tasks.timer(1, 1, this::update);
         tasks.timer(1200, 1200, this::saveCounts);
         ownerNames();
@@ -260,7 +284,8 @@ public final class PortalsPlugin implements Listener {
         }
         if (trips != null) trips.close();
         if (entityTravel != null) entityTravel.close();
-        if (instantTravel != null) instantTravel.close();
+        // Folia: off the global thread at shutdown the gamerules cannot be restored (they stay at 0)
+        if (instantTravel != null) { InstantPortalTravel travel = instantTravel; regions().global(travel::close); }
         if (tasks != null) tasks.close();
         if (counts != null) {
             try { counts.write(counts.takeChanges()); }
@@ -271,6 +296,7 @@ public final class PortalsPlugin implements Listener {
         if (netherViews != null) netherViews.close();
         if (destinationChunks != null) destinationChunks.close();
         if (shown != null) shown.close();
+        if (reads != null) reads.clear();
         if (core != null) core.particle().visuals().release(owner);
         views.clear();
         pending.clear();
@@ -368,15 +394,17 @@ public final class PortalsPlugin implements Listener {
     /** instant-travel: sets the native dwell time to zero while on, restores the gamerules when it goes off. */
     private void applyInstantTravel() {
         boolean wanted = getConfig().getBoolean("native-instant-travel", getConfig().getBoolean("instant-travel", true));
+        // Folia (2026-12): gamerules change on the global thread only (at once on Paper, as before)
         if (wanted && instantTravel == null) {
-            instantTravel = new InstantPortalTravel(world -> !getConfig().getStringList("native-delay-worlds").contains(world.getName()));
-            getServer().getWorlds().forEach(instantTravel::apply);
+            InstantPortalTravel travel = instantTravel = new InstantPortalTravel(world -> !getConfig().getStringList("native-delay-worlds").contains(world.getName()));
+            regions().global(() -> getServer().getWorlds().forEach(travel::apply));
             getServer().getPluginManager().registerEvents(instantTravel, owner);
         } else if (wanted) {
-            getServer().getWorlds().forEach(instantTravel::apply);
+            InstantPortalTravel travel = instantTravel;
+            regions().global(() -> getServer().getWorlds().forEach(travel::apply));
         } else if (instantTravel != null) {
             org.bukkit.event.HandlerList.unregisterAll(instantTravel);
-            instantTravel.close();
+            regions().global(instantTravel::close);
             instantTravel = null;
         }
     }
@@ -385,7 +413,7 @@ public final class PortalsPlugin implements Listener {
     // ---- flat and door portals (1.28.0) -------------------------------------------------------------------------------
 
     private record HoleState(long tick, boolean open) {}
-    private final Map<String, HoleState> holes = new HashMap<>();
+    private final Map<String, HoleState> holes = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Whether a portal works now: upright always; a flat portal while flat-portals.enabled is on and every cell of its
@@ -405,6 +433,14 @@ public final class PortalsPlugin implements Listener {
         HoleState seen = holes.get(portal.id());
         if (seen != null && tick - seen.tick() < 20) return seen.open();
         World world = getServer().getWorld(portal.frame().world());
+        if (world != null && !Regions.owns(place(world, portal))) return elsewhere("hole:" + portal.id(), portal, world, () -> holeRead(portal, world));
+        boolean open = holeRead(portal, world);
+        holes.put(portal.id(), new HoleState(tick, open));
+        return open;
+    }
+
+    /** Whether every frame block of the flat portal stands and every cell of its hole is open (world null: no). */
+    private boolean holeRead(Portal portal, World world) {
         boolean open = world != null;
         if (open) {
             FlatPortals.Probe probe = frameProbe(world);
@@ -412,13 +448,29 @@ public final class PortalsPlugin implements Listener {
             for (BlockPosition side : hole.sides()) if (!probe.solid(side.x(), side.y(), side.z())) { open = false; break; }
             for (BlockPosition p : hole.cells()) if (!probe.open(p.x(), p.y(), p.z())) { open = false; break; }
         }
-        holes.put(portal.id(), new HoleState(tick, open));
         return open;
     }
 
     private boolean doorOpen(Portal portal) {
         World world = getServer().getWorld(portal.frame().world());
+        if (world != null && !Regions.owns(place(world, portal))) return elsewhere("door:" + portal.id(), portal, world, () -> DoorPortals.open(portal.frame(), doorProbe(world)));
         return world != null && DoorPortals.open(portal.frame(), doorProbe(world));
+    }
+
+    /** Folia (2026-12): states of portals in other regions, read on their own threads (never used on Paper). */
+    private final Map<String, HoleState> elsewhere = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Folia (2026-12): the state of a portal whose blocks another region owns. The answer is the one read there last
+     * (no until the first read); it is read again on that region's thread at most once a second.
+     */
+    private boolean elsewhere(String key, Portal portal, World world, java.util.function.BooleanSupplier read) {
+        HoleState seen = elsewhere.get(key);
+        if (seen == null || tick - seen.tick() >= 20) {
+            elsewhere.put(key, new HoleState(tick, seen != null && seen.open()));
+            regions().at(place(world, portal), () -> elsewhere.put(key, new HoleState(tick, read.getAsBoolean())));
+        }
+        return seen != null && seen.open();
     }
 
     /** Whether the player gets the window of this portal: flat ones only from above, doors while open and doors.view is on. */
@@ -481,7 +533,7 @@ public final class PortalsPlugin implements Listener {
     }
 
     /** Cells of lit flat portals, per world; rebuilt once a second by {@link #checkFrames}. Fluids do not flow in. */
-    private Map<UUID, Set<BlockPosition>> litCells = Map.of();
+    private volatile Map<UUID, Set<BlockPosition>> litCells = Map.of();
 
     /**
      * T-325, vanilla parity: once a second every flat and door portal whose frame lies in loaded chunks is checked. A
@@ -491,28 +543,61 @@ public final class PortalsPlugin implements Listener {
      */
     void checkFrames() {
         if (unlit == null) return;
-        Map<UUID, Set<BlockPosition>> cells = new HashMap<>();
+        // Folia (2026-12): each frame is read on its region's thread; the lit cells of every portal are kept apart and
+        // joined after each check (on Paper all checks run here at once, so the join below sees all of them, as before)
+        Map<String, Lit> before = litByPortal;
+        Map<String, Lit> next = new java.util.concurrent.ConcurrentHashMap<>();
+        litByPortal = next;
         for (Portal portal : portals.values()) {
             if (portal.shape() == Portal.Shape.UPRIGHT || unlit.out(portal.id())) continue;
             if (portal.flat() ? !PortalSwitches.flat(getConfig()) : !PortalSwitches.doors(getConfig())) continue;
             World world = getServer().getWorld(portal.frame().world());
             if (world == null) continue;
-            PortalIntegrity.Loaded loaded = (x, z) -> world.isChunkLoaded(x >> 4, z >> 4);
-            PortalIntegrity.State state = portal.flat()
-                    ? PortalIntegrity.flat(FlatPortals.Hole.of(portal.frame()), frameProbe(world), loaded)
-                    : PortalIntegrity.door(portal.frame(), doorProbe(world), loaded);
-            if (state == PortalIntegrity.State.BROKEN) {
-                unlit.put(portal.id(), true);
-                holes.remove(portal.id());
-                if (shown != null && portal.flat()) shown.surface(portal, false);
-                for (UUID id : List.copyOf(views.keySet())) {
-                    String source = views.get(id).portal();
-                    Portal from = portals.get(source);
-                    if (source.equals(portal.id()) || from != null && portal.id().equals(from.target())) stopView(id);
-                }
-            } else if (portal.flat()) cells.computeIfAbsent(world.getUID(), w -> new HashSet<>()).addAll(FlatPortals.Hole.of(portal.frame()).cells());
+            if (portal.flat() && before != null && before.containsKey(portal.id())) next.put(portal.id(), before.get(portal.id()));
+            regions().at(place(world, portal), () -> checkFrame(portal, world, next));
         }
+        publishLit(next);
+    }
+
+    private record Lit(UUID world, Set<BlockPosition> cells) {}
+    /** The lit cells of each flat portal, from the last check of its frame. */
+    private volatile Map<String, Lit> litByPortal = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Checks one flat or door frame on the thread of its region. */
+    private void checkFrame(Portal portal, World world, Map<String, Lit> lit) {
+        if (unlit.out(portal.id())) { lit.remove(portal.id()); return; }
+        PortalIntegrity.Loaded loaded = (x, z) -> world.isChunkLoaded(x >> 4, z >> 4);
+        PortalIntegrity.State state = portal.flat()
+                ? PortalIntegrity.flat(FlatPortals.Hole.of(portal.frame()), frameProbe(world), loaded)
+                : PortalIntegrity.door(portal.frame(), doorProbe(world), loaded);
+        if (state == PortalIntegrity.State.BROKEN) {
+            lit.remove(portal.id());
+            unlit.put(portal.id(), true);
+            holes.remove(portal.id());
+            if (shown != null && portal.flat()) shown.surface(portal, false);
+            for (UUID id : List.copyOf(views.keySet())) {
+                ActiveView view = views.get(id);
+                if (view == null) continue;
+                String source = view.portal();
+                Portal from = portals.get(source);
+                if (source.equals(portal.id()) || from != null && portal.id().equals(from.target())) stopView(id);
+            }
+        } else if (portal.flat()) lit.put(portal.id(), new Lit(world.getUID(), FlatPortals.Hole.of(portal.frame()).cells()));
+        publishLit(lit);
+    }
+
+    /** Joins the lit cells of all flat portals per world, for the fluid check. */
+    private void publishLit(Map<String, Lit> lit) {
+        if (lit != litByPortal) return;
+        Map<UUID, Set<BlockPosition>> cells = new HashMap<>();
+        for (Lit l : lit.values()) cells.computeIfAbsent(l.world(), w -> new HashSet<>()).addAll(l.cells());
         litCells = cells;
+    }
+
+    /** The place of a portal (its frame origin) for region work. */
+    static Location place(World world, Portal portal) {
+        Point3 o = portal.frame().origin();
+        return new Location(world, o.x(), o.y(), o.z());
     }
 
     /** The block reader of {@link #checkFrames} (a seam for tests). */
@@ -528,7 +613,7 @@ public final class PortalsPlugin implements Listener {
     }
 
     /** Blast radius of primed explosives, kept from prime to explosion (T-325). */
-    private final Map<UUID, Float> blastRadius = new HashMap<>();
+    private final Map<UUID, Float> blastRadius = new java.util.concurrent.ConcurrentHashMap<>();
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void primed(org.bukkit.event.entity.ExplosionPrimeEvent event) {
@@ -579,25 +664,34 @@ public final class PortalsPlugin implements Listener {
     private void syncSurfaces() {
         if (shown == null) return;
         if (!PortalSwitches.flat(getConfig())) { shown.retainSurfaces(Set.of()); return; }
+        // every flat portal that is not shown is removed by its own surface(portal, false) below, so only the surfaces
+        // of portals that are gone or no longer flat are left for retainSurfaces (Folia: each portal on its region)
         Set<String> keep = new HashSet<>();
+        long tick = this.tick;
         for (Portal portal : portals.values()) {
             if (!portal.flat()) continue;
+            keep.add(portal.id());
             World world = getServer().getWorld(portal.frame().world());
-            Point3 c = portal.frame().origin();
-            boolean show = world != null && world.isChunkLoaded((int) Math.floor(c.x()) >> 4, (int) Math.floor(c.z()) >> 4)
-                    && routeOpen(portal, target(portal)) && active(portal) && watched(world, c, 48);
-            if (show) {
-                keep.add(portal.id());
-                Location at = new Location(world, c.x(), c.y() + FlatPortals.PLANE, c.z());
-                for (Player viewer : world.getPlayers()) {
-                    if (viewer.getLocation().distanceSquared(at) > 48 * 48) continue;
-                    if (effect(viewer, "particles")) viewer.spawnParticle(Particle.PORTAL, at, 6, portal.frame().halfWidth() / 2, .1, portal.frame().height() / 4, .2);
-                    if (tick % 80 == 0 && effect(viewer, "sound")) viewer.playSound(at, "minecraft:block.portal.ambient", 0.25f, 1.0f);
-                }
-            }
-            shown.surface(portal, show);
+            if (world == null) { shown.surface(portal, false); continue; }
+            regions().at(place(world, portal), () -> syncSurface(portal, world, tick));
         }
         shown.retainSurfaces(keep);
+    }
+
+    /** The lying surface of one flat portal, on the thread of its region. */
+    private void syncSurface(Portal portal, World world, long tick) {
+        Point3 c = portal.frame().origin();
+        boolean show = world.isChunkLoaded((int) Math.floor(c.x()) >> 4, (int) Math.floor(c.z()) >> 4)
+                && routeOpen(portal, target(portal)) && active(portal) && watched(world, c, 48);
+        if (show) {
+            Location at = new Location(world, c.x(), c.y() + FlatPortals.PLANE, c.z());
+            for (Player viewer : world.getPlayers()) regions().with(viewer, () -> {
+                if (viewer.getWorld() != world || viewer.getLocation().distanceSquared(at) > 48 * 48) return;
+                if (effect(viewer, "particles")) viewer.spawnParticle(Particle.PORTAL, at, 6, portal.frame().halfWidth() / 2, .1, portal.frame().height() / 4, .2);
+                if (tick % 80 == 0 && effect(viewer, "sound")) viewer.playSound(at, "minecraft:block.portal.ambient", 0.25f, 1.0f);
+            });
+        }
+        shown.surface(portal, show);
     }
 
     /** The closed hole the player looks into: at the top face of its bottom block (looking down) or the bottom face of the block above (looking up). */
@@ -641,6 +735,8 @@ public final class PortalsPlugin implements Listener {
             case FLOOR, CEILING -> active(portal);
             case DOOR -> {
                 World world = PortalSwitches.doors(getConfig()) ? getServer().getWorld(portal.frame().world()) : null;
+                if (world != null && !Regions.owns(place(world, portal)))
+                    yield elsewhere("intact:" + portal.id(), portal, world, () -> DoorPortals.intact(portal.frame(), doorProbe(world)));
                 yield world != null && DoorPortals.intact(portal.frame(), doorProbe(world));
             }
         };
@@ -663,7 +759,7 @@ public final class PortalsPlugin implements Listener {
 
     /** The player's last new unlinked flat or door portal of the last ten minutes, to link a new one with. */
     private record Pairing(String id, long until) {}
-    private final Map<UUID, Pairing> pairing = new HashMap<>();
+    private final Map<UUID, Pairing> pairing = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Pairs a new flat or door portal: when the player made another one of the same kind in the last ten minutes that
@@ -964,7 +1060,13 @@ public final class PortalsPlugin implements Listener {
             return;
         }
         java.time.LocalDateTime now = localNow();
-        for (Player player : getServer().getOnlinePlayers()) {
+        for (Player player : getServer().getOnlinePlayers()) regions().with(player, () -> hoursBar(player, now));
+    }
+
+    /** The opening-hours bar of one player, on his thread. */
+    private void hoursBar(Player player, java.time.LocalDateTime now) {
+        {
+            if (!player.isOnline()) return;
             Portal shown = null;
             double best = 36;
             for (Portal portal : portals.values()) {
@@ -978,14 +1080,14 @@ public final class PortalsPlugin implements Listener {
                     shown = portal;
                 }
             }
-            if (shown == null) { hourStates.remove(player.getUniqueId()); continue; }
+            if (shown == null) { hourStates.remove(player.getUniqueId()); return; }
             Portal partner = target(shown);
             Portal blocking = maintenanceOn() && shown.paused() ? shown : maintenanceOn() && partner.paused() ? partner
                     : hoursOpen(shown) ? partner : shown;
             boolean usable = routeOpen(shown,partner);
             boolean paused = maintenanceOn() && blocking.paused();
             String state = shown.id() + "/" + partner.id() + "/" + usable + "/" + blocking.id() + "/" + paused;
-            if (state.equals(hourStates.put(player.getUniqueId(), state)) && !getConfig().getBoolean("opening-hours.continuous-countdown",false)) continue;
+            if (state.equals(hourStates.put(player.getUniqueId(), state)) && !getConfig().getBoolean("opening-hours.continuous-countdown",false)) return;
             PortalHours.Schedule schedule = hours.of(shown.id()).orElse(null);
             boolean open = usable;
             String change = open ? java.util.stream.Stream.of(schedule, hours.of(partner.id()).orElse(null))
@@ -998,18 +1100,23 @@ public final class PortalsPlugin implements Listener {
     /** Style particles every half second and the ambient sound every four seconds, only where a player is within 32 blocks. */
     private void ambient() {
         if (!PortalSwitches.designer(getConfig())) return;   // designer.enabled / manual-portals.enabled (1.24.0)
+        long tick = this.tick;
         for (Portal portal : portals.values()) {
             PortalStyles.Style style = styles.of(portal.id());
-            if (style.plain() || !routeOpen(portal,target(portal)) || !active(portal)) continue;
+            if (style.plain() || !routeOpen(portal,target(portal))) continue;
             World world = getServer().getWorld(portal.frame().world());
             if (world == null) continue;
-            Point3 o = portal.frame().origin();
-            if (!world.isChunkLoaded((int)Math.floor(o.x())>>4, (int)Math.floor(o.z())>>4)) continue;
-            for (Player viewer : world.getPlayers()) {
-                if (viewer.getLocation().distanceSquared(new Location(world, o.x(), o.y(), o.z())) > 32 * 32) continue;
-                if (effect(viewer, "particles")) PortalStyles.ambient(core.particle().paths(), viewer, portal, style);
-                if (tick % 80 == 0 && effect(viewer, "sound")) PortalStyles.ambientSound(viewer, portal, style);
-            }
+            // Folia (2026-12): the frame is read on its region's thread, each viewer gets the effect on his own
+            regions().at(place(world, portal), () -> {
+                if (!active(portal)) return;
+                Point3 o = portal.frame().origin();
+                if (!world.isChunkLoaded((int)Math.floor(o.x())>>4, (int)Math.floor(o.z())>>4)) return;
+                for (Player viewer : world.getPlayers()) regions().with(viewer, () -> {
+                    if (viewer.getWorld() != world || viewer.getLocation().distanceSquared(new Location(world, o.x(), o.y(), o.z())) > 32 * 32) return;
+                    if (effect(viewer, "particles")) PortalStyles.ambient(core.particle().paths(), viewer, portal, style);
+                    if (tick % 80 == 0 && effect(viewer, "sound")) PortalStyles.ambientSound(viewer, portal, style);
+                });
+            });
         }
     }
     void tripCooldown(Player player) {
@@ -1046,28 +1153,23 @@ public final class PortalsPlugin implements Listener {
         ActiveView old = views.remove(player);
         if (old != null) old.view.close();
     }
+    /**
+     * The global timer (Folia 2026-12: the global region thread). It keeps the global bookkeeping and hands out the
+     * rest: the warmups and views of each player run on that player's thread, the checks of each portal on its region's
+     * thread. On Paper, Purpur and Spigot all of it runs at once on the main thread in the same order as before.
+     */
     private void update() {
-        tick++;
+        long tick = ++this.tick;
         if (trips != null) trips.tick(tick);
         if (gates != null) gates.tick(tick);
         corrections.clear(); // admission corrections run synchronously after the move event
         for (var item : List.copyOf(pending.entrySet())) {
             Player player = getServer().getPlayer(item.getKey());
             Passage passage = item.getValue();
-            if (player == null || !player.isOnline() || player.isDead() || passage.admission.isCancelled() || !player.getWorld().equals(passage.start.getWorld())
-                    || player.getLocation().distanceSquared(passage.start) > .8 * .8) {
-                        if (player != null && player.isOnline() && !player.isDead() && !passage.admission.isCancelled()
-                                && player.getWorld().equals(passage.start.getWorld())) actionBar(player,"warmup-moved");
-                        pending.remove(item.getKey());
-                        continue;
-                    }
-            if (tick >= passage.due) {
-                pending.remove(item.getKey());
-                Portal source = portals.get(passage.portal);
-                if (source != null && manualOn() && mayDepart(player, source, true)) travel(player, passage);
-            }
+            if (player == null) { pending.remove(item.getKey(), passage); continue; }
+            regions().with(player, () -> warmup(player, passage, tick));
         }
-        netherViews.tick(tick);
+        if (nativeViews) netherViews.tick(tick);
         boolean manual = PortalSwitches.manual(getConfig());
         if (!manual) pending.clear();
         if (entityTravel != null && manual && retry("Manual entity travel",tick)) try {
@@ -1081,10 +1183,34 @@ public final class PortalsPlugin implements Listener {
         if (tick % 20 == 0) hoursBar();
         if (tick % 20 == 0) checkFrames();
         if (tick % 20 == 0) syncSurfaces();
-        int viewers = 0;
+        viewers.set(0);
         List<Player> online = new ArrayList<>(getServer().getOnlinePlayers());
         if (online.size() > 32) Collections.rotate(online, -(int)((tick / 100 * 32) % online.size()));
-        for (Player player : online) {
+        for (Player player : online) regions().with(player, () -> view(player, manual, tick));
+        if (tick % 200 == 0) cooldown.entrySet().removeIf(e -> tick >= e.getValue());
+    }
+
+    /** One warmup tick of a player waiting at a portal (his own thread). */
+    private void warmup(Player player, Passage passage, long tick) {
+        if (pending.get(player.getUniqueId()) != passage) return;
+        if (!player.isOnline() || player.isDead() || passage.admission.isCancelled() || !player.getWorld().equals(passage.start.getWorld())
+                || player.getLocation().distanceSquared(passage.start) > .8 * .8) {
+            if (player.isOnline() && !player.isDead() && !passage.admission.isCancelled()
+                    && player.getWorld().equals(passage.start.getWorld())) actionBar(player,"warmup-moved");
+            pending.remove(player.getUniqueId(), passage);
+            return;
+        }
+        if (tick >= passage.due) {
+            if (!pending.remove(player.getUniqueId(), passage)) return;
+            Portal source = portals.get(passage.portal);
+            if (source != null && manualOn() && mayDepart(player, source, true)) travel(player, passage);
+        }
+    }
+
+    /** The views of one player in this tick (his own thread): a manual portal, a travel gate or a native portal. */
+    private void view(Player player, boolean manual, long tick) {
+        {
+            if (!player.isOnline()) return;
             Portal nearest = null;
             double best = 144;
             Point3 eye = point(player.getEyeLocation());
@@ -1099,14 +1225,14 @@ public final class PortalsPlugin implements Listener {
                 }
             }
             TravelGates.Side gate = gates == null ? null : gates.nearest(player, eye);
-            if (viewers >= 32) {
+            if (viewers.get() >= 32) {
                 if ((nearest != null || gate != null) && tick % 100 == 0) actionBar(player,"view-busy");
                 stopView(player.getUniqueId());
                 endViews.close(player.getUniqueId());
                 gatewayViews.close(player.getUniqueId());
                 netherViews.close(player.getUniqueId());
                 if (gates != null) gates.release(player.getUniqueId());
-                continue;
+                return;
             }
             String operation = nearest == null ? "Native preview " + player.getWorld().getName() : "Manual preview " + nearest.id();
             if (gate != null) {
@@ -1114,23 +1240,24 @@ public final class PortalsPlugin implements Listener {
                 endViews.close(player.getUniqueId());
                 gatewayViews.close(player.getUniqueId());
                 netherViews.close(player.getUniqueId());
-                viewers++;
+                viewers.incrementAndGet();
                 gates.show(player, gate, eye, tick);
-                continue;
+                return;
             }
             if (gates != null) gates.release(player.getUniqueId());
-            if (!retry(operation,tick)) { stopView(player.getUniqueId()); continue; }
+            if (!retry(operation,tick)) { stopView(player.getUniqueId()); return; }
             if (nearest == null) {
                 stopView(player.getUniqueId());
                 try {
-                    if (netherViews.update(player, tick)) {
+                    if (!nativeViews) { /* Folia: off, see onEnable */ }
+                    else if (netherViews.update(player, tick)) {
                         endViews.close(player.getUniqueId());
                         gatewayViews.close(player.getUniqueId());
-                        viewers++;
+                        viewers.incrementAndGet();
                     } else if (endViews.update(player, tick)) {
                         gatewayViews.close(player.getUniqueId());
-                        viewers++;
-                    } else if (gatewayViews.update(player, tick)) viewers++;
+                        viewers.incrementAndGet();
+                    } else if (gatewayViews.update(player, tick)) viewers.incrementAndGet();
                     recovered(operation);
                 }
                 catch (RuntimeException failure) {
@@ -1139,22 +1266,24 @@ public final class PortalsPlugin implements Listener {
                     netherViews.close(player.getUniqueId());
                     failed(operation,tick,failure);
                 }
-                continue;
+                return;
             }
             endViews.close(player.getUniqueId());
             gatewayViews.close(player.getUniqueId());
             netherViews.close(player.getUniqueId());
-            viewers++;
+            viewers.incrementAndGet();
             destinationChunks.touch(target(nearest).frame(), tick);
             ActiveView view = views.get(player.getUniqueId());
+            boolean opened = false;
             if (view == null || view.view.isClosed() || !view.portal.equals(nearest.id())) {
+                opened = true;
                 stopView(player.getUniqueId());
                 try {
                     // flat and door portals draw no client-only rim: their own frame or door is the rim
                     view = new ActiveView(nearest.id(), shown.window(player, nearest.shape() == Portal.Shape.UPRIGHT ? Material.BLACK_CONCRETE : null));
                     views.put(player.getUniqueId(), view);
                 } catch (IllegalStateException busy) {
-                    continue;
+                    return;
                 }
             }
             try {
@@ -1162,7 +1291,7 @@ public final class PortalsPlugin implements Listener {
                 if (nearest.flat()) {
                     if (!view.view.horizontal(nearest.horizontal(), flatTarget(nearest, destination), eye, FlatPortals.Hole.of(nearest.frame()).cells(), tick)) {
                         stopView(player.getUniqueId());
-                        continue;
+                        return;
                     }
                 } else {
                     ViewFrame entryFrame = oriented(nearest.frame(), eye);
@@ -1171,6 +1300,7 @@ public final class PortalsPlugin implements Listener {
                     if (nearest.shape() == Portal.Shape.DOOR) view.view.doorway(entryFrame, exitFrame, eye, Set.copyOf(DoorPortals.cells(nearest.frame())), tick);
                     else view.view.upright(entryFrame, exitFrame, eye, Set.of(), tick);
                 }
+                moreDestinationsHint(player, nearest, opened, tick);
                 if (tick % 20 == 0 && effect(player, "particles") && nearest.shape() != Portal.Shape.DOOR)
                     core.particle().visuals().particles(player, Particle.END_ROD, PortalShapes.outline(core.particle().paths(), nearest, 8), null);
                 recovered(operation);
@@ -1179,8 +1309,39 @@ public final class PortalsPlugin implements Listener {
                 failed(operation,tick,failure);
             }
         }
-        if (tick % 200 == 0) cooldown.entrySet().removeIf(e -> tick >= e.getValue());
     }
+    /**
+     * 1.33.0: riders. A player in a boat or cart sends no moves of his own, so the vehicle's moves are checked: when a
+     * ridden vehicle crosses a portal it goes through with everybody on it (entity-travel.riders), else the riders see
+     * why in the action bar.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void vehicleMove(org.bukkit.event.vehicle.VehicleMoveEvent event) {
+        org.bukkit.entity.Vehicle vehicle = event.getVehicle();
+        Player player = null;
+        for (org.bukkit.entity.Entity passenger : vehicle.getPassengers()) if (passenger instanceof Player rider) { player = rider; break; }
+        if (player == null || !PortalSwitches.manual(getConfig()) || vehicle.getWorld() != event.getTo().getWorld()) return;
+        UUID playerId = player.getUniqueId();
+        Portal arrived = arrivals.get(playerId);
+        if (arrived != null && (!vehicle.getWorld().getUID().equals(arrived.frame().world()) || !nearArrival(arrived, point(event.getTo())))) arrivals.remove(playerId);
+        if (trips != null && trips.active(player)) return;
+        UUID worldId = vehicle.getWorld().getUID();
+        double tx = event.getTo().getX(), ty = event.getTo().getY(), tz = event.getTo().getZ();
+        for (Portal portal : portals.values()) {
+            var frame = portal.frame();
+            if (!frame.world().equals(worldId)) continue;
+            double dx = tx - frame.origin().x(), dy = ty - frame.origin().y(), dz = tz - frame.origin().z(), reach = frame.halfWidth() + frame.height() + 3;
+            if (dx * dx + dy * dy + dz * dz > reach * reach) continue;
+            Portal destination = target(portal);
+            if (destination == null || !PortalShapes.crosses(portal, point(event.getFrom()), point(event.getTo()), .3, vehicle.getHeight() + player.getHeight())) continue;
+            if (!active(portal) || portal.equals(arrivals.get(playerId))) continue;
+            destination = pickDestination(player, portal, destination);
+            if (ridersOn() && rideThrough(player, portal, destination, event.getFrom())) return;
+            if (firstApproach(player, portal, "vehicle", event.getFrom())) actionBar(player, "gate.vehicle");
+            return;
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void move(PlayerMoveEvent event) {
         if (event.getTo() == null || event instanceof PlayerTeleportEvent) return;
@@ -1211,7 +1372,10 @@ public final class PortalsPlugin implements Listener {
             if (!active(portal)) continue;   // 1.28.0: a closed door is a door, a filled hole or a switched-off part is no portal
             // A falling or jumping player cannot be held at a flat opening, and a door refuses nobody: they pass on.
             if (portal.equals(arrivals.get(playerId))) continue;
+            destination = pickDestination(player, portal, destination);
             if (player.isInsideVehicle()) {
+                // 1.33.0: a ridden boat, cart, horse or pig goes through with everybody on it (entity-travel.riders)
+                if (ridersOn() && rideThrough(player, portal, destination, event.getFrom())) return;
                 if (firstApproach(player, portal, "vehicle", event.getFrom())) actionBar(player, "gate.vehicle");
                 return;
             }
@@ -1255,16 +1419,27 @@ public final class PortalsPlugin implements Listener {
     }
     private boolean travel(Player player, Passage passage) {
         Portal entrance = portals.get(passage.portal), destination = portals.get(passage.target);
-        if (entrance == null || !PortalSwitches.manual(getConfig()) || !routeOpenNow(entrance, destination) || !Objects.equals(entrance.target(), destination.id()) || !allowed(player, entrance) || !allowed(player, destination)
-                || !active(entrance) || !reachable(destination)) return false;
+        if (entrance == null || !PortalSwitches.manual(getConfig()) || !routeOpenNow(entrance, destination) || !leadsTo(entrance, destination) || !allowed(player, entrance) || !allowed(player, destination)
+                || !active(entrance)) return false;
         World world = getServer().getWorld(destination.frame().world());
         if (world == null) {
+            if (!reachable(destination)) return false;
             say(player, "unavailable");
             return false;
         }
+        // Folia (2026-12): the destination is read on its region's thread, the player travels from his own
+        float yaw = player.getLocation().getYaw();
+        double height = player.getHeight();
+        Point3 start = point(passage.start);
         // 1.28.0: where to come out depends on how both openings lie (PortalShapes.exits); upright to upright as before
-        List<PortalShapes.Exit> exits = PortalShapes.exits(entrance, destination, point(passage.start), player.getLocation().getYaw(), player.getHeight(),
-                (p, h) -> safe(new Location(world, p.x(), p.y(), p.z()), h));
+        return regions().via(place(world, destination), player,
+                () -> !reachable(destination) ? null : PortalShapes.exits(entrance, destination, start, yaw, height,
+                        (p, h) -> safe(new Location(world, p.x(), p.y(), p.z()), h)),
+                exits -> exits != null && travel(player, passage, entrance, destination, world, exits));
+    }
+
+    /** The second half of {@link #travel(Player, Passage)}, on the player's thread with the exits read at the destination. */
+    private boolean travel(Player player, Passage passage, Portal entrance, Portal destination, World world, List<PortalShapes.Exit> exits) {
         if (exits.isEmpty()) {
             if (firstApproach(player, entrance, "unsafe", passage.start)) say(player, "unsafe");
             return false;
@@ -1283,20 +1458,206 @@ public final class PortalsPlugin implements Listener {
         // 1.29.0: mobs that hunt the player follow him through, animals on his lead come along
         List<org.bukkit.entity.Mob> hunters = entityTravel == null || (!(entrance.publicAccess() && destination.publicAccess()) && !PortalSwitches.on(getConfig(), "entity-travel.private-hunters")) ? List.of() : entityTravel.hunters(player);
         List<org.bukkit.entity.LivingEntity> leashed = entityTravel == null ? List.of() : entityTravel.leashed(player);
-        if (!player.teleport(location, PlayerTeleportEvent.TeleportCause.PLUGIN)) {
-            say(player, "cancelled");
-            return false;
+        Point3 push = momentum;
+        return regions().teleport(player, location, moved -> {
+            if (!moved) {
+                say(player, "cancelled");
+                return;
+            }
+            EntityTravel along = entityTravel;
+            if (along != null) along.chase(hunters, player, entrance, tick);
+            GateCompany.bring(regions(), leashed, player, location, id -> { if (along != null) along.arrived(id, tick); });
+            arrivals.put(player.getUniqueId(), destination);
+            approaches.remove(player.getUniqueId());
+            travelled(player);
+            player.setVelocity(new Vector(push.x(), push.y(), push.z()));
+            player.setFallDistance(0);
+            runEntryCommands(player, entrance, destination, location);
+            if (styles != null && PortalSwitches.designer(getConfig())) PortalStyles.arrival(location, styles.of(destination.id()), null);
+        });
+    }
+    /**
+     * 1.33.0: the destination of one passage. A portal with more destinations (portal menu) picks one of those the
+     * player may use and that are open now, at random or in turn; without them, or with the part off, its link.
+     */
+    private Portal pickDestination(Player player, Portal portal, Portal link) {
+        if (extras == null || !PortalSwitches.on(getConfig(), PortalSwitches.MORE_DESTINATIONS) || extras.of(portal.id()).destinations().isEmpty()) return link;
+        String chosen = extras.pick(portal.id(), link.id(), id -> {
+            Portal d = portals.get(id);
+            return d != null && allowed(player, d) && routeOpenNow(portal, d) && hoursOpen(d) && reachable(d);
+        });
+        Portal picked = chosen == null ? null : portals.get(chosen);
+        return picked == null ? link : picked;
+    }
+
+    /**
+     * The view of a portal shows its link. With more destinations (1.33.0) the player is told in the action bar, when the
+     * view opens and every three seconds while it stays open, that the passage picks one of them at random or in turn.
+     */
+    private void moreDestinationsHint(Player player, Portal portal, boolean opened, long tick) {
+        if (!opened && tick % 60 != 0) return;
+        if (extras == null || !PortalSwitches.on(getConfig(), PortalSwitches.MORE_DESTINATIONS)) return;
+        PortalExtras.Extra extra = extras.of(portal.id());
+        if (extra.destinations().isEmpty()) return;
+        actionBar(player, "extras.view-hint", plain(player, modeKey(extra.mode())), extra.destinations().size() + 1, target(portal).id());
+    }
+
+    /** Language key of how a portal with more destinations picks one. */
+    static String modeKey(PortalExtras.Mode mode) {
+        return mode == PortalExtras.Mode.ROTATE ? "extras.mode-rotate" : "extras.mode-random";
+    }
+
+    /** The link of {@code entrance}, or (1.33.0, with the part on) one of its extra destinations. */
+    private boolean leadsTo(Portal entrance, Portal destination) {
+        if (destination == null) return false;
+        if (Objects.equals(entrance.target(), destination.id())) return true;
+        return extras != null && PortalSwitches.on(getConfig(), PortalSwitches.MORE_DESTINATIONS)
+                && extras.leadsTo(entrance.id(), entrance.target(), destination.id());
+    }
+
+    PortalExtras extras() { return extras; }
+
+    /**
+     * 1.33.0, for the console and scripts (players use the portal menu; hidden from help and tab completion):
+     * {@code /vportal extras NAME [dest add|remove PORTAL | mode random|rotate | cmd add console|player LINE | cmd remove N | cmd clear]}.
+     */
+    void extrasCommand(org.bukkit.command.CommandSender sender, String name, String change) {
+        Portal portal = name == null ? null : portals.get(name.toLowerCase(Locale.ROOT));
+        if (portal == null || extras == null) { lang.send(sender, "extras.cli-usage"); return; }
+        PortalExtras.Extra e = extras.of(portal.id());
+        if (change == null || change.isBlank()) {
+            sender.sendMessage(portal.id() + " -> " + Objects.toString(portal.target(), "-") + " + " + e.destinations() + " (" + e.mode().name().toLowerCase(Locale.ROOT) + ")");
+            for (int i = 0; i < e.commands().size(); i++) sender.sendMessage((i + 1) + ". " + e.commands().get(i).stored());
+            return;
         }
-        if (entityTravel != null) entityTravel.chase(hunters, player, entrance, tick);
-        for (UUID id : GateCompany.bring(leashed, player, location)) if (entityTravel != null) entityTravel.arrived(id, tick);
-        arrivals.put(player.getUniqueId(), destination);
-        approaches.remove(player.getUniqueId());
-        travelled(player);
-        player.setVelocity(new Vector(momentum.x(), momentum.y(), momentum.z()));
-        player.setFallDistance(0);
+        String[] w = change.strip().split("\\s+", 3);
+        List<String> destinations = new ArrayList<>(e.destinations());
+        List<PortalExtras.Command> commands = new ArrayList<>(e.commands());
+        PortalExtras.Mode mode = e.mode();
+        try {
+            switch (w[0].toLowerCase(Locale.ROOT)) {
+                case "dest" -> {
+                    String id = w.length > 2 ? w[2].toLowerCase(Locale.ROOT) : "";
+                    if (w.length < 3 || !portals.containsKey(id) || id.equals(portal.id())) throw new IllegalArgumentException();
+                    if (w[1].equalsIgnoreCase("add") && !destinations.contains(id) && destinations.size() < PortalExtras.MAX_DESTINATIONS) destinations.add(id);
+                    else if (w[1].equalsIgnoreCase("remove")) destinations.remove(id);
+                    else throw new IllegalArgumentException();
+                }
+                case "mode" -> mode = w.length > 1 && w[1].equalsIgnoreCase("rotate") ? PortalExtras.Mode.ROTATE : PortalExtras.Mode.RANDOM;
+                case "cmd" -> {
+                    if (w.length >= 2 && w[1].equalsIgnoreCase("clear")) commands.clear();
+                    else if (w.length == 3 && w[1].equalsIgnoreCase("remove")) commands.remove(Integer.parseInt(w[2].strip()) - 1);
+                    else if (w.length == 3 && w[1].equalsIgnoreCase("add") && commands.size() < PortalExtras.MAX_COMMANDS) {
+                        String[] kind = w[2].split("\\s+", 2);
+                        if (kind.length < 2 || !(kind[0].equalsIgnoreCase("console") || kind[0].equalsIgnoreCase("player"))) throw new IllegalArgumentException();
+                        commands.add(new PortalExtras.Command(kind[0].equalsIgnoreCase("console"), kind[1]));
+                    } else throw new IllegalArgumentException();
+                }
+                default -> throw new IllegalArgumentException();
+            }
+            extras.set(portal.id(), new PortalExtras.Extra(destinations, mode, commands));
+            lang.send(sender, "extras.cli-done", "name", portal.id());
+        } catch (IllegalArgumentException | IndexOutOfBoundsException wrong) {
+            lang.send(sender, "extras.cli-usage");
+        } catch (java.io.IOException failure) {
+            say(sender, "failed");
+            getLogger().warning("Cannot save portal-extras.yml: " + failure);
+        }
+    }
+
+    /**
+     * 1.33.0: the commands of the entrance run once the player has arrived: "console:" lines as the server console,
+     * "player:" lines as the player with his own permissions. Only holders of vystormportals.commands can set them.
+     */
+    void runEntryCommands(Player player, Portal entrance, Portal destination, Location at) {
+        if (extras == null || !PortalSwitches.on(getConfig(), PortalSwitches.ENTRY_COMMANDS)) return;
+        List<PortalExtras.Command> commands = extras.of(entrance.id()).commands();
+        if (commands.isEmpty()) return;
+        Map<String, String> values = new LinkedHashMap<>();
+        values.put("player", player.getName());
+        values.put("uuid", player.getUniqueId().toString());
+        values.put("portal", entrance.id());
+        values.put("destination", destination.id());
+        values.put("world", at.getWorld() == null ? "" : at.getWorld().getName());
+        values.put("x", Integer.toString(at.getBlockX()));
+        values.put("y", Integer.toString(at.getBlockY()));
+        values.put("z", Integer.toString(at.getBlockZ()));
+        for (PortalExtras.Command command : commands) {
+            String line = PortalExtras.fill(command.line(), values);
+            // Folia (2026-12): console lines on the global thread, player lines on his (Paper: at once, as before)
+            try {
+                (command.console() ? regions().console(line) : regions().command(player, line)).whenComplete((ok, failure) -> {
+                    if (failure != null) getLogger().warning("Portal " + entrance.id() + ": command '" + line + "' failed: " + failure);
+                });
+            } catch (RuntimeException failure) {
+                getLogger().warning("Portal " + entrance.id() + ": command '" + line + "' failed: " + failure);
+            }
+        }
+    }
+
+    boolean ridersOn() {
+        return PortalSwitches.on(getConfig(), "entity-travel.enabled") && PortalSwitches.on(getConfig(), RIDERS);
+    }
+
+    static final String RIDERS = "entity-travel.riders";
+
+    /**
+     * 1.33.0 (Multiverse-Portals #267/#611): the vehicle the player rides goes through the portal with all its riders.
+     * Every player on it must be allowed through both portals; mobs on it come along. False (nothing happens) when a
+     * rider may not travel, the route is closed or there is no safe room for the vehicle on the other side.
+     */
+    private boolean rideThrough(Player player, Portal entrance, Portal destination, Location from) {
+        org.bukkit.entity.Entity vehicle = player.getVehicle();
+        if (vehicle == null || vehicle.getVehicle() != null || GateCompany.leashed(vehicle)) return false;
+        List<Player> riders = new ArrayList<>();
+        for (org.bukkit.entity.Entity passenger : vehicle.getPassengers()) {
+            if (!passenger.getPassengers().isEmpty()) return false;
+            if (passenger instanceof Player rider) riders.add(rider);
+        }
+        if (!active(entrance) || !routeOpenNow(entrance, destination) || !hoursOpen(entrance) || !hoursOpen(destination)) return false;
+        for (Player rider : riders) if (!mayDepart(rider, entrance, false) || !allowed(rider, entrance) || !allowed(rider, destination)) return false;
+        World world = getServer().getWorld(destination.frame().world());
+        if (world == null) return false;
+        double height = vehicle.getHeight() + player.getHeight();
+        float yaw = vehicle.getLocation().getYaw();
+        Point3 start = point(from);
+        // Folia (2026-12): the destination is read on its region's thread, the vehicle travels from its own
+        return regions().via(place(world, destination), vehicle,
+                () -> !reachable(destination) ? null : PortalShapes.exits(entrance, destination, start, yaw, height,
+                        (p, h) -> safe(new Location(world, p.x(), p.y(), p.z()), h)),
+                exits -> exits != null && rideThrough(player, vehicle, riders, entrance, destination, from, world, exits));
+    }
+
+    /** The second half of {@link #rideThrough(Player, Portal, Portal, Location)}, on the vehicle's thread. */
+    private boolean rideThrough(Player player, org.bukkit.entity.Entity vehicle, List<Player> riders, Portal entrance, Portal destination, Location from,
+            World world, List<PortalShapes.Exit> exits) {
+        if (exits.isEmpty()) {
+            if (firstApproach(player, entrance, "unsafe", from)) say(player, "unsafe");
+            return true;
+        }
+        PortalShapes.Exit exit = exits.getFirst();
+        Location location = new Location(world, exit.position().x(), exit.position().y(), exit.position().z(), exit.yaw(), vehicle.getLocation().getPitch());
+        Vector velocity = vehicle.getVelocity();
+        Point3 momentum = exit.keepsMomentum() ? exit.entry().directionTo(exit.exit(), new Point3(velocity.getX(), velocity.getY(), velocity.getZ())) : new Point3(0, 0, 0);
+        for (Player rider : riders) stopView(rider.getUniqueId());
+        if (!core.compat().passengers().teleportRetainingPassengers(vehicle, location)) {
+            say(player, "cancelled");
+            return true;
+        }
+        vehicle.setVelocity(new Vector(momentum.x(), momentum.y(), momentum.z()));
+        vehicle.setFallDistance(0);
+        if (entityTravel != null) entityTravel.arrived(vehicle.getUniqueId(), tick);
+        for (Player rider : riders) {
+            arrivals.put(rider.getUniqueId(), destination);
+            approaches.remove(rider.getUniqueId());
+            travelled(rider);
+            rider.setFallDistance(0);
+            runEntryCommands(rider, entrance, destination, location);
+        }
         if (styles != null && PortalSwitches.designer(getConfig())) PortalStyles.arrival(location, styles.of(destination.id()), null);
         return true;
     }
+
     static ViewFrame reverse(ViewFrame f) {
         return new ViewFrame(f.world(), f.origin(), f.quarterTurns() + 2, f.halfWidth(), f.height());
     }
@@ -1377,6 +1738,11 @@ public final class PortalsPlugin implements Listener {
         Location exact = to.clone();
         if (Float.isNaN(exact.getYaw())) exact.setYaw(event.getRespawnLocation().getYaw());
         if (Float.isNaN(exact.getPitch())) exact.setPitch(event.getRespawnLocation().getPitch());
+        // Folia (2026-12): the respawn place must be chosen now, and a spawn in another region cannot be checked from here
+        if (!Regions.owns(exact)) {
+            TaskGroup.unsupported(owner, TaskGroup.ServerFeature.MAIN_THREAD, "spawn.on-respawn to a spawn in another region");
+            return;
+        }
         Location at = settle(exact, event.getPlayer().getHeight());
         if (at == null) { getLogger().warning("spawn.on-respawn: the spawn is not safe, " + event.getPlayer().getName() + " respawns where Minecraft chose"); return; }
         event.setRespawnLocation(at);   // a plugin respawn location is used as it is: no vanilla spawn radius
@@ -1387,15 +1753,18 @@ public final class PortalsPlugin implements Listener {
         Player player = event.getPlayer();
         Location to = gates.joinSpawn(player, !player.hasPlayedBefore());
         if (to == null) return;
-        getServer().getScheduler().runTask(owner, () -> {
+        // Folia (2026-12): on the player's next tick; the spawn is read on its region's thread
+        regions().nextFor(player, () -> {
             if (!player.isOnline()) return;
             Location exact = to.clone();
             if (Float.isNaN(exact.getYaw())) exact.setYaw(player.getLocation().getYaw());
             if (Float.isNaN(exact.getPitch())) exact.setPitch(player.getLocation().getPitch());
-            Location at = settle(exact, player.getHeight());
-            if (at == null) { say(player, "unsafe"); return; }
-            if (at.getY() != exact.getY()) say(player, "gate.moved", (int) Math.round(at.getY() - exact.getY()));
-            player.teleport(at, PlayerTeleportEvent.TeleportCause.PLUGIN);
+            double height = player.getHeight();
+            regions().via(exact, player, () -> settle(exact, height), at -> {
+                if (at == null) { say(player, "unsafe"); return false; }
+                if (at.getY() != exact.getY()) say(player, "gate.moved", (int) Math.round(at.getY() - exact.getY()));
+                return regions().teleport(player, at, moved -> { });
+            });
         });
     }
     /**
@@ -1460,7 +1829,7 @@ public final class PortalsPlugin implements Listener {
             if (block.getY() != hole.y() || block.getX() < hole.minX() - 1 || block.getX() > hole.minX() + hole.width()
                     || block.getZ() < hole.minZ() - 1 || block.getZ() > hole.minZ() + hole.depth()) continue;
             holes.remove(portal.id());
-            if (tasks != null) tasks.later(1, () -> {
+            if (tasks != null) regions().laterAt(block.getLocation(), 1, () -> {
                 holes.remove(portal.id());
                 Portal current = portals.get(portal.id());
                 if (current != null && current.flat() && !active(current)) shown.surface(current,false);
@@ -1488,7 +1857,7 @@ public final class PortalsPlugin implements Listener {
         }
         return covered;
     }
-    private void commit(Map<String, Portal> next) throws Exception {
+    private synchronized void commit(Map<String, Portal> next) throws Exception {   // Folia: players in two regions may edit at once
         if (store == null) throw new java.io.IOException("Repair portals.yml and restart before editing portals");
         Set<String> changed = new HashSet<>(portals.keySet());
         changed.addAll(next.keySet());
@@ -1507,6 +1876,7 @@ public final class PortalsPlugin implements Listener {
         if (styles != null) styles.retain(portals.keySet());
         if (hours != null) hours.retain(portals.keySet());
         if (unlit != null) unlit.retain(portals.keySet());
+        if (extras != null) extras.retain(portals.keySet());
         approaches.values().removeIf(a -> changed.contains(a.portal()) || next.containsKey(a.portal()) && changed.contains(next.get(a.portal()).target()));
         changed.forEach(holes::remove);
         changed.forEach(id -> failures.remove("Manual preview " + id));
@@ -1771,6 +2141,7 @@ public final class PortalsPlugin implements Listener {
                         if (hours != null && hours.of(p.id()).isPresent()) hours.set(newId, hours.of(p.id()).get());
                         if (styles != null && !styles.of(p.id()).plain()) styles.set(newId, styles.of(p.id()));
                         if (trips != null) before = trips.renameStop(p.id(),newId);
+                        if (extras != null) extras.rename(p.id(), newId);
                         commit(updated);
                     } catch (Exception failure) {
                         if (trips != null) trips.restoreStops(before);
@@ -2139,6 +2510,8 @@ public final class PortalsPlugin implements Listener {
                 .sub("setspawn", s -> hide(p, "setspawn", s).playerOnly().arg(spawnPoint(p)).arg(spawnAction(p)).executes(ctx -> p.setSpawnCommand(ctx.player(), ctx.input("point"), ctx.input("action"))))
                 .sub("door", s -> hide(p, "door", s).playerOnly().arg(newPortalName(p,"name","door-").optional())
                         .executes(ctx -> p.run(ctx.player(), args("door", ctx.get("name")))))
+                .sub("extras", s -> s.permission("vystormportals.commands").visibleWhen(() -> false).arg(Arg.word("name"))
+                        .arg(Arg.greedy("change").optional()).executes(ctx -> p.extrasCommand(ctx.sender(), ctx.get("name"), ctx.get("change"))))
                 .sub("import", s -> hide(p, "import", s).permission("vystormportals.admin").arg(Arg.choice("source", "huskhomes"))
                         .executes(ctx -> p.importHuskHomes(ctx.sender())))
                 .build();
@@ -2147,6 +2520,12 @@ public final class PortalsPlugin implements Listener {
      * {@code /vportal import huskhomes} (1.22.0, players with vystormportals.admin and the console): copies HuskHomes
      * homes and warps into travel.yml. Existing homes and warps are kept. The database is read off the server thread.
      */
+    /** Work for a command sender from an async task: next tick on the player's thread, else on the global thread. */
+    private void toSender(CommandSender sender, Runnable work) {
+        if (sender instanceof org.bukkit.entity.Entity entity) regions().nextFor(entity, work);
+        else regions().next(work);
+    }
+
     void importHuskHomes(CommandSender sender) {
         if (!PortalSwitches.on(getConfig(), PortalSwitches.IMPORT)) {
             say(sender, PortalSwitches.OFF);
@@ -2158,17 +2537,17 @@ public final class PortalsPlugin implements Listener {
         }
         java.nio.file.Path husk = getDataFolder().toPath().resolveSibling("HuskHomes");
         say(sender, "gate.import-started");
-        Bukkit.getScheduler().runTaskAsynchronously(owner, () -> {
+        tasks.async(() -> {
             List<HuskHomesImport.Row> rows;
             try {
                 rows = HuskHomesImport.read(husk);
             } catch (Exception failure) {
                 getLogger().warning("HuskHomes import failed: " + failure);
                 String reason = String.valueOf(failure.getMessage());
-                Bukkit.getScheduler().runTask(owner, () -> say(sender, "gate.import-failed", reason));
+                toSender(sender, () -> say(sender, "gate.import-failed", reason));
                 return;
             }
-            Bukkit.getScheduler().runTask(owner, () -> {
+            toSender(sender, () -> {
                 if (gates == null) return;
                 try {
                     List<String> report = new ArrayList<>();

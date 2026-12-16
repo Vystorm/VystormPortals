@@ -59,7 +59,7 @@ final class PortalMenu {
                 actions.put(52,click->{player.closeInventory();plugin.run(player,"door");});
             }
         }
-        button(inventory,actions,49,player,Material.COMPASS,"qol.hub",()->player.performCommand("vmenu"));
+        button(inventory,actions,49,player,Material.COMPASS,"qol.hub",()->Regions.or(plugin.regions()).command(player,"vmenu"));
         if(plugin.tripsAvailable(player)) button(inventory,actions,48,player,Material.MAP,"qol.trips",()->trips(player));
         TravelMenu travel=plugin.travelMenu();
         if(travel!=null && travel.access(player)) {   // 1.27.0: homes and warps
@@ -125,6 +125,10 @@ final class PortalMenu {
                 inventory.setItem(17,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.FIREWORK_STAR,"menu.style","menu.style-lore"));
                 actions.put(17,c->style(player,id));
             }
+            if(plugin.extras()!=null && PortalSwitches.on(plugin.getConfig(),PortalSwitches.MORE_DESTINATIONS))   // 1.33.0
+                button(inventory,actions,20,player,Material.RECOVERY_COMPASS,"extras.destinations",()->destinations(player,id,0));
+            if(plugin.extras()!=null && PortalSwitches.on(plugin.getConfig(),PortalSwitches.ENTRY_COMMANDS) && player.hasPermission("vystormportals.commands"))
+                button(inventory,actions,21,player,Material.COMMAND_BLOCK,"extras.commands",()->commands(player,id,0));
             inventory.setItem(16,MenuItems.item(plugin.core().compat().platform(),lang,player,Material.LAVA_BUCKET,"menu.delete","menu.delete-lore"));
             actions.put(16,c->{
                 if(!c.isShiftClick()) {lang.send(player,"menu.delete-hint","name",id);return;}
@@ -319,6 +323,77 @@ final class PortalMenu {
         choices(player,lang.plain(player,"qol.trusted"),rows,page,()->detail(player,id));
     }
 
+    /** 1.33.0: more destinations of a portal (besides its link) and how one is picked; every change is saved at once. */
+    void destinations(Player player,String id,int page) {
+        Portal portal=plugin.portals().get(id);
+        PortalExtras extras=plugin.extras();
+        if(portal==null || extras==null || !plugin.canEdit(player,portal) || !PortalSwitches.on(plugin.getConfig(),PortalSwitches.MORE_DESTINATIONS)) return;
+        PortalExtras.Extra e=extras.of(id);
+        List<Choice> rows=new ArrayList<>();
+        String mode=lang.plain(player,"extras.mode-"+e.mode().name().toLowerCase(Locale.ROOT));
+        rows.add(new Choice(lang.plain(player,"extras.mode","mode",mode),Material.COMPARATOR,()->{
+            saveExtra(player,id,new PortalExtras.Extra(e.destinations(),e.mode()==PortalExtras.Mode.RANDOM?PortalExtras.Mode.ROTATE:PortalExtras.Mode.RANDOM,e.commands()));
+            destinations(player,id,page);
+        }));
+        if(portal.target()==null) rows.add(new Choice(lang.plain(player,"extras.needs-link"),Material.LEAD,()->linkPicker(player,id,0)));
+        if(e.destinations().size()<PortalExtras.MAX_DESTINATIONS) rows.add(new Choice(lang.plain(player,"extras.add-destination"),Material.LIME_DYE,()->{
+            List<Choice> candidates=plugin.portals().values().stream()
+                    .filter(p->!p.id().equals(id) && !p.id().equals(portal.target()) && !e.destinations().contains(p.id()) && plugin.canEdit(player,p))
+                    .sorted(Comparator.comparing(Portal::id)).map(p->new Choice(p.id(),Material.ENDER_PEARL,()->{
+                        PortalExtras.Extra now=extras.of(id);
+                        List<String> next=new ArrayList<>(now.destinations()); next.add(p.id());
+                        saveExtra(player,id,new PortalExtras.Extra(next,now.mode(),now.commands()));
+                        destinations(player,id,0);
+                    })).toList();
+            choices(player,lang.plain(player,"extras.add-destination"),candidates,0,()->destinations(player,id,page));
+        }));
+        if(portal.target()!=null) rows.add(new Choice(lang.plain(player,"extras.link","name",portal.target()),Material.ENDER_EYE,()->{}));
+        for(String d:e.destinations()) rows.add(new Choice(lang.plain(player,"extras.remove-destination","name",d),Material.SHEARS,()->{
+            PortalExtras.Extra now=extras.of(id);
+            saveExtra(player,id,new PortalExtras.Extra(now.destinations().stream().filter(x->!x.equals(d)).toList(),now.mode(),now.commands()));
+            destinations(player,id,page);
+        }));
+        choices(player,lang.plain(player,"extras.destinations-title","name",id),rows,page,()->detail(player,id));
+    }
+
+    /** 1.33.0: commands that run when somebody comes through; only for holders of vystormportals.commands. */
+    void commands(Player player,String id,int page) {
+        Portal portal=plugin.portals().get(id);
+        PortalExtras extras=plugin.extras();
+        if(portal==null || extras==null || !plugin.canEdit(player,portal) || !player.hasPermission("vystormportals.commands")
+                || !PortalSwitches.on(plugin.getConfig(),PortalSwitches.ENTRY_COMMANDS)) return;
+        PortalExtras.Extra e=extras.of(id);
+        List<Choice> rows=new ArrayList<>();
+        if(e.commands().size()<PortalExtras.MAX_COMMANDS) for(boolean console:new boolean[]{true,false})
+            rows.add(new Choice(lang.plain(player,console?"extras.add-console":"extras.add-player"),console?Material.COMMAND_BLOCK:Material.PLAYER_HEAD,()->
+                    prompt(player,console?"extras.add-console-question":"extras.add-player-question","",line->{
+                        if(!player.hasPermission("vystormportals.commands")) return;
+                        PortalExtras.Extra now=extras.of(id);
+                        try {
+                            List<PortalExtras.Command> next=new ArrayList<>(now.commands()); next.add(new PortalExtras.Command(console,line));
+                            saveExtra(player,id,new PortalExtras.Extra(now.destinations(),now.mode(),next));
+                        } catch(IllegalArgumentException empty) { lang.send(player,"extras.command-empty"); }
+                        commands(player,id,0);
+                    },()->commands(player,id,page))));
+        for(int i=0;i<e.commands().size();i++) {
+            PortalExtras.Command c=e.commands().get(i);
+            int index=i;
+            rows.add(new Choice(lang.plain(player,"extras.remove-command","command",c.stored()),Material.SHEARS,()->{
+                PortalExtras.Extra now=extras.of(id);
+                if(index>=now.commands().size() || !now.commands().get(index).equals(c)) { commands(player,id,page); return; }
+                List<PortalExtras.Command> next=new ArrayList<>(now.commands()); next.remove(index);
+                saveExtra(player,id,new PortalExtras.Extra(now.destinations(),now.mode(),next));
+                commands(player,id,page);
+            }));
+        }
+        choices(player,lang.plain(player,"extras.commands-title","name",id),rows,page,()->detail(player,id));
+    }
+
+    private void saveExtra(Player player,String id,PortalExtras.Extra extra) {
+        try { plugin.extras().set(id,extra); }
+        catch(java.io.IOException failure) { plugin.say(player,"failed"); plugin.getLogger().warning("Cannot save portal-extras.yml: "+failure); }
+    }
+
     void trips(Player player) {
         if(!plugin.tripsAvailable(player)) return;
         List<Choice> rows=new ArrayList<>();
@@ -416,7 +491,7 @@ final class PortalMenu {
                 if(event.getRawSlot()<0 || event.getRawSlot()>=size) return;
                 Consumer<ClickType> action=actions.get(event.getRawSlot());
                 ClickType click=event.getClick();
-                if(action!=null) plugin.getServer().getScheduler().runTask(plugin.owner,()->{ if(player.isOnline()) action.accept(click); });
+                if(action!=null) Regions.or(plugin.regions()).nextFor(player,()->{ if(player.isOnline()) action.accept(click); });
             }
         });
     }

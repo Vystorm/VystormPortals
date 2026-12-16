@@ -4,8 +4,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Bukkit entry point. Checks the Core version and starts the Core-backed implementation. */
 public final class PortalsBootstrap extends JavaPlugin {
-    /** 0.84.0: Core switches the gameplay features of setup.yml off on a fresh install (older Cores ignore that section). */
-    static final String MIN_CORE = "0.84.0";
+    /** 0.88.0 (2026-12): Core's region-aware tasks, commands and teleports, so the plugin also runs on Folia. */
+    static final String MIN_CORE = "0.88.0";
     private Object delegate;
     private Runnable shutdown;
 

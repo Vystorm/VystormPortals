@@ -58,15 +58,15 @@ final class PortalStyles {
         styles.putAll(load(file));
     }
 
-    Style of(String portal) { return styles.getOrDefault(portal, Style.NONE); }
+    synchronized Style of(String portal) { return styles.getOrDefault(portal, Style.NONE); }
 
-    void set(String portal, Style style) throws IOException {
+    synchronized void set(String portal, Style style) throws IOException {
         if (style.plain()) styles.remove(portal); else styles.put(portal, style);
         write(files, file, styles);
     }
 
     /** Drops styles of portals that no longer exist; saves only when something changed. */
-    void retain(Set<String> portals) {
+    synchronized void retain(Set<String> portals) {
         if (styles.keySet().retainAll(portals)) try { write(files, file, styles); } catch (IOException ignored) { /* retried on the next change */ }
     }
 

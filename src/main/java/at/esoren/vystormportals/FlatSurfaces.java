@@ -28,10 +28,14 @@ import org.joml.Vector3f;
 final class FlatSurfaces {
     static final String TAG = "vystormportals.surface";
     private final Plugin plugin;
-    private final Map<String, List<BlockDisplay>> shown = new HashMap<>();
-    private final Map<String, Long> refused = new HashMap<>();
+    // Folia (2026-12): each portal is synced on its own region thread; displays are removed on theirs
+    private final Map<String, List<BlockDisplay>> shown = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, Long> refused = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Regions regions;
 
-    FlatSurfaces(Plugin plugin) { this.plugin = plugin; }
+    FlatSurfaces(Plugin plugin) { this(plugin, null); }
+
+    FlatSurfaces(Plugin plugin, Regions regions) { this.plugin = plugin; this.regions = regions == null ? new Regions(null) : regions; }
 
     /** Spawns missing displays of the portal (chunk loaded), or removes them when {@code visible} is false. */
     void sync(Portal portal, boolean visible) {
@@ -70,7 +74,7 @@ final class FlatSurfaces {
 
     void remove(String id) {
         List<BlockDisplay> old = shown.remove(id);
-        if (old != null) old.forEach(Entity::remove);
+        if (old != null) for (BlockDisplay display : old) regions.with(display, display::remove);
     }
 
     void retain(Set<String> keep) {

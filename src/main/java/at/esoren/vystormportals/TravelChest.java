@@ -55,7 +55,7 @@ final class TravelChest {
                         if (event.getRawSlot() < 0 || event.getRawSlot() >= 54) return;
                         Consumer<ClickType> action = actions.get(event.getRawSlot());
                         ClickType click = event.getClick();
-                        if (action != null) plugin.getServer().getScheduler().runTask(plugin.owner, () -> { if (player.isOnline()) action.accept(click); });
+                        if (action != null) Regions.or(plugin.regions()).nextFor(player, () -> { if (player.isOnline()) action.accept(click); });
                     }
                 });
         for (int i = 0; i < PAGE_SIZE && page * PAGE_SIZE + i < all.size(); i++) {

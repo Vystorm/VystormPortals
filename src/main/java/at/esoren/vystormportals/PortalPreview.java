@@ -46,6 +46,10 @@ final class PortalPreview implements PortalView.Window {
     private final Material rim;
     /** 1.28.1: the block of the dark shell (config views.shell-block), asked at every sampling; null = no shell. */
     private final java.util.function.Supplier<Material> shell;
+    /** Folia (2026-12): reads the destination through its region (directly where this thread owns it: always on Paper). */
+    private final ChunkReads reads;
+    /** Direct reads only (Paper, Purpur, Spigot and unit tests). */
+    static final ChunkReads LIVE = new ChunkReads(Regions.NONE);
 
     PortalPreview(Vystorm.vystorm_core.API core, Plugin owner, Player player) { this(core, owner, player, Material.BLACK_CONCRETE); }
 
@@ -54,10 +58,36 @@ final class PortalPreview implements PortalView.Window {
 
     /** {@code shell}: the block that closes the view where the copied destination ends ({@link ViewShell}); null = none. */
     PortalPreview(Vystorm.vystorm_core.API core, Plugin owner, Player player, Material rim, java.util.function.Supplier<Material> shell) {
+        this(core, owner, player, rim, shell, LIVE);
+    }
+
+    /** {@code reads}: how destination blocks are read (Folia: through the destination's region). */
+    PortalPreview(Vystorm.vystorm_core.API core, Plugin owner, Player player, Material rim, java.util.function.Supplier<Material> shell, ChunkReads reads) {
+        this(core, owner, player, rim, shell, reads, HERE);
+    }
+
+    /**
+     * Folia (2026-12): where the window of one viewer is closed. Closing restores his real blocks and biomes, which
+     * reads the world around him, so it must run on his own thread, also when a global or region timer closes it.
+     */
+    interface ViewerThread { void run(Player viewer, Runnable work); }
+
+    /** Closes at once (Paper, Purpur, Spigot and unit tests: the caller is on the main thread). */
+    static final ViewerThread HERE = (viewer, work) -> work.run();
+
+    private final ViewerThread viewerThread;
+    /** Set by the first {@link #close()}; the window counts as closed from then on, even while the close is queued. */
+    private final java.util.concurrent.atomic.AtomicBoolean closing = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** {@code viewerThread}: runs the closing on the viewer's thread ({@link Regions#forViewer} on Folia). */
+    PortalPreview(Vystorm.vystorm_core.API core, Plugin owner, Player player, Material rim, java.util.function.Supplier<Material> shell, ChunkReads reads,
+            ViewerThread viewerThread) {
+        this.viewerThread = viewerThread == null ? HERE : viewerThread;
+        this.reads = reads == null ? LIVE : reads;
         this.visuals = core.particle().visuals(); this.biomeViews = core.packages().clientBiomes();
         this.owner = owner; this.player = player; this.rim = rim; this.shell = shell; view = visuals.open(owner, player);
     }
-    @Override public boolean isClosed() { return view.isClosed(); }
+    @Override public boolean isClosed() { return closing.get() || view.isClosed(); }
     @Override public boolean covers(BlockPosition p) { return view.covers(p); }
 
     @Override public void upright(ViewFrame entrance, ViewFrame destination, Point3 eye, Set<BlockPosition> opening, long tick) {
@@ -69,6 +99,7 @@ final class PortalPreview implements PortalView.Window {
 
     /** An upright opening whose own cells show the given blocks (air, or 1.28.0 the door of a door-look travel gate). */
     @Override public void gate(ViewFrame entrance, ViewFrame destination, Point3 eye, Map<BlockPosition, BlockData> shape, long tick) {
+        if (closing.get()) return;
         Set<BlockPosition> opening = shape.keySet();
         Material dark = shell.get();
         if (rekey(List.of(entrance, destination, Map.copyOf(shape), String.valueOf(dark)))) {
@@ -90,6 +121,7 @@ final class PortalPreview implements PortalView.Window {
      * ({@code keep}) and the wall around it stay real (no rim, no opened cells).
      */
     @Override public void doorway(ViewFrame entrance, ViewFrame destination, Point3 eye, Set<BlockPosition> keep, long tick) {
+        if (closing.get()) return;
         Material dark = shell.get();
         if (rekey(List.of(entrance, destination, Set.copyOf(keep), String.valueOf(dark)))) {
             fixed = new LinkedHashMap<>();
@@ -102,6 +134,7 @@ final class PortalPreview implements PortalView.Window {
 
     @Override public boolean horizontal(HorizontalFrame entrance, HorizontalFrame destination, Point3 eye,
             Set<BlockPosition> opening, long tick) {
+        if (closing.get()) return false;
         Material dark = shell.get();
         if (rekey(List.of(entrance, destination, Set.copyOf(opening), String.valueOf(dark)))) {
             Set<BlockPosition> border = rim == null ? Set.of() : PortalBorder.horizontal(opening);
@@ -143,6 +176,7 @@ final class PortalPreview implements PortalView.Window {
     private boolean refresh(Point3 eye, Material dark, Set<BlockPosition> keep, UUID target, Function<Point3, Point3> transform, boolean doorway, Set<BlockPosition> opening) {
         World own = player.getWorld();
         World source = Bukkit.getWorld(target);
+        ChunkReads.Reader sourceBlocks = source == null ? null : reads.of(source);
         org.bukkit.util.BoundingBox body = player.getBoundingBox();
         Set<BlockPosition> chosen = lattice.select(eye, shown, p -> fixed.containsKey(p) || keep.contains(p) || !sendable(own, p) || inside(body, p),
                 p -> solid.computeIfAbsent(p, q -> hides(own, q, opening, keep)));
@@ -157,7 +191,7 @@ final class PortalPreview implements PortalView.Window {
             else {
                 data = copied.get(p);
                 if (data == null && !missing.contains(p)) {
-                    data = copy(source, p, transform, doorway, air);
+                    data = copy(sourceBlocks, p, transform, doorway, air);
                     if (data == null) missing.add(p); else copied.put(p, data);
                 }
                 if (data == null) data = block;   // the source is not loaded: dark until the next refresh
@@ -182,9 +216,7 @@ final class PortalPreview implements PortalView.Window {
             Map<BlockPosition, NamespacedKey> biomes = new LinkedHashMap<>();
             if (source != null) for (BlockPosition quart : quarts) {
                 BlockPosition sample = BlockPosition.containing(transform.apply(new Point3(quart.x() + 2, quart.y() + 2, quart.z() + 2)));
-                if (sample.y() < source.getMinHeight() || sample.y() >= source.getMaxHeight()
-                        || !source.isChunkLoaded(sample.x() >> 4, sample.z() >> 4)) continue;
-                Object biome = source.getBiome(sample.x(), sample.y(), sample.z());
+                Object biome = sourceBlocks.biome(sample.x(), sample.y(), sample.z());
                 if (biome instanceof Keyed keyed) biomes.put(quart, keyed.getKey());
             }
             biomeViews.project(owner, player, biomes);
@@ -222,11 +254,11 @@ final class PortalPreview implements PortalView.Window {
      * The destination block for cell {@code p}: rotated like Core's projection, portal blocks and (doorway) doors as
      * air, buried ores masked; null when the source block is not loaded.
      */
-    private BlockData copy(World source, BlockPosition p, Function<Point3, Point3> transform, boolean doorway, BlockData air) {
+    private BlockData copy(ChunkReads.Reader source, BlockPosition p, Function<Point3, Point3> transform, boolean doorway, BlockData air) {
         if (source == null) return null;
         BlockPosition s = BlockPosition.containing(transform.apply(p.centre()));
-        if (!sendable(source, s)) return null;
-        BlockData data = source.getBlockAt(s.x(), s.y(), s.z()).getBlockData().clone();
+        BlockData data = source.data(s.x(), s.y(), s.z());
+        if (data == null) return null;
         Material m = data.getMaterial();
         // the destination door seen from behind would stand in front of the viewer's own door: show air there
         if (m == Material.NETHER_PORTAL || (doorway && Tag.DOORS.isTagged(m))) return air;
@@ -271,7 +303,7 @@ final class PortalPreview implements PortalView.Window {
         for (Map.Entry<BlockPosition, BlockData> e : blocks.entrySet()) {
             if (!hidden(e.getValue().getMaterial())) continue;
             BlockPosition s = BlockPosition.containing(transform.apply(e.getKey().centre()));
-            BlockData fill = buriedFill(world, s);
+            BlockData fill = buriedFill(LIVE.of(world), s);
             if (fill != null) e.setValue(fill);
         }
     }
@@ -287,19 +319,20 @@ final class PortalPreview implements PortalView.Window {
      * The most common of the six neighbours (stone, deepslate, netherrack ...) when all of them are occluding and
      * loaded, else null (the block is exposed and may be shown).
      */
-    private static BlockData buriedFill(World world, BlockPosition s) {
+    private static BlockData buriedFill(ChunkReads.Reader world, BlockPosition s) {
         int[][] around = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
         Map<Material, Integer> count = new HashMap<>();
         BlockData best = null;
         int most = 0;
         for (int[] d : around) {
             int x = s.x() + d[0], y = s.y() + d[1], z = s.z() + d[2];
-            if (y < world.getMinHeight() || y >= world.getMaxHeight() || !world.isChunkLoaded(x >> 4, z >> 4)) return null;
-            var block = world.getBlockAt(x, y, z);
-            if (!block.getType().isOccluding()) return null;
-            if (hidden(block.getType())) continue;
-            int n = count.merge(block.getType(), 1, Integer::sum);
-            if (n > most) { most = n; best = block.getBlockData(); }
+            BlockData block = world.data(x, y, z);
+            if (block == null) return null;
+            Material type = block.getMaterial();
+            if (!type.isOccluding()) return null;
+            if (hidden(type)) continue;
+            int n = count.merge(type, 1, Integer::sum);
+            if (n > most) { most = n; best = block; }
         }
         return best == null ? Material.STONE.createBlockData() : best.clone();
     }
@@ -315,7 +348,12 @@ final class PortalPreview implements PortalView.Window {
         return result;
     }
 
+    /**
+     * Closes the window on the viewer's thread: at once where this thread owns him (always on Paper), else on his next
+     * tick (Folia: a travel gate that breaks down on the global thread, a portal broken in another region).
+     */
     @Override public void close() {
-        view.close(); biomeViews.clearProjection(owner, player);
+        if (!closing.compareAndSet(false, true)) return;
+        viewerThread.run(player, () -> { view.close(); biomeViews.clearProjection(owner, player); });
     }
 }

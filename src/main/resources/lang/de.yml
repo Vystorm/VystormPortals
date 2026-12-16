@@ -210,6 +210,13 @@ commands:
       public: öffentlich
       private: privat
     sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "Weitere Ziele und Befehle eines Portals (Konsole, Admins)"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
       list:
         name: liste
         aliases: []
@@ -592,6 +599,9 @@ effects-sound-off: "<yellow>Portal-Geräusche sind für dich stumm."
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
 feature-needs: "<red>Dafür braucht es „{0}“ ({1}), das auf diesem Server ausgeschaltet ist."
 feature-names:
+  more-destinations: "Weitere Ziele"
+  entry-commands: "Befehle beim Durchgehen"
+  entity-travel-riders: "Reiter reisen mit"
   native-instant-travel: "Nether-Wartezeit überspringen"
   entity-travel-tnt-and-falling-blocks: "TNT und fallende Blöcke durch öffentliche Portale lassen"
   entity-travel-private-hunters: "Verfolger auf privaten Routen zulassen"
@@ -646,6 +656,9 @@ feature-names:
   travel-gates-floor-gates: "Tore im Boden"
   travel-gates-entities: "Mobs und Items gehen durch Tore"
 features:
+  more-destinations: "Ein Portal kann neben seiner Verbindung weitere Ziele haben, zufällig oder der Reihe nach gewählt"
+  entry-commands: "Befehle, die beim Durchgehen eines Portals laufen (von Admins gesetzt)"
+  entity-travel-riders: "Ein Boot, eine Lore, ein Pferd oder Schwein, auf dem ein Spieler reitet, reist mit allen darauf mit"
   native-instant-travel: "Nether-Wartezeit überspringen"
   entity-travel-tnt-and-falling-blocks: "TNT und fallende Blöcke durch öffentliche Portale lassen"
   entity-travel-private-hunters: "Verfolger auf privaten Routen zulassen"
@@ -858,3 +871,25 @@ qol:
   homes: "Heime"
   warps: "Warps"
   filter: "Nach Namen filtern"
+extras:
+  cli-done: "<green>Für Portal {name} gespeichert."
+  cli-usage: "<yellow>/vportal extras NAME [dest add|remove PORTAL | mode random|rotate | cmd add console|player BEFEHL | cmd remove NUMMER | cmd clear]"
+  destinations: "Weitere Ziele"
+  commands: "Befehle beim Durchgehen"
+  mode: "Auswahl: {mode}"
+  mode-random: "zufällig"
+  mode-rotate: "der Reihe nach"
+  view-hint: "<gray>Führt zu einem von {1} Zielen, {0} gewählt. Die Ansicht zeigt {2}."
+  needs-link: "Verbinde das Portal zuerst: weitere Ziele kommen zu seiner Verbindung hinzu"
+  add-destination: "Ziel hinzufügen"
+  link: "Verbindung: {name} (immer dabei)"
+  remove-destination: "{name} entfernen"
+  destinations-title: "Ziele von {name}"
+  add-console: "Konsolenbefehl hinzufügen"
+  add-player: "Spielerbefehl hinzufügen"
+  add-console-question: "Befehl für die Konsole, ohne Schrägstrich. Felder in geschweiften Klammern: player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "Befehl, den der Spieler selbst mit seinen eigenen Rechten ausführt, ohne Schrägstrich"
+  command-empty: "<red>Leerer Befehl: nichts hinzugefügt."
+  remove-command: "Entfernen: {command}"
+  commands-title: "Befehle von {name}"
+  commands-permission: "<red>Nur Spieler mit vystormportals.commands können Befehle beim Durchgehen setzen."

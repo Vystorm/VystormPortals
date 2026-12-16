@@ -158,4 +158,35 @@ class PortalPreviewTest {
         assertEquals(List.of(opening, right, left), new ArrayList<>(PortalPreview.prioritize(
                 blocks, Set.of(opening), new Point3(4, 65, 3)).keySet()));
     }
+
+    /**
+     * Folia (2026-12, bot test): a travel gate breaking down on the global thread closed its viewers' windows there,
+     * and closing reads the world around the viewer. The close must go to the viewer's thread; the window counts as
+     * closed at once and draws nothing more, and a second close queues nothing.
+     */
+    @Test void givenAViewerOnAnotherThread_whenTheWindowCloses_thenTheRestoreRunsOnHisThreadOnly() {
+        Plugin owner = mock(Plugin.class); Player player = mock(Player.class); BlockView view = mock(BlockView.class);
+        UUID here = UUID.randomUUID();
+        var source = new HorizontalFrame(here, new Point3(0, 64.75, 0), 1, 1);
+        org.bukkit.World own = world(here, block(Material.STONE), new int[1]);
+        when(player.getWorld()).thenReturn(own);
+        List<Runnable> queued = new ArrayList<>();
+        List<Player> on = new ArrayList<>();
+        try (var visuals = mockStatic(Visuals.class); var biomes = mockStatic(ClientBiomes.class)) {
+            visuals.when(() -> Visuals.open(owner, player)).thenReturn(view);
+            PortalPreview preview = new PortalPreview(TestCore.api(), owner, player, null, () -> null, PortalPreview.LIVE,
+                    (viewer, work) -> { on.add(viewer); queued.add(work); });
+            preview.close();
+            verify(view, never()).close();
+            biomes.verify(() -> ClientBiomes.clearProjection(owner, player), never());
+            assertTrue(preview.isClosed(), "closed for the caller at once");
+            assertFalse(preview.horizontal(source, source, new Point3(0, 66, 0), Set.of(new BlockPosition(0, 64, 0)), 1));
+            verify(view, never()).replacePrioritized(any(), anyInt());
+            preview.close();
+            assertEquals(List.of(player), on, "one close, for this viewer");
+            queued.getFirst().run();
+            verify(view).close();
+            biomes.verify(() -> ClientBiomes.clearProjection(owner, player));
+        }
+    }
 }

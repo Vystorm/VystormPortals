@@ -56,14 +56,14 @@ final class TrustMenuEntries {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
                         int slot=event.getRawSlot();
-                        if(slot==49) {plugin.getServer().getScheduler().runTask(plugin.owner,()->viewer.closeInventory());return;}
+                        if(slot==49) {Regions.or(plugin.regions()).nextFor(viewer,()->viewer.closeInventory());return;}
                         if(slot==45 && previous || slot==53 && next) {
-                            plugin.getServer().getScheduler().runTask(plugin.owner,()->picker(plugin,lang,viewer,target,page+(slot==45?-1:1)));
+                            Regions.or(plugin.regions()).nextFor(viewer,()->picker(plugin,lang,viewer,target,page+(slot==45?-1:1)));
                             return;
                         }
                         String id=slots.get(slot);
                         if(id==null) return;
-                        plugin.getServer().getScheduler().runTask(plugin.owner,()->{
+                        Regions.or(plugin.regions()).nextFor(viewer,()->{
                             Portal portal=plugin.portals().get(id);
                             if(portal==null || !viewer.isOnline() || !target.isOnline() || !visible(plugin,viewer,target)) return;
                             plugin.run(viewer,portal.trusted().contains(target.getUniqueId())?"untrust":"trust",id,target.getName());

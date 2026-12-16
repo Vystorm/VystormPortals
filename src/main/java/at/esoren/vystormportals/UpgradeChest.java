@@ -50,7 +50,7 @@ final class UpgradeChest {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
                         Runnable action = event.getRawSlot() < 0 || event.getRawSlot() >= 27 ? null : actions.get(event.getRawSlot());
-                        if (action != null) plugin.getServer().getScheduler().runTask(plugin.owner, () -> { if (player.isOnline()) action.run(); });
+                        if (action != null) Regions.or(plugin.regions()).nextFor(player, () -> { if (player.isOnline()) action.run(); });
                     }
                 });
         inventory.setItem(LEVELS, MenuItems.item(platform, lang, player, Material.EXPERIENCE_BOTTLE, "travel.upgrades-levels", null, "levels", player.getLevel()));

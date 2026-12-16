@@ -99,6 +99,10 @@ final class PortalPanel {
                 .onChange((a, name) -> refresh(a, actions.change(a.player(), id, "rename", name))));
         if (actions.visible("trust")) controls.child(Ui.button("trusted").label(t.get("qol.trusted"))
                 .onClick(a -> { a.closeAndThen(v -> actions.leave(v, id, "trusted")); return Result.ok(); }));
+        if (actions.visible("destinations")) controls.child(Ui.button("destinations").label(t.get("extras.destinations")).icon(Ui.item(Material.RECOVERY_COMPASS))
+                .onClick(a -> { a.closeAndThen(v -> actions.leave(v, id, "destinations")); return Result.ok(); }));
+        if (actions.visible("commands")) controls.child(Ui.button("commands").label(t.get("extras.commands")).icon(Ui.item(Material.COMMAND_BLOCK))
+                .onClick(a -> { a.closeAndThen(v -> actions.leave(v, id, "commands")); return Result.ok(); }));
         controls.child(Ui.button("delete").label(t.get("menu.delete")).icon(Ui.item(Material.LAVA_BUCKET)).danger()
                 .onClick(a -> { a.closeAndThen(v -> actions.leave(v, id, "delete")); return Result.ok(); }));
         tabs.tab("edit", t.get("panel.setting.title"), controls);

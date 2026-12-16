@@ -210,6 +210,13 @@ commands:
       public: 公开
       private: 私有
     sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "传送门的更多目的地和进入命令（控制台、管理员）"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
       list:
         name: 列表
         aliases: []
@@ -592,6 +599,9 @@ effects-sound-off: "<yellow>传送门声音已对你静音。"
 feature-off: "<red>此功能已在本服务器上关闭。"
 feature-needs: "<red>这需要 “{0}”（{1}），但它已在本服务器上关闭。"
 feature-names:
+  more-destinations: "更多目的地"
+  entry-commands: "进入时执行命令"
+  entity-travel-riders: "坐骑随行"
   native-instant-travel: "跳过下界等待"
   entity-travel-tnt-and-falling-blocks: "允许已激活的 TNT 和下落方块通过公共传送门"
   entity-travel-private-hunters: "允许追击生物通过私人路线"
@@ -646,6 +656,9 @@ feature-names:
   travel-gates-floor-gates: "地面上的传送门"
   travel-gates-entities: "生物和物品可穿过传送门"
 features:
+  more-destinations: "传送门除连接外可有更多目的地，随机或轮流选择"
+  entry-commands: "有人穿过传送门时执行的命令（由管理员设置）"
+  entity-travel-riders: "玩家骑乘的船、矿车、马或猪连同所有乘客一起穿过"
   native-instant-travel: "跳过下界等待"
   entity-travel-tnt-and-falling-blocks: "允许已激活的 TNT 和下落方块通过公共传送门"
   entity-travel-private-hunters: "允许追击生物通过私人路线"
@@ -858,3 +871,25 @@ qol:
   homes: "家园"
   warps: "传送点"
   filter: "按名称筛选"
+extras:
+  cli-done: "<green>已为传送门 {name} 保存。"
+  cli-usage: "<yellow>/vportal extras 名称 [dest add|remove 传送门 | mode random|rotate | cmd add console|player 命令 | cmd remove 编号 | cmd clear]"
+  destinations: "更多目的地"
+  commands: "进入时执行命令"
+  mode: "选择方式：{mode}"
+  mode-random: "随机"
+  mode-rotate: "轮流"
+  view-hint: "<gray>通往 {1} 个目的地之一，选择方式：{0}。画面显示 {2}。"
+  needs-link: "请先连接传送门：更多目的地是在连接之外追加的"
+  add-destination: "添加目的地"
+  link: "连接：{name}（始终包含）"
+  remove-destination: "移除 {name}"
+  destinations-title: "{name} 的目的地"
+  add-console: "添加控制台命令"
+  add-player: "添加玩家命令"
+  add-console-question: "由控制台执行的命令，不带斜杠。花括号字段：player、uuid、portal、destination、world、x、y、z"
+  add-player-question: "由玩家以自身权限执行的命令，不带斜杠"
+  command-empty: "<red>命令为空：未添加。"
+  remove-command: "移除：{command}"
+  commands-title: "{name} 的命令"
+  commands-permission: "<red>只有拥有 vystormportals.commands 的玩家才能设置进入命令。"

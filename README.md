@@ -2,6 +2,13 @@
 
 Private portal previews, linked travel and saved multi-stop trips for Bukkit servers. Manual portals can be public, private, trusted-player-only or paused for maintenance. Existing Nether/End portal previews, entity transfer, menus and access checks remain available.
 
+## More destinations, entry commands and riders (1.33.0)
+
+- **More destinations:** in the portal menu (Settings → More destinations) a linked portal gets up to 16 more destinations. Each passage picks one the player may use and that is open now, at random or in turn (switch per portal). Switch: `more-destinations.enabled`.
+- **Entry commands:** players with `vystormportals.commands` (op) add commands in the portal menu (Settings → Entry commands) that run when somebody comes through: console commands run as the server console, player commands as the player with his own permissions. `{player}`, `{uuid}`, `{portal}`, `{destination}`, `{world}`, `{x}`, `{y}`, `{z}` are filled in. Switch: `entry-commands.enabled`.
+- **Riders:** a boat, minecart, horse or pig a player rides goes through a portal with everybody on it, when every player on it may use the portal. Switch: `entity-travel.riders`.
+- For the console and scripts: `/vportal extras NAME [dest add|remove PORTAL | mode random|rotate | cmd add console|player COMMAND | cmd remove NUMBER | cmd clear]` (hidden from help, permission `vystormportals.commands`). Everything is kept in `portal-extras.yml`; renaming or deleting a portal updates it.
+
 ## Nether portal size (1.30.0)
 
 Light a Nether portal with a 4 by 5 opening and the plugin prepares a 4 by 5 opening facing the same way on the other side. This works up to the vanilla limit of 21 by 21 inside the frame. If a portal already links to yours, the plugin uses it as it stands. If a new frame needs more room, the plugin looks nearby within the server's portal creation radius. If the larger frame cannot fit, the plugin tries a 2 by 3 opening with the same block checks.
@@ -90,7 +97,7 @@ These are explicit temporary direct legs between accessible portals; they do not
 
 ## Installation and existing features
 
-Install Vystorm Core **0.66.0+**, then the VystormPortals release JAR in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Folia is unsupported.
+Install Vystorm Core **0.88.0+**, then the VystormPortals release JAR in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. It also runs on Folia; there the previews through vanilla Nether, End and gateway portals are off (vanilla travel through them works as usual).
 
 ## Area flags
 

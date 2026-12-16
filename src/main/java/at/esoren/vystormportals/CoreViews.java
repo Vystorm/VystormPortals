@@ -12,10 +12,20 @@ final class CoreViews implements PortalView {
     private final Plugin plugin;
     private final FlatSurfaces surfaces;
 
-    CoreViews(Vystorm.vystorm_core.API core, Plugin plugin) { this.core = core; this.plugin = plugin; surfaces = new FlatSurfaces(plugin); }
+    /** Folia (2026-12): destination blocks are read through their region; null = directly (Paper). */
+    private final ChunkReads reads;
+
+    CoreViews(Vystorm.vystorm_core.API core, Plugin plugin) { this(core, plugin, null, null); }
+
+    /** Folia (2026-12): windows close on their viewer's thread. */
+    private final Regions regions;
+
+    CoreViews(Vystorm.vystorm_core.API core, Plugin plugin, ChunkReads reads, Regions regions) {
+        this.core = core; this.plugin = plugin; this.reads = reads; this.regions = Regions.or(regions); surfaces = new FlatSurfaces(plugin, regions);
+    }
 
     @Override public Window window(Player viewer, Material rim) {
-        return new PortalPreview(core, plugin, viewer, rim, () -> shellBlock(plugin.getConfig()));
+        return new PortalPreview(core, plugin, viewer, rim, () -> shellBlock(plugin.getConfig()), reads, regions::forViewer);
     }
     @Override public void surface(Portal portal, boolean shown) { surfaces.sync(portal, shown); }
     @Override public void retainSurfaces(Set<String> keep) { surfaces.retain(keep); }

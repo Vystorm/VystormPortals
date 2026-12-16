@@ -34,9 +34,10 @@ final class PortalTrips implements Listener {
     private final DestinationChunks chunks;
     private final TripStore store;
     private final LongSupplier clock;
-    private final Map<UUID, Preview> previews = new HashMap<>();
-    private final Map<UUID, Journey> active = new HashMap<>();
-    private final Set<UUID> moving = new HashSet<>();
+    // Folia (2026-12): each journey runs on its player's thread; the maps are shared with the global timer
+    private final Map<UUID, Preview> previews = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Journey> active = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Set<UUID> moving = java.util.concurrent.ConcurrentHashMap.newKeySet();
     PortalTrips(PortalsPlugin plugin, DestinationChunks chunks) throws Exception {
         this(plugin, chunks, System::currentTimeMillis);
     }
@@ -278,67 +279,99 @@ final class PortalTrips implements Listener {
             Player player = plugin.getServer().getPlayer(entry.getKey());
             Journey journey = entry.getValue();
             if (player == null || !player.isOnline()) {
-                active.remove(entry.getKey());
+                active.remove(entry.getKey(), journey);
                 continue;
             }
+            Regions.or(plugin.regions()).with(player, () -> leg(player, journey, serverTick, now));
+        }
+    }
+
+    /** One tick of a journey, on the player's thread. */
+    private void leg(Player player, Journey journey, long serverTick, long now) {
+        {
+            if (active.get(player.getUniqueId()) != journey) return;
             if (player.isDead() || player.isInsideVehicle() || !player.getPassengers().isEmpty() || !journey.paused && !sameSpot(player.getLocation(), journey.anchor)) {
                 cancel(player, "trip-cancelled");
-                continue;
+                return;
             }
             if (now >= journey.expires || !journey.paused && now >= journey.legDeadline) {
                 cancel(player, "trip-timeout");
-                continue;
+                return;
             }
-            if (journey.paused) continue;
+            if (journey.paused) return;
             Portal destination = journey.preview.portals().get(journey.next);
             chunks.touch(destination.frame(), serverTick);
-            if (now < journey.due && serverTick % 20 != 0) continue;
+            if (now < journey.due && serverTick % 20 != 0) return;
             if (!journey.preview.portals().equals(resolve(player, journey.preview.trip()))) {
                 cancel(player, "trip-unavailable");
-                continue;
+                return;
             }
-            if (now < journey.due || !loaded(destination)) continue;
+            if (now < journey.due || !loaded(destination)) return;
             World world = plugin.getServer().getWorld(destination.frame().world());
-            Point3 point = destination.frame().global(new Point3(0, .05, .8));
-            if (destination.flat()) {   // 1.28.0: beside a floor portal, below a ceiling portal
-                var exits = PortalShapes.exits(destination, destination, point, player.getLocation().getYaw(), player.getHeight(),
-                        (p, h) -> world.isChunkLoaded((int) Math.floor(p.x()) >> 4, (int) Math.floor(p.z()) >> 4) && plugin.safe(new Location(world, p.x(), p.y(), p.z()), h));
-                if (!exits.isEmpty()) point = exits.getFirst().position();
+            Point3 base = destination.frame().global(new Point3(0, .05, .8));
+            float yaw = player.getLocation().getYaw(), pitch = player.getLocation().getPitch();
+            double height = player.getHeight();
+            // Folia (2026-12): the arrival is read on the destination's region thread, the player travels from his own
+            Regions.or(plugin.regions()).via(new Location(world, base.x(), base.y(), base.z()), player, () -> {
+                Point3 point = base;
+                if (destination.flat()) {   // 1.28.0: beside a floor portal, below a ceiling portal
+                    var exits = PortalShapes.exits(destination, destination, point, yaw, height,
+                            (p, h) -> world.isChunkLoaded((int) Math.floor(p.x()) >> 4, (int) Math.floor(p.z()) >> 4) && plugin.safe(new Location(world, p.x(), p.y(), p.z()), h));
+                    if (!exits.isEmpty()) point = exits.getFirst().position();
+                }
+                Location arrival = new Location(world, point.x(), point.y(), point.z(), yaw, pitch);
+                if (!world.isChunkLoaded(arrival.getBlockX()>>4, arrival.getBlockZ()>>4)) return new Arrival(null, null);
+                return new Arrival(arrival, plugin.safe(arrival, height) ? null : "trip-unsafe");
+            }, found -> { arrive(player, journey, destination, found, now); return true; });
+        }
+    }
+
+    /** What the destination's region found: the arrival, or why not (null problem and null place: try again later). */
+    private record Arrival(Location at, String problem) {}
+
+    /** The teleport of one leg, on the player's thread. */
+    private void arrive(Player player, Journey journey, Portal destination, Arrival found, long now) {
+        {
+            if (active.get(player.getUniqueId()) != journey) return;
+            if (found.at() == null) return;
+            if (found.problem() != null) {
+                cancel(player, found.problem());
+                return;
             }
-            Location arrival = new Location(world, point.x(), point.y(), point.z(), player.getLocation().getYaw(), player.getLocation().getPitch());
-            if (!world.isChunkLoaded(arrival.getBlockX()>>4, arrival.getBlockZ()>>4)) continue;
-            if (!plugin.safe(arrival, player.getHeight())) {
-                cancel(player, "trip-unsafe");
-                continue;
-            }
+            Location arrival = found.at();
             if (!plugin.mayDepart(player, journey.preview.portals().get(journey.next - 1), true)) {
                 cancel(player, null);
-                continue;
+                return;
             }
-            boolean travelled;
             moving.add(player.getUniqueId());
             try {
-                travelled = player.teleport(arrival, PlayerTeleportEvent.TeleportCause.PLUGIN);
+                Regions.or(plugin.regions()).teleport(player, arrival, travelled -> {
+                    moving.remove(player.getUniqueId());
+                    landed(player, journey, destination, arrival, travelled, now);
+                });
             } catch (RuntimeException failure) {
+                moving.remove(player.getUniqueId());
                 cancel(player, "trip-unavailable");
                 plugin.getLogger().warning("Portal itinerary teleport failed: " + failure);
-                continue;
             }
-            finally {
-                moving.remove(player.getUniqueId());
-            }
-            if (active.get(player.getUniqueId()) != journey) continue;
+        }
+    }
+
+    /** After the teleport of one leg, on the player's thread. */
+    private void landed(Player player, Journey journey, Portal destination, Location arrival, boolean travelled, long now) {
+        {
+            if (active.get(player.getUniqueId()) != journey) return;
             if (!player.isOnline() || player.isDead()) {
                 cancel(player, null);
-                continue;
+                return;
             }
             if (!travelled) {
                 cancel(player, "cancelled");
-                continue;
+                return;
             }
             if (!sameSpot(player.getLocation(), arrival)) {
                 cancel(player, "trip-unavailable");
-                continue;
+                return;
             }
             player.setVelocity(new Vector());
             player.setFallDistance(0);

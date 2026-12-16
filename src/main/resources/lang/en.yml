@@ -210,6 +210,13 @@ commands:
       public: public
       private: private
     sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "More destinations and entry commands of a portal (console, admins)"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
       list:
         name: list
         aliases: []
@@ -592,6 +599,9 @@ effects-sound-off: "<yellow>Portal sounds are muted for you."
 feature-off: "<red>This feature is switched off on this server."
 feature-needs: "<red>This needs “{0}” ({1}), which is switched off on this server."
 feature-names:
+  more-destinations: "More destinations"
+  entry-commands: "Entry commands"
+  entity-travel-riders: "Riders travel"
   native-instant-travel: "Skip native Nether delay"
   entity-travel-tnt-and-falling-blocks: "Allow TNT and falling blocks through public portals"
   entity-travel-private-hunters: "Allow pursuing mobs through private routes"
@@ -646,6 +656,9 @@ feature-names:
   travel-gates-floor-gates: "Gates in the floor"
   travel-gates-entities: "Mobs and items pass gates"
 features:
+  more-destinations: "A portal can have more destinations besides its link, picked at random or in turn"
+  entry-commands: "Commands run when somebody comes through a portal (set by admins)"
+  entity-travel-riders: "A boat, cart, horse or pig a player rides goes through with everybody on it"
   native-instant-travel: "Skip native Nether delay"
   entity-travel-tnt-and-falling-blocks: "Allow TNT and falling blocks through public portals"
   entity-travel-private-hunters: "Allow pursuing mobs through private routes"
@@ -858,3 +871,25 @@ qol:
   homes: "Homes"
   warps: "Warps"
   filter: "Filter by name"
+extras:
+  cli-done: "<green>Saved for portal {name}."
+  cli-usage: "<yellow>/vportal extras NAME [dest add|remove PORTAL | mode random|rotate | cmd add console|player COMMAND | cmd remove NUMBER | cmd clear]"
+  destinations: "More destinations"
+  commands: "Entry commands"
+  mode: "Pick: {mode}"
+  mode-random: "at random"
+  mode-rotate: "in turn"
+  view-hint: "<gray>Leads to one of {1} places, picked {0}. The view shows {2}."
+  needs-link: "Link the portal first: more destinations add to its link"
+  add-destination: "Add a destination"
+  link: "Link: {name} (always one of them)"
+  remove-destination: "Remove {name}"
+  destinations-title: "Destinations of {name}"
+  add-console: "Add a console command"
+  add-player: "Add a player command"
+  add-console-question: "Command for the console, without the slash. Fields in curly brackets: player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "Command the player runs himself, with his own permissions, without the slash"
+  command-empty: "<red>Empty command: nothing added."
+  remove-command: "Remove: {command}"
+  commands-title: "Commands of {name}"
+  commands-permission: "<red>Only players with vystormportals.commands can set entry commands."

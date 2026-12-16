@@ -88,19 +88,19 @@ final class PortalHours {
         hours.putAll(load(file));
     }
 
-    Optional<Schedule> of(String portal) { return Optional.ofNullable(hours.get(portal)); }
+    synchronized Optional<Schedule> of(String portal) { return Optional.ofNullable(hours.get(portal)); }
 
-    boolean openAt(String portal, LocalDateTime time) {
+    synchronized boolean openAt(String portal, LocalDateTime time) {
         Schedule schedule = hours.get(portal);
         return schedule == null || schedule.openAt(time);
     }
 
-    void set(String portal, Schedule schedule) throws IOException {
+    synchronized void set(String portal, Schedule schedule) throws IOException {
         if (schedule == null) hours.remove(portal); else hours.put(portal, schedule);
         write(files, file, hours);
     }
 
-    void retain(Set<String> portals) {
+    synchronized void retain(Set<String> portals) {
         if (hours.keySet().retainAll(portals)) try { write(files, file, hours); } catch (IOException ignored) { /* retried on the next change */ }
     }
 

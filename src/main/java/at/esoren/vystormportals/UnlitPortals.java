@@ -27,16 +27,16 @@ final class UnlitPortals {
                 if (id.matches("[a-z0-9_-]{1,40}")) out.add(id);
     }
 
-    boolean out(String portal) { return out.contains(portal); }
+    synchronized boolean out(String portal) { return out.contains(portal); }
 
     /** Puts a portal out ({@code true}) or lights it again; true when that changed anything. */
-    boolean put(String portal, boolean unlit) {
+    synchronized boolean put(String portal, boolean unlit) {
         boolean changed = unlit ? out.add(portal) : out.remove(portal);
         if (changed) write();
         return changed;
     }
 
-    void retain(Set<String> portals) { if (out.retainAll(portals)) write(); }
+    synchronized void retain(Set<String> portals) { if (out.retainAll(portals)) write(); }
 
     private void write() {
         YamlConfiguration yaml = new YamlConfiguration();

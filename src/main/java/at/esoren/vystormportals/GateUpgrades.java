@@ -94,7 +94,7 @@ final class GateUpgrades {
     private final Path file;
     private final AtomicFilesInterface files;
     private final Map<UUID, EnumMap<Track, Integer>> levels = new HashMap<>();
-    private Rules rules;
+    private volatile Rules rules;
 
     GateUpgrades(Path file, Rules rules, AtomicFilesInterface files) {
         this.file = file; this.rules = rules; this.files = files;
@@ -113,7 +113,7 @@ final class GateUpgrades {
     void rules(Rules next) { rules = next; }
 
     /** The level the player bought (0 = none), not higher than the track has levels now. */
-    int level(UUID player, Track track) {
+    synchronized int level(UUID player, Track track) {
         EnumMap<Track, Integer> mine = levels.get(player);
         return Math.min(mine == null ? 0 : mine.getOrDefault(track, 0), rules.maxLevel(track));
     }
@@ -126,7 +126,7 @@ final class GateUpgrades {
      * Buys the next level of a track: {@code levelsNow} experience levels the player has, {@code pay} takes the
      * price. Nothing is taken when the level cannot be saved.
      */
-    Outcome buy(UUID player, Track track, int levelsNow, java.util.function.IntConsumer pay) {
+    synchronized Outcome buy(UUID player, Track track, int levelsNow, java.util.function.IntConsumer pay) {
         if (!rules.enabled()) return Outcome.OFF;
         int now = level(player, track);
         if (now >= rules.maxLevel(track)) return Outcome.MAXED;
@@ -145,7 +145,7 @@ final class GateUpgrades {
     }
 
     /** Sets a level (admin command); clamped to the track. */
-    void set(UUID player, Track track, int level) throws IOException {
+    synchronized void set(UUID player, Track track, int level) throws IOException {
         int value = Math.clamp(level, 0, rules.maxLevel(track));
         EnumMap<Track, Integer> mine = levels.computeIfAbsent(player, k -> new EnumMap<>(Track.class));
         if (value == 0) mine.remove(track); else mine.put(track, value);

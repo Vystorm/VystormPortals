@@ -18,8 +18,8 @@ final class TravelPoints {
 
     static final String NAME = "[a-z0-9_-]{1,32}";
     private final Path file;
-    private Map<UUID, TreeMap<String, Point>> homes = new HashMap<>();
-    private TreeMap<String, Point> warps = new TreeMap<>();
+    private volatile Map<UUID, TreeMap<String, Point>> homes = new HashMap<>();
+    private volatile TreeMap<String, Point> warps = new TreeMap<>();
 
     private final Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files;
     /** @param files Core's file part, {@code api.data().files()} */
@@ -61,10 +61,10 @@ final class TravelPoints {
     SortedMap<String, Point> homes(UUID owner) { return Collections.unmodifiableSortedMap(homes.getOrDefault(owner, new TreeMap<>())); }
     SortedMap<String, Point> warps() { return Collections.unmodifiableSortedMap(warps); }
 
-    void setHome(UUID owner, String name, Point point) throws IOException {
+    synchronized void setHome(UUID owner, String name, Point point) throws IOException {
         addAll(Map.of(owner, Map.of(name, point)), Map.of());
     }
-    boolean deleteHome(UUID owner, String name) throws IOException {
+    synchronized boolean deleteHome(UUID owner, String name) throws IOException {
         TreeMap<String,Point> mine = new TreeMap<>(homes(owner));
         if (mine.remove(name) == null) return false;
         Map<UUID,TreeMap<String,Point>> next = new HashMap<>(homes);
@@ -73,14 +73,14 @@ final class TravelPoints {
         return true;
     }
     void setWarp(String name, Point point) throws IOException { addAll(Map.of(),Map.of(name,point)); }
-    boolean deleteWarp(String name) throws IOException {
+    synchronized boolean deleteWarp(String name) throws IOException {
         TreeMap<String,Point> next = new TreeMap<>(warps);
         if (next.remove(name) == null) return false;
         save(homes,next);
         return true;
     }
 
-    void addAll(Map<UUID, Map<String, Point>> newHomes, Map<String, Point> newWarps) throws IOException {
+    synchronized void addAll(Map<UUID, Map<String, Point>> newHomes, Map<String, Point> newWarps) throws IOException {
         Map<UUID,TreeMap<String,Point>> next = new HashMap<>(homes);
         newHomes.forEach((owner, additions) -> {
             TreeMap<String,Point> mine = new TreeMap<>(homes(owner));

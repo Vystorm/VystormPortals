@@ -49,7 +49,7 @@ final class PortalPreparation implements AutoCloseable {
             try {
                 platform.getChunkAtAsync(world, key.x, key.z, true).whenComplete((chunk, error) -> {
                     if (!plugin.isEnabled()) return;
-                    try { plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    try { leases.next(() -> {   // the next tick, on the thread these chunks are kept on
                         if (closed) return;
                         running--;
                         if (error != null || chunk == null || plugin.getServer().getWorld(world.getUID()) != world

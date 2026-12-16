@@ -60,20 +60,20 @@ final class SpawnPoints {
      */
     Optional<TravelPoints.Point> resolve(Scope scope, UUID world) { return resolve(Kind.SPAWN, scope, world); }
 
-    Optional<TravelPoints.Point> resolve(Kind kind, Scope scope, UUID world) {
+    synchronized Optional<TravelPoints.Point> resolve(Kind kind, Scope scope, UUID world) {
         return Optional.ofNullable(scope == Scope.WORLD ? worlds.get(kind).get(world) : server.get(kind));
     }
 
     /** Sets the spawn for the scope (WORLD: of the point's world) and saves. */
     void set(Scope scope, TravelPoints.Point point) throws IOException { set(Kind.SPAWN, scope, point); }
 
-    void set(Kind kind, Scope scope, TravelPoints.Point point) throws IOException {
+    synchronized void set(Kind kind, Scope scope, TravelPoints.Point point) throws IOException {
         if (scope == Scope.WORLD) worlds.get(kind).put(point.world(), point); else server.put(kind, point);
         save();
     }
 
     /** Removes the point of the scope (WORLD: of {@code world}); false when there was none. */
-    boolean clear(Kind kind, Scope scope, UUID world) throws IOException {
+    synchronized boolean clear(Kind kind, Scope scope, UUID world) throws IOException {
         boolean had = scope == Scope.WORLD ? worlds.get(kind).remove(world) != null : server.remove(kind) != null;
         if (had) save();
         return had;

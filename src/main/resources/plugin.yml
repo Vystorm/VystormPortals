@@ -4,6 +4,7 @@ main: at.esoren.vystormportals.PortalsBootstrap
 api-version: '1.20.6'
 author: Esoren
 depend: [vystorm_core]
+folia-supported: true
 description: Independent linked portals using the Vystorm Visuals API.
 permissions:
   vystormportals.use:
@@ -30,6 +31,9 @@ permissions:
     default: true
   vystormportals.upgrades:
     default: true
+  vystormportals.commands:
+    description: Set commands that run when somebody comes through a portal (portal menu, 1.33.0)
+    default: op
   vystormportals.spawn.set:
     default: op
   vystormportals.flat:

@@ -75,19 +75,32 @@ final class GateCompany {
      */
     static List<java.util.UUID> bring(List<LivingEntity> leashed, Player player, Location arrival) {
         List<java.util.UUID> arrivedIds = new ArrayList<>();
-        for (LivingEntity living : leashed) {
+        bring(Regions.NONE, leashed, player, arrival, arrivedIds::add);
+        return arrivedIds;
+    }
+
+    /**
+     * {@link #bring(List, Player, Location)} through {@link Regions} (Folia 2026-12): each animal is handled on its own
+     * thread and teleported asynchronously, {@code arrived} gets its id once it is there. On Paper all of it happens at
+     * once, in the same order as before.
+     */
+    static void bring(Regions regions, List<LivingEntity> leashed, Player player, Location arrival, java.util.function.Consumer<java.util.UUID> arrived) {
+        for (LivingEntity living : leashed) regions.with(living, () -> {
             try {
                 java.util.UUID id = living.getUniqueId();
                 living.setLeashHolder(null);   // a lead that spans the trip would snap and drop
-                if (!living.teleport(arrival, PlayerTeleportEvent.TeleportCause.PLUGIN)) { living.setLeashHolder(player); continue; }
-                Entity arrived = org.bukkit.Bukkit.getEntity(id);
-                LivingEntity now = arrived instanceof LivingEntity l ? l : living;
-                now.setFallDistance(0);
-                now.setLeashHolder(player);
-                arrivedIds.add(id);
+                regions.teleport(living, arrival, moved -> {
+                    try {
+                        if (!moved) { living.setLeashHolder(player); return; }
+                        Entity there = org.bukkit.Bukkit.getEntity(id);
+                        LivingEntity now = there instanceof LivingEntity l ? l : living;
+                        now.setFallDistance(0);
+                        now.setLeashHolder(player);
+                        arrived.accept(id);
+                    } catch (RuntimeException failure) { /* an animal that cannot travel stays where it is */ }
+                });
             } catch (RuntimeException failure) { /* an animal that cannot travel stays where it is */ }
-        }
-        return arrivedIds;
+        });
     }
 
     /** A leashed animal never travels alone: it comes along with whoever holds its lead (a lead over a trip would snap). */

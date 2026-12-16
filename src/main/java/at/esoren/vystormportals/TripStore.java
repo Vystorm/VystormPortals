@@ -9,7 +9,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 final class TripStore {
     private final Path file;
-    private Map<String, PortalTrip> trips = new LinkedHashMap<>();
+    private volatile Map<String, PortalTrip> trips = new LinkedHashMap<>();
     private final Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files;
     /** @param files Core's file part, {@code api.data().files()} */
     TripStore(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files) throws Exception {
@@ -36,7 +36,7 @@ final class TripStore {
         if (all(owner).size() >= 16) return 16;
         return trips.size() >= 256 ? 256 : 0;
     }
-    Map<String,PortalTrip> renameStop(String old, String name) throws IOException {
+    synchronized Map<String,PortalTrip> renameStop(String old, String name) throws IOException {
         Map<String,PortalTrip> before = trips;
         Map<String,PortalTrip> next = new LinkedHashMap<>(trips);
         next.replaceAll((key, trip) -> trip.stops().contains(old)
@@ -46,16 +46,16 @@ final class TripStore {
         save(next);
         return before;
     }
-    void restoreStops(Map<String,PortalTrip> before) throws IOException {
+    synchronized void restoreStops(Map<String,PortalTrip> before) throws IOException {
         if (!before.isEmpty()) save(before);
     }
-    void put(PortalTrip trip) throws IOException {
+    synchronized void put(PortalTrip trip) throws IOException {
         Map<String,PortalTrip> next = new LinkedHashMap<>(trips); next.put(key(trip.owner(),trip.id()),trip);
         if (next.size() > 256 || next.values().stream().filter(t -> t.owner().equals(trip.owner())).count() > 16)
             throw new IllegalArgumentException("limit");
         save(next);
     }
-    void remove(PortalTrip trip) throws IOException {
+    synchronized void remove(PortalTrip trip) throws IOException {
         Map<String,PortalTrip> next = new LinkedHashMap<>(trips); next.remove(key(trip.owner(),trip.id())); save(next);
     }
     private void save(Map<String,PortalTrip> next) throws IOException {

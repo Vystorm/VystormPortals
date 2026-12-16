@@ -210,6 +210,13 @@ commands:
       public: public
       private: privé
     sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "Destinations et commandes d'entrée d'un portail (console, admins)"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
       list:
         name: list
         aliases: []
@@ -590,6 +597,9 @@ effects-sound-off: "<yellow>Les sons des portails sont coupés pour vous."
 feature-off: "<red>Cette fonction est désactivée sur ce serveur."
 feature-needs: "<red>Cela nécessite « {0} » ({1}), qui est désactivé sur ce serveur."
 feature-names:
+  more-destinations: "Destinations supplémentaires"
+  entry-commands: "Commandes d'entrée"
+  entity-travel-riders: "Les montures voyagent"
   native-instant-travel: "Passage instantané au Nether"
   entity-travel-tnt-and-falling-blocks: "Autoriser la TNT et les blocs en chute"
   entity-travel-private-hunters: "Autoriser les poursuivants sur les trajets privés"
@@ -644,6 +654,9 @@ feature-names:
   travel-gates-floor-gates: "Portails dans le sol"
   travel-gates-entities: "Créatures et objets passent les portails"
 features:
+  more-destinations: "Un portail peut avoir d'autres destinations que son lien, choisies au hasard ou à tour de rôle"
+  entry-commands: "Commandes exécutées quand quelqu'un traverse un portail (définies par les admins)"
+  entity-travel-riders: "Un bateau, wagonnet, cheval ou cochon monté traverse avec tous ses passagers"
   native-instant-travel: "Passage instantané au Nether"
   entity-travel-tnt-and-falling-blocks: "Autoriser la TNT et les blocs en chute"
   entity-travel-private-hunters: "Autoriser les poursuivants sur les trajets privés"
@@ -856,3 +869,25 @@ qol:
   homes: "Foyers"
   warps: "Destinations"
   filter: "Filtrer par nom"
+extras:
+  cli-done: "<green>Enregistré pour le portail {name}."
+  cli-usage: "<yellow>/vportal extras NOM [dest add|remove PORTAIL | mode random|rotate | cmd add console|player COMMANDE | cmd remove NUMÉRO | cmd clear]"
+  destinations: "Destinations supplémentaires"
+  commands: "Commandes d'entrée"
+  mode: "Choix : {mode}"
+  mode-random: "au hasard"
+  mode-rotate: "à tour de rôle"
+  view-hint: "<gray>Mène à l’une de {1} destinations, choisie {0}. La vue montre {2}."
+  needs-link: "Liez d'abord le portail : les destinations s'ajoutent à son lien"
+  add-destination: "Ajouter une destination"
+  link: "Lien : {name} (toujours inclus)"
+  remove-destination: "Retirer {name}"
+  destinations-title: "Destinations de {name}"
+  add-console: "Ajouter une commande console"
+  add-player: "Ajouter une commande joueur"
+  add-console-question: "Commande pour la console, sans barre oblique. Champs entre accolades : player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "Commande que le joueur exécute lui-même avec ses propres permissions, sans barre oblique"
+  command-empty: "<red>Commande vide : rien n'a été ajouté."
+  remove-command: "Retirer : {command}"
+  commands-title: "Commandes de {name}"
+  commands-permission: "<red>Seuls les joueurs avec vystormportals.commands peuvent définir des commandes d'entrée."

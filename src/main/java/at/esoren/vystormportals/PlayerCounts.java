@@ -78,7 +78,7 @@ final class PlayerCounts {
     String problem() { return problem; }
 
     /** Remembers the player's current name (join, a trip); a known name writes nothing. */
-    void name(UUID player, String name) {
+    synchronized void name(UUID player, String name) {
         if (player == null || name == null || name.isBlank() || problem != null) return;
         Counts counts = players.get(player);
         if (counts == null) players.put(player, new Counts(name));
@@ -88,7 +88,7 @@ final class PlayerCounts {
     }
 
     /** One trip through a manual portal or a travel gate. */
-    void travelled(UUID player, String name) {
+    synchronized void travelled(UUID player, String name) {
         if (player == null || problem != null) return;
         Counts counts = players.computeIfAbsent(player, id -> new Counts(name));
         if (name != null && !name.isBlank()) counts.name = name;
@@ -99,18 +99,18 @@ final class PlayerCounts {
     private void changed() { dirty = true; version++; }
 
     /** The last known name, null when the player never joined since 1.26.0. */
-    String nameOf(UUID player) {
+    synchronized String nameOf(UUID player) {
         Counts counts = players.get(player);
         return counts == null ? null : counts.name;
     }
 
-    long travels(UUID player) {
+    synchronized long travels(UUID player) {
         Counts counts = players.get(player);
         return counts == null ? 0 : counts.travels;
     }
 
     /** Players who travelled, most trips first (ties keep the order in which players were first counted). */
-    List<Map.Entry<UUID, Counts>> topTravels(int n) {
+    synchronized List<Map.Entry<UUID, Counts>> topTravels(int n) {
         List<Map.Entry<UUID, Counts>> rows = new ArrayList<>();
         for (Map.Entry<UUID, Counts> e : players.entrySet()) if (e.getValue().travels > 0) rows.add(e);
         rows.sort(Comparator.comparingLong((Map.Entry<UUID, Counts> e) -> e.getValue().travels).reversed());
@@ -118,7 +118,7 @@ final class PlayerCounts {
     }
 
     /** The changes to write, or null when nothing changed since the last call (server thread). */
-    Snapshot takeChanges() {
+    synchronized Snapshot takeChanges() {
         if (!dirty || problem != null) return null;
         dirty = false;
         YamlConfiguration yaml = new YamlConfiguration();
@@ -135,7 +135,13 @@ final class PlayerCounts {
     }
 
     /** Writes a snapshot atomically; an older snapshot than one already written is skipped (any thread). */
-    synchronized void write(Snapshot snapshot) throws IOException {
+    private final Object writing = new Object();
+
+    void write(Snapshot snapshot) throws IOException {
+        synchronized (writing) { writeNow(snapshot); }
+    }
+
+    private void writeNow(Snapshot snapshot) throws IOException {
         if (snapshot == null || snapshot.version() < written) return;
         Files.createDirectories(file.getParent());
         files.write(file, snapshot.bytes());
@@ -143,5 +149,5 @@ final class PlayerCounts {
     }
 
     /** After a failed write: the changes are written again next time (server thread). */
-    void failed() { dirty = true; }
+    synchronized void failed() { dirty = true; }
 }

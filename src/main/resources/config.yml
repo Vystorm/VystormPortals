@@ -104,6 +104,8 @@ entity-travel:
   projectiles: true
   mobs: true
   vehicles: true
+  # 1.33.0: a boat, cart, horse or pig a player rides goes through with everybody on it (every rider must be allowed).
+  riders: true
   max-per-tick: 16
 
 # Portal menu (1.6.0): /vportal menu and an entry in Core's /vmenu (World). Lists every portal you may use;
@@ -228,3 +230,14 @@ travel-gates:
     open-time:
       extra-seconds: [0, 5, 10, 20]
       costs: [5, 10, 20]
+
+# More destinations (1.33.0): in the portal menu a portal can get more destinations besides its link; each passage
+# picks one the player may use, at random or in turn (set per portal). false: every portal leads to its link only.
+more-destinations:
+  enabled: true
+
+# Entry commands (1.33.0): commands that run when somebody comes through a portal, set in the portal menu by holders of
+# vystormportals.commands (op). "console:" lines run as the console, "player:" lines as the player with his own
+# permissions; {player}, {uuid}, {portal}, {destination}, {world}, {x}, {y}, {z} are filled in. false: none run.
+entry-commands:
+  enabled: true

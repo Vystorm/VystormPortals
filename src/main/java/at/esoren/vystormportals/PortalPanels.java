@@ -126,6 +126,8 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
             case "maintenance" -> PortalSwitches.maintenance(plugin.getConfig());
             case "trust" -> plugin.trust().enabled();
             case "trips" -> plugin.trips()!=null && PortalSwitches.on(plugin.getConfig(),PortalSwitches.TRIPS);
+            case "destinations" -> plugin.extras()!=null && PortalSwitches.on(plugin.getConfig(),PortalSwitches.MORE_DESTINATIONS);
+            case "commands" -> plugin.extras()!=null && PortalSwitches.on(plugin.getConfig(),PortalSwitches.ENTRY_COMMANDS);
             default -> false;
         };
     }
@@ -233,6 +235,11 @@ final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actions {
         Portal p = plugin.portals().get(id);
         if (p == null || !plugin.allowed(player, p)) return;
         if(action.equals("trusted")) chest.trusted(player,id,0);
+        if(action.equals("destinations")) chest.destinations(player,id,0);
+        if(action.equals("commands")) {
+            if (player.hasPermission("vystormportals.commands")) chest.commands(player,id,0);
+            else lang.send(player,"extras.commands-permission");
+        }
         if(action.equals("delete")) plugin.run(player,"delete",id);
         if(action.startsWith("link/")) plugin.run(player,"link",id,action.substring(5));
         if (action.equals("locate")) chest.locate(player, p);

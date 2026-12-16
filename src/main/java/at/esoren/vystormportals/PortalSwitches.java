@@ -39,7 +39,11 @@ final class PortalSwitches {
     /** Switches added after 1.24.0. */
     /** 1.29.0: gate upgrades bought with experience levels (size, forming time, open time). */
     static final String UPGRADES = "travel-gates.upgrades.enabled";
-    static final List<String> LATER = List.of(RANKINGS, SPAWN, FLAT, DOORS, UPGRADES);
+    /** 1.33.0: more destinations per portal, picked at random or in turn. */
+    static final String MORE_DESTINATIONS = "more-destinations.enabled";
+    /** 1.33.0: commands that run when somebody comes through a portal (set by holders of vystormportals.commands). */
+    static final String ENTRY_COMMANDS = "entry-commands.enabled";
+    static final List<String> LATER = List.of(RANKINGS, SPAWN, FLAT, DOORS, UPGRADES, MORE_DESTINATIONS, ENTRY_COMMANDS);
 
     static final List<String> NEW = List.of(MANUAL, TRIPS, DESIGNER, MAINTENANCE, HOMES, WARPS, IMPORT, WORLD_LINKS, TUTORIAL);
     /** Switches named enabled before 1.24.0. */
@@ -53,7 +57,8 @@ final class PortalSwitches {
             "travel-gates.warps.permission-per-warp", WORLD_LINKS, "spawn.short-commands", "spawn.use-gate", "spawn.energy",
             "spawn.take-others-along", "spawn.on-first-join", "spawn.on-join", "spawn.on-respawn", "doors.view",
             "travel-gates.return", "travel-gates.floor-gates", "travel-gates.entities", "travel-gates.bring-from-home",
-            "entity-travel.tnt-and-falling-blocks", "entity-travel.private-hunters", "opening-hours.continuous-countdown");
+            "entity-travel.tnt-and-falling-blocks", "entity-travel.private-hunters", "opening-hours.continuous-countdown",
+            "entity-travel.riders");
     /** Read only at startup: the short root commands are registered once, the tutorial too. */
     static final List<String> RESTART = List.of("travel-gates.short-commands", TUTORIAL, "spawn.short-commands");
 

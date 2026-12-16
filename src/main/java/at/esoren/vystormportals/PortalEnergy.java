@@ -51,7 +51,7 @@ final class PortalEnergy {
 
     private final Path file;
     private final Map<UUID, Saved> saved = new HashMap<>();
-    private Rules rules;
+    private volatile Rules rules;
     private boolean dirty;
 
     private final Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files;
@@ -74,13 +74,13 @@ final class PortalEnergy {
     void rules(Rules next) { rules = next; }
 
     /** Current energy of a player (new players start full). */
-    double current(UUID player, long now) {
+    synchronized double current(UUID player, long now) {
         Saved s = saved.get(player);
         return s == null ? rules.max() : rules.recharge(s.value(), now - s.at());
     }
 
     /** Takes {@code amount} if the player has it; false (and nothing taken) otherwise. */
-    boolean take(UUID player, double amount, long now) throws IOException {
+    synchronized boolean take(UUID player, double amount, long now) throws IOException {
         double value = current(player, now);
         if (value + 1e-9 < amount) return false;
         saved.put(player, new Saved(value - amount, now));
@@ -88,7 +88,7 @@ final class PortalEnergy {
         return true;
     }
 
-    boolean replace(UUID player, double credit, double price, long now) {
+    synchronized boolean replace(UUID player, double credit, double price, long now) {
         if (credit == 0 && price == 0) return true;
         double available = Math.min(rules.max(),current(player,now) + credit);
         if (available + 1e-9 < price) return false;
@@ -98,7 +98,7 @@ final class PortalEnergy {
     }
 
     /** Gives back {@code amount} (a gate nobody used). */
-    void refund(UUID player, double amount, long now) throws IOException {
+    synchronized void refund(UUID player, double amount, long now) throws IOException {
         saved.put(player, new Saved(Math.min(rules.max(), current(player, now) + amount), now));
         dirty = true;
     }
@@ -108,17 +108,17 @@ final class PortalEnergy {
      * only change the values in memory; the gates write them every few seconds and when the plugin stops, so opening
      * a gate no longer writes a file inside the server tick.
      */
-    void flush(long now) throws IOException {
+    synchronized void flush(long now) throws IOException {
         if (!dirty) return;
         dirty = false;
         try { save(now); }
         catch (IOException failure) { dirty = true; throw failure; }
     }
 
-    boolean dirty() { return dirty; }
+    synchronized boolean dirty() { return dirty; }
 
     /** Number of players whose energy is kept in {@code energy.yml} (everyone else is full). */
-    int stored() { return saved.size(); }
+    synchronized int stored() { return saved.size(); }
 
     /**
      * Writes {@code energy.yml}. Players whose bar has filled up again are left out: a player without an entry starts

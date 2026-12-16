@@ -1,3 +1,12 @@
+## 1.33.0 — 2026-12-16
+
+- A portal with more destinations says so while you stand at its view: "Leads to one of 3 places, picked at random (or in turn). The view shows NAME." in the action bar when the view opens and every three seconds, so the view of the link is not mistaken for the only destination.
+- Runs on Folia. Portals, portal views, travel gates, homes, warps, trips and entities going through portals all work there. Off on Folia: the previews through vanilla Nether, End and gateway portals (travelling through those portals works as usual), and `spawn.on-respawn` when the spawn lies in another region.
+- Needs Vystorm Core 0.88.0.
+- More destinations (`more-destinations.enabled`, on): in the portal menu a linked portal can get up to 16 more destinations besides its link. Each passage picks one that the player may use and that is open, at random or in turn (set per portal).
+- Entry commands (`entry-commands.enabled`, on): commands that run when somebody comes through a portal, set in the portal menu by holders of `vystormportals.commands` (op). `console:` lines run as the console, `player:` lines as the player with his own permissions; `{player}`, `{portal}`, `{destination}`, `{world}`, `{x}`, `{y}` and `{z}` are filled in.
+- Riders (`entity-travel.riders`, on): a ridden boat, minecart, horse or pig goes through a portal together with everybody on it.
+
 ## 1.32.1 — 2026-12-12
 
 - Choosing your default home and switching portal particles or sounds on or off now answers in your own language instead of a short English line.
