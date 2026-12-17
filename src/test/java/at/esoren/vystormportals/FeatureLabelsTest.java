@@ -1,5 +1,7 @@
 package at.esoren.vystormportals;
 
+import at.esoren.vystormportals.portal.PortalsPlugin;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 

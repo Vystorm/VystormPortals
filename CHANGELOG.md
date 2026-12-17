@@ -1,3 +1,9 @@
+## 1.33.1 — 2026-12-17
+
+- Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features VystormPortals` or in the setup wizard (`/vadmin setup VystormPortals`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Apart from the points above, commands, permissions, configs and saved data stay the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.33.0 — 2026-12-16
 
 - A portal with more destinations says so while you stand at its view: "Leads to one of 3 places, picked at random (or in turn). The view shows NAME." in the action bar when the view opens and every three seconds, so the view of the link is not mistaken for the only destination.

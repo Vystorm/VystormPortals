@@ -1,5 +1,8 @@
 package at.esoren.vystormportals;
 
+import at.esoren.vystormportals.portal.PortalInputException;
+import at.esoren.vystormportals.portal.internal.FlatPortals;
+
 import Vystorm.vystorm_core.visual.HorizontalFrame;
 import Vystorm.vystorm_core.visual.Point3;
 import Vystorm.vystorm_core.visual.ViewFrame;
@@ -24,14 +27,15 @@ public record Portal(String id, UUID owner, ViewFrame frame, String target, bool
     public enum Shape {
         UPRIGHT, FLOOR, CEILING, DOOR;
         boolean flat() { return this == FLOOR || this == CEILING; }
-        static Shape parse(String text) {
+        /** Internal, not API. */
+        public static Shape parse(String text) {
             if (text == null) return UPRIGHT;
             for (Shape s : values()) if (s.name().equalsIgnoreCase(text.strip())) return s;
             throw new IllegalArgumentException("Unknown portal shape " + text);
         }
     }
-    /** Hard cap per portal, independent of the configurable limit. */
-    static final int MAX_TRUSTED = 64;
+    /** Hard cap per portal, independent of the configurable limit. Internal, not API. */
+    public static final int MAX_TRUSTED = 64;
     public Portal {
         Objects.requireNonNull(id); Objects.requireNonNull(owner); Objects.requireNonNull(frame);
         if (!id.matches("[a-z0-9_-]{1,40}")) throw new PortalInputException("invalid-name","Invalid portal name");
@@ -54,7 +58,8 @@ public record Portal(String id, UUID owner, ViewFrame frame, String target, bool
     }
     public Portal pause(boolean value) { return new Portal(id,owner,frame,target,publicAccess,warmupTicks,trusted,value,shape); }
     /** Both endpoints must be open, including for owners and admins. */
-    boolean routeOpen(Portal destination) { return destination!=null && !paused && !destination.paused(); }
+    /** Internal, not API. */
+    public boolean routeOpen(Portal destination) { return destination!=null && !paused && !destination.paused(); }
     public Portal link(String target) { return new Portal(id,owner,frame,target,publicAccess,warmupTicks,trusted,paused,shape); }
     public Portal rename(String newId) { return new Portal(newId,owner,frame,target,publicAccess,warmupTicks,trusted,paused,shape); }
     public Portal access(boolean value) { return new Portal(id,owner,frame,target,value,warmupTicks,trusted,paused,shape); }
@@ -67,9 +72,10 @@ public record Portal(String id, UUID owner, ViewFrame frame, String target, bool
         Set<UUID> next = new TreeSet<>(trusted); next.remove(player);
         return new Portal(id,owner,frame,target,publicAccess,warmupTicks,next,paused,shape);
     }
-    boolean flat() { return shape.flat(); }
-    /** The flat opening as Core's upward-facing frame; its plane lies 3/4 up the hole layer (like an End portal). */
-    HorizontalFrame horizontal() {
+    /** Internal, not API. */
+    public boolean flat() { return shape.flat(); }
+    /** The flat opening as Core's upward-facing frame; its plane lies 3/4 up the hole layer (like an End portal). Internal, not API. */
+    public HorizontalFrame horizontal() {
         Point3 o = frame.origin();
         return new HorizontalFrame(frame.world(), new Point3(o.x(), o.y() + FlatPortals.PLANE, o.z()), frame.halfWidth(), frame.height() / 2);
     }

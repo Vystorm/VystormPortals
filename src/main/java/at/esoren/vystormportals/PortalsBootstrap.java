@@ -1,5 +1,7 @@
 package at.esoren.vystormportals;
 
+import at.esoren.vystormportals.portal.PortalsPlugin;
+
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Bukkit entry point. Checks the Core version and starts the Core-backed implementation. */

@@ -1,5 +1,15 @@
 package at.esoren.vystormportals;
 
+import at.esoren.vystormportals.command.PortalCommands;
+import at.esoren.vystormportals.integration.PortalsPlaceholders;
+import at.esoren.vystormportals.Portal;
+import at.esoren.vystormportals.portal.PortalsPlugin;
+import at.esoren.vystormportals.portal.TestCore;
+import at.esoren.vystormportals.portal.storage.PortalStore;
+import at.esoren.vystormportals.travel.TravelGates;
+import at.esoren.vystormportals.travel.storage.PortalEnergy;
+import at.esoren.vystormportals.ui.PortalMenu;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -131,7 +141,7 @@ class PortalSwitchesTest {
     @Test void givenTravelGatesOff_whenHomeWarpOrEnergyIsAsked_thenTheAnswerNamesTheTravelGatesSwitch() throws Exception {
         YamlConfiguration config = with(PortalSwitches.TRAVEL_GATES, false, "travel-gates.energy.enabled", true);
         PortalsPlugin plugin = plugin(config, Map.of());
-        TravelGates gates = mock(TravelGates.class, CALLS_REAL_METHODS);
+        TravelGates gates = TestCore.gates();
         var energy = mock(PortalEnergy.class);
         when(energy.rules()).thenReturn(PortalEnergy.Rules.read(config));
         for (var field : List.of("plugin", "settings", "energy")) {
@@ -189,8 +199,8 @@ class PortalSwitchesTest {
     @Test void givenFeaturesSwitched_whenTabCompleting_thenTheSameTreeFollowsTheSwitchAtOnce() throws Exception {
         YamlConfiguration config = with(PortalSwitches.TRIPS, false, PortalSwitches.HOMES, false, PortalSwitches.IMPORT, false);
         PortalsPlugin plugin = plugin(config, Map.of());
-        var spec = PortalsPlugin.commandSpec(plugin);
-        var gates = PortalsPlugin.gateCommands(plugin);
+        var spec = PortalCommands.commandSpec(plugin);
+        var gates = PortalCommands.gateCommands(plugin);
         List<String> switched = List.of("trip", "home", "sethome", "delhome", "homes", "import", "energy");
         for (String name : switched) {
             assertFalse(spec.children().get(name).visibleTo(null), name);

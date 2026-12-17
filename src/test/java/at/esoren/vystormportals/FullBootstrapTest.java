@@ -1,5 +1,7 @@
 package at.esoren.vystormportals;
 
+import at.esoren.vystormportals.portal.PortalsPlugin;
+
 import Vystorm.vystorm_core.CoreApi;
 import org.bukkit.Server;
 import org.bukkit.plugin.PluginManager;
