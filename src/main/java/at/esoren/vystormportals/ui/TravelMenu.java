@@ -110,18 +110,22 @@ public final class TravelMenu {
         int pageSize=3;
         int pages=Math.max(1,Math.ceilDiv(matches.size(),pageSize));
         int page=Math.clamp(b.page(),0,pages-1);
-        Ui.Input filter=Ui.input("filter",t.get("qol.filter")).value(b.filter()).maxLength(32)
+        // 1.34.0: the filter only when there is something to filter (more than one page, or a filter is typed)
+        Ui.Input filter=matches.size()<=pageSize && b.filter().isEmpty() ? null : Ui.input("filter",t.get("qol.filter")).value(b.filter()).maxLength(32)
                 .onChange((a,value)->{browse(player,b.kind(),value,0);a.refresh();return Result.ok();});
-        Panel panel=build(v,t,actions(),b.kind(),matches.subList(page*pageSize,Math.min(matches.size(),(page+1)*pageSize)),filter);
-        if(v.homesOn() && v.warpsOn()) panel.footer(Ui.button("section").label(t.get(b.kind()==TravelGates.Kind.HOME?"qol.warps":"qol.homes"))
-                .onClick(a->{browse(player,b.kind()==TravelGates.Kind.HOME?TravelGates.Kind.WARP:TravelGates.Kind.HOME,"",0);a.refresh();return Result.ok();}));
-
+        // 1.34.0: the footer starts with the switch to the other list and the page arrows; Portals and Close come last
+        List<Ui.Button> lead=new ArrayList<>();
+        if(v.homesOn() && v.warpsOn()) {
+            boolean home=b.kind()==TravelGates.Kind.HOME;
+            lead.add(Ui.button("section").label(t.get(home?"qol.warps":"qol.homes")).icon(Ui.item(home?Material.LODESTONE:Material.RED_BED))
+                    .onClick(a->{browse(player,home?TravelGates.Kind.WARP:TravelGates.Kind.HOME,"",0);a.refresh();return Result.ok();}));
+        }
         for(int step:List.of(-1,1)) {
             int target=page+step;
-            if(target>=0 && target<pages) panel.footer(Ui.button(step<0?"previous":"next")
+            if(target>=0 && target<pages) lead.add(Ui.button(step<0?"previous":"next")
                     .label(t.get(step<0?"menu.previous":"menu.next")).onClick(a->{browse(player,b.kind(),b.filter(),target);a.refresh();return Result.ok();}));
         }
-        return panel;
+        return build(v,t,actions(),b.kind(),matches.subList(page*pageSize,Math.min(matches.size(),(page+1)*pageSize)),filter,lead);
     }
 
     /** Internal, not API. */
@@ -167,17 +171,21 @@ public final class TravelMenu {
 
     /** The panel from a view; static and free of server calls so tests render it with Core's PanelTesting. */
     static Panel build(View v, PortalPanel.Text t, Actions actions) {
-        return build(v,t,actions,null,null,null);
+        return build(v,t,actions,null,null,null,List.of());
     }
-    private static Panel build(View v,PortalPanel.Text t,Actions actions,TravelGates.Kind section,List<Entry> visible,Ui.Input filter) {
+    static Panel build(View v,PortalPanel.Text t,Actions actions,TravelGates.Kind section,List<Entry> visible,Ui.Input filter,List<Ui.Button> lead) {
         Panel panel = Panel.page(t.get("travel.title")).icon(Ui.item(Material.RED_BED)).size(Panel.Size.LARGE);
         Ui.Tabs tabs=Ui.tabs("travel-tabs");
         Ui.Box destinations=Ui.col().gap(4);
         if(filter!=null) destinations.child(filter);
-        if(v.homesOn() || v.warpsOn()) tabs.tab("destinations",t.get(section==null?"travel.entry":section==TravelGates.Kind.HOME?"qol.homes":"qol.warps"),destinations);
+        // 1.34.0: one list shown: the tab carries its name and count ("Homes 1/3"), its section has no heading repeating it
+        String tabLabel=section==null?t.get("travel.entry"):section==TravelGates.Kind.HOME
+                ?t.get("travel.tab-homes","count",v.homes().size(),"max",v.maxHomes()):t.get("travel.tab-warps","count",v.warps().size());
+        if(v.homesOn() || v.warpsOn()) tabs.tab("destinations",tabLabel,destinations);
         if (v.spawnOn()) {
-            Ui.Section spawn = Ui.section(t.get("travel.spawn-section")).list().id("spawn");
-            spawn.child(Ui.button("spawn").label(t.get("travel.spawn")).icon(Ui.item(Material.COMPASS))
+            // 1.34.0: the tab says "Spawn"; the gate button is the main action of the tab
+            Ui.Section spawn = Ui.section("").list().id("spawn-list");   // 1.34.0: was "spawn" like its button, a duplicate id
+            spawn.child(Ui.button("spawn").label(t.get("travel.go-spawn")).icon(Ui.item(Material.COMPASS)).primary()
                     .tooltip(t.get("travel.spawn-hint")).onClick(actions::spawn));
             if (v.setSpawn()) spawn.child(Ui.button("set-spawn").label(t.get("travel.set-spawn")).icon(Ui.item(Material.RESPAWN_ANCHOR))
                     .confirm(t.get("travel.set-spawn-title"), t.get("travel.set-spawn-text")).onClick(actions::setSpawn));
@@ -188,23 +196,24 @@ public final class TravelMenu {
             tabs.tab("spawn-tab",t.get("travel.spawn-section"),spawn);
         }
         if (v.homesOn() && section!=TravelGates.Kind.WARP) {
-            Ui.Section homes = Ui.section(t.get("travel.homes", "count", v.homes().size(), "max", v.maxHomes())).list().id("homes");
-            homes.child(Ui.input("set-home", t.get("travel.set-home")).placeholder(t.get("travel.name-hint")).maxLength(32)
+            Ui.Section homes = Ui.section(section == null ? t.get("travel.homes", "count", v.homes().size(), "max", v.maxHomes()) : "").list().id("homes");
+            homes.child(Ui.input("set-home", t.get("travel.new-home")).placeholder(t.get("travel.name-hint")).maxLength(32)
                     .tooltip(t.get("travel.set-home-hint")).onChange((a, name) -> actions.set(a, TravelGates.Kind.HOME, name)));
             if (visible==null?v.homes().isEmpty():visible.isEmpty()) homes.child(Ui.text(t.get("travel.no-homes")).style(Ui.TextStyle.MUTED));
             for (Entry e : visible==null?v.homes():visible) entry(homes, t, actions, TravelGates.Kind.HOME, e);
             destinations.child(homes);
         }
         if (v.warpsOn() && section!=TravelGates.Kind.HOME) {
-            Ui.Section warps = Ui.section(t.get("travel.warps", "count", v.warps().size())).list().id("warps");
-            if (v.manage()) warps.child(Ui.input("set-warp", t.get("travel.set-warp")).placeholder(t.get("travel.name-hint")).maxLength(32)
+            Ui.Section warps = Ui.section(section == null ? t.get("travel.warps", "count", v.warps().size()) : "").list().id("warps");
+            if (v.manage()) warps.child(Ui.input("set-warp", t.get("travel.new-warp")).placeholder(t.get("travel.name-hint")).maxLength(32)
                     .tooltip(t.get("travel.set-warp-hint")).onChange((a, name) -> actions.set(a, TravelGates.Kind.WARP, name)));
             if (visible==null?v.warps().isEmpty():visible.isEmpty()) warps.child(Ui.text(t.get("travel.no-warps")).style(Ui.TextStyle.MUTED));
             for (Entry e : visible==null?v.warps():visible) entry(warps, t, actions, TravelGates.Kind.WARP, e);
             destinations.child(warps);
         }
         if (!v.upgrades().isEmpty()) {
-            Ui.Section upgrades = Ui.section(t.get("travel.upgrades", "levels", v.xpLevels())).list().id("upgrades");
+            // 1.34.0: tab "Upgrades", the section only says what the player can spend
+            Ui.Section upgrades = Ui.section(t.get("travel.your-levels", "levels", v.xpLevels())).list().id("upgrades");
             for (Offer o : v.upgrades()) {
                 String key = "travel.upgrade-" + o.track().key;
                 if (o.next() == null) upgrades.child(Ui.text(t.get(key + "-max", "now", o.now())).style(Ui.TextStyle.MUTED));
@@ -213,10 +222,12 @@ public final class TravelMenu {
                         .confirm(t.get("travel.upgrade-title"), t.get("travel.upgrade-text", "cost", o.cost()))
                         .onClick(a -> actions.upgrade(a, o.track())));
             }
-            tabs.tab("upgrade-tab",t.get("travel.upgrades-title"),upgrades);
+            tabs.tab("upgrade-tab",t.get("travel.tab-upgrades"),upgrades);
         }
         panel.child(tabs);
-        if (v.portals()) panel.footer(Ui.button("portals").label(t.get("travel.portals")).icon(Ui.item(Material.ENDER_EYE)).navigate(PortalPanel.NAME, ""));
+        for (Ui.Button b : lead) panel.footer(b);
+        // 1.34.0: the way back to the portal menu is a quiet button next to Close
+        if (v.portals()) panel.footer(Ui.button("portals").label(t.get("travel.portals")).icon(Ui.item(Material.ENDER_EYE)).ghost().navigate(PortalPanel.NAME, ""));
         return panel.footer(Ui.button("close").label(t.get("travel.close")).ghost().onClick(a -> { a.closeAndThen(p -> {}); return Result.ok(); }));
     }
 

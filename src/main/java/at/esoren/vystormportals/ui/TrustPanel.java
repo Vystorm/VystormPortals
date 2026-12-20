@@ -30,9 +30,10 @@ final class TrustPanel {
                             .value(r.trusted())
                             .onChange((a, value) -> PortalPanel.refresh(a, actions.trust(a.player(), r.id(), value)))));
         }
+        // 1.34.0: the page counter only when there is a second page ("Portals (1/1)" said nothing)
         Panel panel = Panel.page(t.get("trust-menu.title", "player", o.target()))
-                .subtitle(t.get("menu.title", "page", o.page() + 1, "pages", o.pages()))
                 .icon(Ui.item(Material.ENDER_EYE)).size(Panel.Size.LARGE).child(Ui.row().gap(8).children(list, detail));
+        if (o.pages() > 1) panel.subtitle(t.get("panel.page", "page", o.page() + 1, "pages", o.pages()));
         if (o.page() > 0) panel.footer(Ui.button("previous").label(t.get("menu.previous")).ghost()
                 .onClick(a -> PortalPanel.refresh(a, actions.page(a.player(), o.page() - 1))));
         if (o.page() + 1 < o.pages()) panel.footer(Ui.button("next").label(t.get("menu.next")).ghost()

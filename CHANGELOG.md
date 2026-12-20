@@ -1,3 +1,11 @@
+## 1.34.0 — 2026-12-20
+
+- Simpler portal menu (`/vportal menu`). The "Portals (1/1)" line under the title is gone; with more than one page it now reads "Page 2 of 3". The main buttons come first: "New portal" (was "Create a portal here"), "Link door" and "Homes & warps", then the page arrows and Close.
+- New "Nearby" button under the portal list: it lists the nearest portals you may use in your world with their distance, like `/vportal nearby`. Trips follows, and "Back to /vmenu" is now the quieter button at the end.
+- Portal details: the tab with rename, trusted players and delete is now called "Manage" (it had the same name as the "Settings" list above it), the style tab is just "Style" and "Opening hours" became "Hours" so the tabs fit. The opening time fields are named "Opens" and "Closes"; the time zone moved into their tooltip instead of being cut off.
+- The portal access menu for another player also drops its page line when there is only one page.
+- Homes & warps menu (`/homes`, `/warps`): the tab shows the list with its count ("Homes 1/3", "Warps 4") and the list no longer repeats it as a heading; the Spawn tab has no extra "Spawn" heading and its main button is "Go to spawn"; "Gate upgrades" is now the short tab "Upgrades" with "Your levels: 7" above the offers. The fields are "New home" and "New warp". The name filter only shows when the list has more than one page. In the footer the Homes/Warps switch and the page arrows come first, "Portals" is the quiet way back next to Close. The chest version of the menu drops "(1/1)" from its title when there is only one page. Fixed: with the spawn gate switched on, the screen version of this menu could not be drawn (two parts had the same id).
+
 ## 1.33.1 — 2026-12-17
 
 - Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features VystormPortals` or in the setup wizard (`/vadmin setup VystormPortals`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.

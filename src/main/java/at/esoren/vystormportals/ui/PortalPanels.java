@@ -238,6 +238,7 @@ public final class PortalPanels implements PortalPanel.Actions, TrustPanel.Actio
         if (!access(player)) return;
         if(action.equals("hub")) { player.performCommand("vmenu");return; }
         if(action.equals("trips")) { chest.trips(player);return; }
+        if (action.equals("nearby")) { plugin.run(player, "nearby"); return; }
         if (action.equals("door")) {
             plugin.run(player, "door");
             return;

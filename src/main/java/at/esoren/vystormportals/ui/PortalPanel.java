@@ -53,22 +53,28 @@ final class PortalPanel {
         Ui.Box detail = Ui.col().grow(3);
         if (o.selected() != null) detail.child(detail(t, o, actions));
         else detail.child(Ui.text(t.get("menu.empty")));
-        Panel panel = Panel.page(t.get("menu.entry")).subtitle(t.get("menu.title", "page", o.page() + 1, "pages", o.pages()))
-                .icon(Ui.item(Material.ENDER_EYE)).size(Panel.Size.LARGE);
+        // 1.34.0: the page counter only when there is a second page (the title said "Portals" twice before)
+        Panel panel = Panel.page(t.get("menu.entry")).icon(Ui.item(Material.ENDER_EYE)).size(Panel.Size.LARGE);
+        if (o.pages() > 1) panel.subtitle(t.get("panel.page", "page", o.page() + 1, "pages", o.pages()));
         Ui.Box browser = Ui.col().gap(6).grow(2).child(list);
-        browser.child(Ui.button("open-hub").label(t.get("qol.hub"))
-                .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "hub")); return Result.ok(); }));
-        if (actions.visible("trips")) browser.child(Ui.button("open-trips").label(t.get("qol.trips"))
+        // 1.34.0: "Nearby" (was only /vportal nearby), trips, then the way back to /vmenu as the quiet button
+        browser.child(Ui.button("nearby").label(t.get("panel.nearby")).icon(Ui.item(Material.COMPASS)).tooltip(t.get("panel.nearby-desc"))
+                .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "nearby")); return Result.ok(); }));
+        if (actions.visible("trips")) browser.child(Ui.button("open-trips").label(t.get("qol.trips")).icon(Ui.item(Material.MINECART))
                 .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "trips")); return Result.ok(); }));
+        browser.child(Ui.button("open-hub").label(t.get("qol.hub")).ghost()
+                .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "hub")); return Result.ok(); }));
         panel.child(Ui.row().gap(8).children(browser, detail));
-        if (o.page() > 0) panel.footer(pageButton(t, actions, "previous", "page", o.page() - 1));
-        if (o.page() + 1 < o.pages()) panel.footer(pageButton(t, actions, "next", "page", o.page() + 1));
-        if (o.create()) panel.footer(Ui.button("create").label(t.get("menu.create")).icon(Ui.item(Material.NETHER_STAR)).primary()
+        // 1.34.0: most used first: create, door, homes and warps; page arrows after them
+        if (o.create()) panel.footer(Ui.button("create").label(t.get("panel.create")).icon(Ui.item(Material.NETHER_STAR)).primary()
+                .tooltip(t.get("panel.create-desc"))
                 .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "create")); return Result.ok(); }));
         // 1.28.0: look at a door and press this; the next door marked within ten minutes is linked with it
         if (o.doors()) panel.footer(Ui.button("door").label(t.get("menu.door")).icon(Ui.item(Material.OAK_DOOR)).tooltip(t.get("menu.door-hint"))
                 .onClick(a -> { a.closeAndThen(p -> actions.leave(p, "", "door")); return Result.ok(); }));
         if (o.travel()) panel.footer(Ui.button("travel").label(t.get("travel.entry")).icon(Ui.item(Material.RED_BED)).navigate(TravelMenu.NAME, ""));
+        if (o.page() > 0) panel.footer(pageButton(t, actions, "previous", "page", o.page() - 1));
+        if (o.page() + 1 < o.pages()) panel.footer(pageButton(t, actions, "next", "page", o.page() + 1));
         return panel.footer(Ui.button("close").label(t.get("menu.close")).ghost()
                 .onClick(a -> { a.closeAndThen(p -> {}); return Result.ok(); }));
     }
@@ -110,7 +116,7 @@ final class PortalPanel {
                 .onClick(a -> { a.closeAndThen(v -> actions.leave(v, id, "commands")); return Result.ok(); }));
         controls.child(Ui.button("delete").label(t.get("menu.delete")).icon(Ui.item(Material.LAVA_BUCKET)).danger()
                 .onClick(a -> { a.closeAndThen(v -> actions.leave(v, id, "delete")); return Result.ok(); }));
-        tabs.tab("edit", t.get("panel.setting.title"), controls);
+        tabs.tab("edit", t.get("panel.tab-edit"), controls);
 
         Ui.Box links = Ui.col().gap(6).child(Ui.list("targets").empty(t.get("menu.empty"))
                 .items(o.targets(), target -> Ui.listItem(target.portal().id(), target.portal().id()).icon(Ui.item(icon(target.portal())))
@@ -128,7 +134,7 @@ final class PortalPanel {
         tabs.tab("links", t.get("menu.link"), links);
         if (r.style() != null) {
             PortalStyles.Style s = r.style();
-            tabs.tab("style", t.get("menu.style"), Ui.col().gap(6).children(
+            tabs.tab("style", t.get("panel.setting.style"), Ui.col().gap(6).children(
                     Ui.section(t.get("panel.setting.style")).list().id("style-settings").children(
                             style(t, actions, id, "particle", s.particle(), PortalStyles.PARTICLES),
                             style(t, actions, id, "sound", s.sound(), PortalStyles.SOUNDS),
@@ -150,11 +156,12 @@ final class PortalPanel {
             }
             hours.children(time(t, actions, id, "open", s.open()), time(t, actions, id, "close", s.close()));
         }
-        return tabs.tab("hours", t.get("hours.menu"), Ui.col().gap(6).child(hours));
+        return tabs.tab("hours", t.get("panel.tab-hours"), Ui.col().gap(6).child(hours));
     }
 
     private static Ui.Input time(Text t, Actions actions, String id, String key, int minute) {
-        return Ui.input("time-" + key, t.get("hours." + key, "time", PortalHours.clock(minute)) + " (" + actions.zone() + ")")
+        // 1.34.0: a short name ("Opens"); the list row shows the time as its value, the zone is in the tooltip
+        return Ui.input("time-" + key, t.get("panel.hours-" + key))
                 .value(PortalHours.clock(minute)).maxLength(5).placeholder("HH:mm").tooltip("HH:mm (" + actions.zone() + ")")
                 .onChange((a, value) -> refresh(a, actions.change(a.player(), id, "time-" + key, value)));
     }

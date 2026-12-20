@@ -54,7 +54,8 @@ public final class TravelChest {
         int pages = pages(all.size()), page = Math.clamp(wanted, 0, pages - 1);
         Map<Integer, Consumer<ClickType>> actions = new HashMap<>();
         Inventory inventory = plugin.core().gui().createInventory(plugin.owner, null, player.getUniqueId(), 54,
-                lang.text(player, "travel.chest-title", "page", page + 1, "pages", pages), new GuiCallbacks() {
+                // 1.34.0: the page counter only when there is a second page
+                pages > 1 ? lang.text(player, "travel.chest-title", "page", page + 1, "pages", pages) : lang.text(player, "travel.title"), new GuiCallbacks() {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
                         if (event.getRawSlot() < 0 || event.getRawSlot() >= 54) return;

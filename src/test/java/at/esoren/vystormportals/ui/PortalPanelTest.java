@@ -57,7 +57,25 @@ public class PortalPanelTest {
         assertNotNull(PanelTesting.find(doc,"unlink").get("confirm"));
         assertEquals("number", PanelTesting.find(doc, "warmup").get("type").getAsString());
         String text = doc.toString();
-        for (String value : List.of("Overworld", "Alex", "market", "White sparks", "Bell echo", "Opens at 08:00", "Closes at 22:00")) assertTrue(text.contains(value), text);
+        for (String value : List.of("Overworld", "Alex", "market", "White sparks", "Bell echo", "Opens", "08:00", "Closes", "22:00")) assertTrue(text.contains(value), text);
+    }
+    @Test void menuPolish_shortLabelsMainActionsFirstAndNearby() throws Exception {
+        JsonObject doc = render(row(true, PortalHours.Schedule.DEFAULT), "en");
+        assertEquals("New portal", PanelTesting.plain(PanelTesting.find(doc, "create").get("label")));
+        assertEquals("Opens", PanelTesting.plain(PanelTesting.find(doc, "time-open").get("label")));
+        assertNotNull(PanelTesting.find(doc, "nearby"));
+        assertTrue(doc.toString().contains("Page 2 of 3"), "more than one page: the counter");
+        String tabs = PanelTesting.find(doc, "portal-tabs").toString();
+        assertTrue(tabs.contains("\"Manage\"") && tabs.contains("\"Hours\"") && tabs.contains("\"Style\""), tabs);
+        Lang lang = lang();
+        var single = new PortalPanel.Overview(List.of(), null, 0, 1, true, List.of(), null, 0, 1);
+        String one = PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), single, mock(PortalPanel.Actions.class, CALLS_REAL_METHODS))).toString();
+        assertFalse(one.contains("Portals (1/1)") || one.contains("Page 1 of 1"), one);
+        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+            for (String key : List.of("panel.nearby", "panel.create", "panel.tab-edit", "panel.tab-hours", "panel.hours-open", "panel.hours-close")) {
+                String label = lang.plain(code, key);
+                assertTrue(!label.equals(key) && label.length() <= 15, code + " " + key + " " + label);
+            }
     }
     @Test void givenEditablePortal_whenRendered_thenSettingsStyleAndHoursAreListsWithNamesAndDescriptions() throws Exception {
         for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {

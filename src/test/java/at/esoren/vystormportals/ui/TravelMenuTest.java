@@ -78,6 +78,40 @@ class TravelMenuTest {
         }
     }
 
+    @Test void menuPolish_travelScreenHasShortTabsNoRepeatsAndTheMainActionsFirst() throws Exception {
+        Lang lang = PortalPanelTest.lang();
+        TravelMenu.View v = new TravelMenu.View(true, List.of(new TravelMenu.Entry("base", true, true)), 3, true, true,
+                List.of(new TravelMenu.Entry("spawn", true, true)), true, true, true, true,
+                List.of(new TravelMenu.Offer(GateUpgrades.Track.OPEN, "10", "20", 5, 0, 2)), 7);
+        List<Vystorm.vystorm_core.panel.Ui.Button> lead = List.of(Vystorm.vystorm_core.panel.Ui.button("section").label("Warps").onClick(a -> Vystorm.vystorm_core.panel.Result.ok()),
+                Vystorm.vystorm_core.panel.Ui.button("next").label("Next").onClick(a -> Vystorm.vystorm_core.panel.Result.ok()));
+        for (String code : LANGUAGES) {
+            JsonObject doc = PanelTesting.render(TravelMenu.build(v, (k, args) -> lang.plain(code, k, args), mock(TravelMenu.Actions.class),
+                    TravelGates.Kind.HOME, v.homes(), null, lead));
+            String text = doc.toString();
+            assertFalse(text.contains("travel.") || text.contains("{count}") || text.contains("{levels}"), code + text);
+            // the tab carries name and count, the list itself no heading repeating it
+            assertTrue(PanelTesting.find(doc, "travel-tabs").toString().contains(lang.plain(code, "travel.tab-homes", "count", 1, "max", 3)), code);
+            for (String section : List.of("homes", "spawn-list"))
+                assertEquals("", PanelTesting.find(doc, section).has("title") ? PanelTesting.plain(PanelTesting.find(doc, section).get("title")) : "", code + section);
+            for (String key : List.of("travel.tab-upgrades", "qol.homes"))
+                assertTrue(lang.plain(code, key).length() <= 10, code + " " + key + ": " + lang.plain(code, key));
+            assertTrue(lang.plain(code, "travel.new-home").length() <= 16 && lang.plain(code, "travel.go-spawn").length() <= 16, code);
+            assertTrue(text.contains(lang.plain(code, "travel.your-levels", "levels", 7)), code);
+        }
+        JsonObject doc = PanelTesting.render(TravelMenu.build(v, (k, args) -> lang.plain("en", k, args), mock(TravelMenu.Actions.class),
+                TravelGates.Kind.HOME, v.homes(), null, lead));
+        assertEquals("New home", PanelTesting.plain(PanelTesting.find(doc, "set-home").get("label")));
+        assertEquals("Go to spawn", PanelTesting.plain(PanelTesting.find(doc, "spawn").get("label")));
+        assertTrue(PanelTesting.find(doc, "spawn").toString().contains("primary"), "the spawn gate is the main action of its tab");
+        assertTrue(PanelTesting.find(doc, "home-delete/base").toString().contains("danger"));
+        assertTrue(PanelTesting.find(doc, "portals").toString().contains("ghost"), "Portals is the quiet way back");
+        List<String> ids = PanelTesting.ids(doc);
+        assertTrue(ids.indexOf("section") < ids.indexOf("next") && ids.indexOf("next") < ids.indexOf("portals")
+                && ids.indexOf("portals") < ids.indexOf("close"), ids.toString());
+        assertFalse(ids.contains("filter"), "no filter field without a filter");
+    }
+
     @Test void givenNamesOutsideTheIdRule_whenIdsAreMade_thenTheyStayValid() {
         assertEquals("home/base", TravelMenu.id("home", "base"));
         String odd = TravelMenu.id("warp", "Spawn Point!");
