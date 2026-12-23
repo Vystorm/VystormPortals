@@ -37,9 +37,16 @@ public final class TravelMenu {
      * null = highest level) and what it costs in experience levels. Internal, not API. */
     public record Offer(GateUpgrades.Track track, String now, String next, int cost, int level, int max) {}
 
+    /** A random teleport distance class as the menu offers it (1.35.0). Internal, not API. */
+    public record RandomOffer(String name, int min, int max) {}
+
     /** Everything the menu shows; {@code homesOn}/{@code warpsOn}: the part is switched on and the player may use it. */
     record View(boolean homesOn, List<Entry> homes, int maxHomes, boolean warpsOn, boolean manage, List<Entry> warps, boolean portals, boolean spawnOn, boolean setSpawn, boolean firstSet,
-            List<Offer> upgrades, int xpLevels) {
+            List<Offer> upgrades, int xpLevels, List<RandomOffer> random) {
+        View(boolean homesOn, List<Entry> homes, int maxHomes, boolean warpsOn, boolean manage, List<Entry> warps, boolean portals, boolean spawnOn, boolean setSpawn, boolean firstSet,
+             List<Offer> upgrades, int xpLevels) {
+            this(homesOn, homes, maxHomes, warpsOn, manage, warps, portals, spawnOn, setSpawn, firstSet, upgrades, xpLevels, List.of());
+        }
         View(boolean homesOn, List<Entry> homes, int maxHomes, boolean warpsOn, boolean manage, List<Entry> warps, boolean portals, boolean spawnOn, boolean setSpawn, boolean firstSet) {
             this(homesOn, homes, maxHomes, warpsOn, manage, warps, portals, spawnOn, setSpawn, firstSet, List.of(), 0);
         }
@@ -79,6 +86,8 @@ public final class TravelMenu {
         default Result clearFirstSpawn(PanelAction a) { return Result.ok(); }
         /** 1.29.0: buys the next level of a gate upgrade. */
         default Result upgrade(PanelAction a, GateUpgrades.Track track) { return Result.ok(); }
+        /** 1.35.0: a random teleport in one distance class (like /rtp CLASS). */
+        default Result random(PanelAction a, String className) { return Result.ok(); }
     }
 
     private final PortalsPlugin plugin;
@@ -140,7 +149,7 @@ public final class TravelMenu {
     public boolean access(Player player) {
         TravelGates gates = plugin.travelGates();
         return plugin.isEnabled() && player.isOnline() && plugin.getConfig().getBoolean("menu.enabled", true)
-                && gates != null && (gates.enabled() && (homes(player) || warps(player)) || spawn(player));
+                && gates != null && (gates.enabled() && (homes(player) || warps(player)) || spawn(player) || gates.rtpRefusal(player) == null);
     }
     /** Internal, not API. */
     public boolean homes(Player player) { return PortalSwitches.on(plugin.getConfig(), PortalSwitches.HOMES) && player.hasPermission("vystormportals.home"); }
@@ -166,7 +175,18 @@ public final class TravelMenu {
         boolean spawnOn = gates != null && spawn(player);
         boolean setSpawn = spawnOn && player.hasPermission("vystormportals.spawn.set");
         return new View(homesOn, homes, homesOn ? gates.maxHomes(player) : 0, warpsOn, manage, warps, portals, spawnOn, setSpawn, setSpawn && gates.firstSpawnSet(player.getWorld()),
-                offers(gates, player), player.getLevel());
+                offers(gates, player), player.getLevel(), randomOffers(gates, player));
+    }
+
+    /** The random teleport classes this player may use (1.35.0); empty when the part is off or not allowed. */
+    static List<RandomOffer> randomOffers(TravelGates gates, Player player) {
+        if (gates == null || gates.rtpRefusal(player) != null) return List.of();
+        List<RandomOffer> out = new ArrayList<>();
+        for (String name : gates.rtpClasses(player)) {
+            var spot = gates.rtpClass(name);
+            if (spot != null) out.add(new RandomOffer(name, spot.min(), spot.max()));
+        }
+        return out;
     }
 
     /** The panel from a view; static and free of server calls so tests render it with Core's PanelTesting. */
@@ -194,6 +214,19 @@ public final class TravelMenu {
             if (v.firstSet()) spawn.child(Ui.button("clear-first").label(t.get("travel.clear-first")).icon(Ui.item(Material.BARRIER)).danger()
                     .confirm(t.get("travel.clear-first-title"), t.get("travel.clear-first-text")).onClick(actions::clearFirstSpawn));
             tabs.tab("spawn-tab",t.get("travel.spawn-section"),spawn);
+        }
+        if (!v.random().isEmpty()) {
+            // 1.35.0: one button per distance class; the gate forms in the floor ahead once a safe place is found
+            Ui.Section random = Ui.section("").list().id("random-list");
+            boolean first = true;
+            for (RandomOffer o : v.random()) {
+                Ui.Button b = Ui.button("rtp/" + o.name()).label(t.get("travel.random-button", "name", o.name(), "min", o.min(), "max", o.max()))
+                        .icon(Ui.item(first ? Material.ENDER_PEARL : Material.ENDER_EYE)).tooltip(t.get("travel.random-hint"))
+                        .onClick(a -> actions.random(a, o.name()));
+                random.child(first ? b.primary() : b);
+                first = false;
+            }
+            tabs.tab("random-tab", t.get("travel.tab-random"), random);
         }
         if (v.homesOn() && section!=TravelGates.Kind.WARP) {
             Ui.Section homes = Ui.section(section == null ? t.get("travel.homes", "count", v.homes().size(), "max", v.maxHomes()) : "").list().id("homes");
@@ -268,6 +301,10 @@ public final class TravelMenu {
             @Override public Result delete(PanelAction a, TravelGates.Kind kind, String name) { return result(a, TravelMenu.this.delete(a.player(), kind, name)); }
             @Override public Result spawn(PanelAction a) {
                 a.closeAndThen(plugin::spawnCommand);
+                return Result.ok();
+            }
+            @Override public Result random(PanelAction a, String className) {
+                a.closeAndThen(p -> plugin.rtpCommand(p, className));
                 return Result.ok();
             }
             @Override public Result setSpawn(PanelAction a) {

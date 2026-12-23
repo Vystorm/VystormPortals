@@ -2,6 +2,15 @@
 
 Private portal previews, linked travel and saved multi-stop trips for Bukkit servers. Manual portals can be public, private, trusted-player-only or paused for maintenance. Existing Nether/End portal previews, entity transfer, menus and access checks remain available.
 
+## Random teleport through a hole in the ground (1.35.0)
+
+- `/rtp [class]` (also `/vportal rtp`, and the **Random** tab of the homes and warps menu) looks for a safe place at a random distance, then a gate forms in the floor about 10 blocks in front of you: a dark frame lying on the ground and, inside it, a small model of the destination's surface built from its real blocks, with a red post on the landing spot. You see where you will land before you step onto it.
+- Distance classes in `config.yml` (`random-teleport.classes`): shipped are `near` (300 to 1000 blocks), `medium` (1000 to 5000) and `far` (5000 to 20000). The place always lies between `min` and `max`, measured from the player or from the spawn (`from`), inside the world border. A class can send players into another world (`world`), have its own cooldown, need a permission (`permission`) and charge portal energy (`energy`).
+- Safe landing: no water, lava, fire, cactus, magma, leaves or powder snow; in the Nether the place is searched below the bedrock roof. When no safe place is found within `attempts` tries, nothing is charged and no cooldown starts.
+- Others with `vystormportals.rtp` may follow through the same gate (`take-others-along`). The trip is one-way unless `return: true`.
+- The model uses block displays: no collision, never saved with the world, removed when the gate closes. Size and look: `preview.hole-size`, `preview.area`, `preview.relief`, `preview.frame-block`, `preview.marker`.
+- Switch: `random-teleport.enabled`. `/rtp` is left alone when another plugin already has it (`random-teleport.short-commands`); `/vportal rtp` always works. Permission `vystormportals.rtp` (everyone).
+
 ## More destinations, entry commands and riders (1.33.0)
 
 - **More destinations:** in the portal menu (Settings → More destinations) a linked portal gets up to 16 more destinations. Each passage picks one the player may use and that is open now, at random or in turn (switch per portal). Switch: `more-destinations.enabled`.

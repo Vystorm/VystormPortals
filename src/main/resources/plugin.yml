@@ -29,6 +29,9 @@ permissions:
     default: false
   vystormportals.spawn:
     default: true
+  vystormportals.rtp:
+    description: Random teleport with /rtp (1.35.0)
+    default: true
   vystormportals.upgrades:
     default: true
   vystormportals.commands:

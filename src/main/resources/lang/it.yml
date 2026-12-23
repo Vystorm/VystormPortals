@@ -394,6 +394,12 @@ commands:
         args:
           point: "first"
           action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Apre un portale verso un luogo sicuro a caso"
+        args:
+          class: "CLASSE"
       door:
         name: door
         aliases: []
@@ -445,6 +451,11 @@ commands:
     args:
       point: "first"
       action: "clear"
+  rtp:
+    description: "Apre un portale verso un luogo sicuro a caso"
+    aliases: []
+    args:
+      class: "CLASSE"
 style:
   title: "Stile: {name}"
   particle: "Particelle della cornice: {value}"
@@ -590,6 +601,7 @@ gate:
   forming: "<light_purple>Il portale ({0}) si sta formando: {1} s."
   forming-bar: "<light_purple>Portale pronto tra {0} s"
   opened-spawn: "<light_purple>Il portale verso lo spawn è aperto per {1} s. Entra!"
+  opened-random: "<light_purple>Il portale verso un luogo a caso ({0}) è aperto per {1} s. Salici sopra!"
   spawn-set: "<green>Lo spawn del server è ora qui ({0})."
   spawn-set-world: "<green>Lo spawn del mondo {0} è ora qui."
   first-spawn-set: "<green>I nuovi giocatori ora iniziano qui ({0}). <gray>Usato finché spawn.on-first-join è attivo."
@@ -606,6 +618,11 @@ effects-sound-off: "<yellow>I suoni dei portali sono disattivati per te."
 feature-off: "<red>Questa funzione è disattivata su questo server."
 feature-needs: "<red>Questo richiede «{0}» ({1}), che è disattivato su questo server."
 feature-names:
+  random-teleport: "Teletrasporto a caso"
+  random-teleport-short-commands: "Comando breve /rtp"
+  random-teleport-take-others-along: "Altri seguono dai portali a caso"
+  random-teleport-return: "Portale di ritorno dai luoghi a caso"
+  random-teleport-preview-marker: "Segno di arrivo nel modellino"
   more-destinations: "Altre destinazioni"
   entry-commands: "Comandi all'ingresso"
   entity-travel-riders: "I cavalieri viaggiano"
@@ -663,6 +680,11 @@ feature-names:
   travel-gates-floor-gates: "Portali nel pavimento"
   travel-gates-entities: "Creature e oggetti passano i portali"
 features:
+  random-teleport: "/rtp: un portale nel pavimento verso un luogo sicuro a caso, con il suo modellino"
+  random-teleport-short-commands: "Comando breve /rtp; serve un riavvio"
+  random-teleport-take-others-along: "Altri con /rtp possono seguire dallo stesso portale"
+  random-teleport-return: "All’arrivo c’è un portale di ritorno finché il portale è aperto"
+  random-teleport-preview-marker: "Un palo rosso segna il punto di arrivo nel modellino"
   more-destinations: "Un portale può avere altre destinazioni oltre al suo collegamento, scelte a caso o a turno"
   entry-commands: "Comandi eseguiti quando qualcuno attraversa un portale (impostati dagli admin)"
   entity-travel-riders: "Una barca, un carrello, un cavallo o un maiale cavalcato passa con tutti a bordo"
@@ -749,6 +771,9 @@ rankings:
     label: "Portali costruiti"
     description: "Portali che appartengono al giocatore"
 travel:
+  tab-random: "Caso"
+  random-button: "{name}: {min}–{max} blocchi"
+  random-hint: "Apre un portale nel pavimento verso un luogo sicuro a caso"
   entry: "Case e warp"
   entry-desc: "Le tue case e i warp: apri un portale, imposta o elimina"
   title: "Case e warp"
@@ -907,3 +932,10 @@ extras:
   remove-command: "Rimuovi: {command}"
   commands-title: "Comandi di {name}"
   commands-permission: "<red>Solo i giocatori con vystormportals.commands possono impostare comandi all'ingresso."
+rtp:
+  failed: "<red>La ricerca di un luogo non è riuscita; vedi il log del server."
+  searching: "<gray>Cerco un luogo sicuro ({0})…"
+  unknown-class: "<red>Distanza sconosciuta {0}. Scegli: {1}"
+  cooldown: "<yellow>Aspetta {0} s prima del prossimo viaggio a caso ({1})."
+  none-found: "<red>Nessun luogo sicuro trovato ({0}). Riprova."
+  busy: "<gray>Ricerca ancora in corso…"

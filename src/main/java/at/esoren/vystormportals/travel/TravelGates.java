@@ -30,7 +30,7 @@ import org.bukkit.entity.Player;
  * Optional portal energy limits how often and how far players travel. Gates exist only in memory. Server thread. Internal, not API. */
 public final class TravelGates {
     /** Internal, not API. */
-    public enum Kind { HOME, WARP, SPAWN }
+    public enum Kind { HOME, WARP, SPAWN, RANDOM }
 
     /** travel-gates.* settings. Internal, not API. */
     public record Settings(boolean enabled, int lifetimeTicks, int maxHomes, boolean shareWarps, int cooldownTicks) {
@@ -74,6 +74,9 @@ public final class TravelGates {
         final java.util.concurrent.atomic.AtomicBoolean placing = new java.util.concurrent.atomic.AtomicBoolean();
         /** Ticks the gate took to form (for the growing outline). */
         int build;
+        /** 1.35.0: the random teleport's model of the destination surface (empty for other gates) and its block displays. */
+        volatile List<at.esoren.vystormportals.travel.internal.Diorama.Column> columns = List.of();
+        final List<org.bukkit.entity.Entity> model = new java.util.concurrent.CopyOnWriteArrayList<>();
         /** Mobs that hunted a player when he walked in (mob -> the player and the end he took). */
         final Map<UUID, Hunt> hunters = new java.util.concurrent.ConcurrentHashMap<>();
         /** Players an area flag kept out of this gate, until this tick (area flags). */
@@ -136,6 +139,7 @@ public final class TravelGates {
         points = new TravelPoints(plugin.getDataFolder().toPath().resolve("travel.yml"), plugin.core().data().files());
         energy = new PortalEnergy(plugin.getDataFolder().toPath().resolve("energy.yml"), PortalEnergy.Rules.read(plugin.getConfig()), plugin.core().data().files());
         spawns = new SpawnPoints(plugin.getDataFolder().toPath().resolve("spawn.yml"), plugin.core().data().files());
+        random.reload();
     }
 
     /** Internal, not API. */
@@ -146,6 +150,7 @@ public final class TravelGates {
         settings = Settings.read(plugin.getConfig());
         energy.rules(PortalEnergy.Rules.read(plugin.getConfig()));
         upgrades.rules(GateUpgrades.Rules.read(plugin.getConfig()));
+        random.reload();
         for (Gate gate : all()) if (switchedOff(gate)) breakDown(gate, plugin.getServer().getWorld(gate.shape.world()));
     }
     /** Internal, not API. */
@@ -304,6 +309,7 @@ public final class TravelGates {
 
     /** A switch turned off by a reload closes the gates it covers (spawn gates follow the spawn switch). */
     private boolean switchedOff(Gate gate) {
+        if (gate.kind == Kind.RANDOM) return !PortalSwitches.on(plugin.getConfig(), PortalSwitches.RANDOM);
         return gate.kind == Kind.SPAWN ? !PortalSwitches.spawn(plugin.getConfig()) : !settings.enabled()
                 || !PortalSwitches.on(plugin.getConfig(), gate.kind == Kind.HOME ? PortalSwitches.HOMES : PortalSwitches.WARPS);
     }
@@ -312,6 +318,7 @@ public final class TravelGates {
         gates.remove(gate.opener, gate);
         plugin.recovered("Gate preview " + gate.opener);
         windows.closeViews(gate);
+        models.remove(gate);
         for (End end : gate.ends) {
             if (end.shape == null) continue;
             World at = plugin.getServer().getWorld(end.shape.world());
@@ -338,10 +345,11 @@ public final class TravelGates {
 
     /** Closes the player's own gate (on quit or a new gate). Internal, not API. */
     public void close(UUID opener, boolean effects) {
+        random.cancel(opener);
         Gate gate = gates.get(opener);
         if (gate == null) return;
         if (effects) breakDown(gate, plugin.getServer().getWorld(gate.shape.world()));
-        else { gates.remove(opener); windows.closeViews(gate); }
+        else { gates.remove(opener); windows.closeViews(gate); models.remove(gate); }
     }
 
     /**
@@ -356,13 +364,20 @@ public final class TravelGates {
     boolean mayEnter(Player player, Gate gate) {
         if (player.getUniqueId().equals(gate.opener)) return true;
         if (gate.kind == Kind.SPAWN) return plugin.getConfig().getBoolean("spawn.take-others-along", true) && spawnRefusal(player, "vystormportals.spawn") == null;
+        if (gate.kind == Kind.RANDOM) {
+            // review fix: a follower needs the class's own permission too
+            var spot = random.settings.classes().get(gate.name);
+            return random.settings.takeOthersAlong() && player.hasPermission("vystormportals.rtp") && spot != null && RandomTeleport.permitted(player, spot);
+        }
         return gate.kind == Kind.WARP && settings.shareWarps() && mayUseWarp(player, gate.name);
     }
 
     /** Internal, not API. */
     public void shutdown() {
+        random.cancelAll();
         for (Gate gate : all()) {
             windows.closeViews(gate);
+            models.remove(gate);
             if (!gate.used && gate.cost > 0) try { energy.refund(gate.opener, gate.cost, clock.getAsLong()); } catch (IOException ignored) { }
         }
         gates.clear();
@@ -377,6 +392,17 @@ public final class TravelGates {
     final GateEntities entities = new GateEntities(this);
     final GatePassage passage = new GatePassage(this);
     final GateDestinations destinations = new GateDestinations(this);
+    final RandomTeleport random = new RandomTeleport(this);
+    final GateModels models = new GateModels(this);
+
+    /** {@code /rtp [class]} (1.35.0). Internal, not API. */
+    public void rtp(Player player, String className) { random.start(player, className); }
+    /** The distance classes this player may use, for completion and the menu (1.35.0). Internal, not API. */
+    public List<String> rtpClasses(Player player) { return random.classNames(player); }
+    /** Why the player may not use the random teleport at all now, or null (1.35.0). Internal, not API. */
+    public Msg rtpRefusal(Player player) { return random.partRefusal(player); }
+    /** The distance class (1.35.0), or null. Internal, not API. */
+    public at.esoren.vystormportals.travel.internal.RtpClasses.Spot rtpClass(String name) { return random.settings.classes().get(name); }
 
     /** Internal, not API. */
     public int maxHomes(Player player) { return destinations.maxHomes(player); }

@@ -394,6 +394,12 @@ commands:
         args:
           point: "first"
           action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Открыть портал в случайное безопасное место"
+        args:
+          class: "КЛАСС"
       door:
         name: door
         aliases: []
@@ -445,6 +451,11 @@ commands:
     args:
       point: "first"
       action: "clear"
+  rtp:
+    description: "Открыть портал в случайное безопасное место"
+    aliases: []
+    args:
+      class: "КЛАСС"
 style:
   title: "Стиль: {name}"
   particle: "Частицы рамки: {value}"
@@ -590,6 +601,7 @@ gate:
   forming: "<light_purple>Портал ({0}) формируется: {1} с."
   forming-bar: "<light_purple>Портал будет готов через {0} с"
   opened-spawn: "<light_purple>Портал к спавну открыт на {1} с. Заходи!"
+  opened-random: "<light_purple>Портал в случайное место ({0}) открыт на {1} с. Встань на него!"
   spawn-set: "<green>Спавн сервера теперь здесь ({0})."
   spawn-set-world: "<green>Спавн мира {0} теперь здесь."
   first-spawn-set: "<green>Новые игроки теперь появляются здесь ({0}). <gray>Работает, пока включён spawn.on-first-join."
@@ -606,6 +618,11 @@ effects-sound-off: "<yellow>Звуки порталов для вас выклю
 feature-off: "<red>Эта функция отключена на этом сервере."
 feature-needs: "<red>Для этого нужна функция «{0}» ({1}), а она отключена на этом сервере."
 feature-names:
+  random-teleport: "Случайный телепорт"
+  random-teleport-short-commands: "Короткая команда /rtp"
+  random-teleport-take-others-along: "Другие проходят через случайные порталы"
+  random-teleport-return: "Обратный портал из случайных мест"
+  random-teleport-preview-marker: "Метка прибытия на макете"
   more-destinations: "Дополнительные цели"
   entry-commands: "Команды при входе"
   entity-travel-riders: "Наездники путешествуют"
@@ -663,6 +680,11 @@ feature-names:
   travel-gates-floor-gates: "Порталы в полу"
   travel-gates-entities: "Мобы и предметы проходят порталы"
 features:
+  random-teleport: "/rtp: портал в полу в случайное безопасное место, с его макетом"
+  random-teleport-short-commands: "Короткая команда /rtp; нужен перезапуск"
+  random-teleport-take-others-along: "Другие с /rtp могут пройти через тот же портал"
+  random-teleport-return: "Пока портал открыт, в месте прибытия стоит обратный портал"
+  random-teleport-preview-marker: "Красный столбик отмечает место прибытия на макете"
   more-destinations: "У портала могут быть дополнительные цели помимо связи, выбираемые случайно или по очереди"
   entry-commands: "Команды, выполняемые, когда кто-то проходит через портал (задают админы)"
   entity-travel-riders: "Лодка, вагонетка, лошадь или свинья с игроком проходит вместе со всеми седоками"
@@ -749,6 +771,9 @@ rankings:
     label: "Построено порталов"
     description: "Порталы, принадлежащие игроку"
 travel:
+  tab-random: "Случайно"
+  random-button: "{name}: {min}–{max} блоков"
+  random-hint: "Открывает портал в полу в случайное безопасное место"
   entry: "Дома и варпы"
   entry-desc: "Твои дома и варпы: открыть врата, установить или удалить"
   title: "Дома и варпы"
@@ -907,3 +932,10 @@ extras:
   remove-command: "Убрать: {command}"
   commands-title: "Команды портала {name}"
   commands-permission: "<red>Команды при входе могут задавать только игроки с vystormportals.commands."
+rtp:
+  failed: "<red>Поиск места не удался; смотри лог сервера."
+  searching: "<gray>Ищем безопасное место ({0})…"
+  unknown-class: "<red>Неизвестная дальность {0}. Выбери: {1}"
+  cooldown: "<yellow>Подожди {0} с до следующего случайного путешествия ({1})."
+  none-found: "<red>Безопасное место не найдено ({0}). Попробуй ещё раз."
+  busy: "<gray>Поиск ещё идёт…"

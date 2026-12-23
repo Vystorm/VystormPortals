@@ -85,7 +85,7 @@ class PortalExtrasTest {
     @Test void theViewHintNamesHowThePortalPicksInEveryLanguage() {
         assertEquals("extras.mode-random", PortalCommandActions.modeKey(PortalExtras.Mode.RANDOM));
         assertEquals("extras.mode-rotate", PortalCommandActions.modeKey(PortalExtras.Mode.ROTATE));
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             var lang = YamlConfiguration.loadConfiguration(Path.of("src/main/resources/lang/" + code + ".yml").toFile());
             String hint = lang.getString("extras.view-hint", "");
             for (String arg : List.of("{0}", "{1}", "{2}")) assertTrue(hint.contains(arg), code + " view-hint needs " + arg);

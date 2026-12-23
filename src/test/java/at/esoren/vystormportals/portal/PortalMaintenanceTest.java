@@ -201,7 +201,7 @@ class PortalMaintenanceTest {
 
     @Test void infoAccessUsesThePlayersLanguageForPublicAndPrivate() throws Exception {
         var translations=new HashMap<String,String>();
-        for(String code:List.of("en","de","fr","it","pt_br","ru","zh_cn")) {
+        for(String code:List.of("en","de","fr","es","it","pt_br","ru","zh_cn")) {
             try(var in=getClass().getResourceAsStream("/lang/"+code+".yml")) {
                 translations.put(code,new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8));
             }
@@ -222,7 +222,7 @@ class PortalMaintenanceTest {
 
     @Test void validationErrorsAreTranslatedInEveryBundledLanguage() throws Exception {
         var translations=new HashMap<String,String>();
-        for(String code:List.of("en","de","fr","it","pt_br","ru","zh_cn")) {
+        for(String code:List.of("en","de","fr","es","it","pt_br","ru","zh_cn")) {
             try(var in=getClass().getResourceAsStream("/lang/"+code+".yml")) {
                 translations.put(code,new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8));
             }

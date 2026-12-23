@@ -12,7 +12,7 @@ class TrustPanelTest {
         var first = new TrustPanel.Row("home", false, true);
         var chosen = new TrustPanel.Row("market", true, false);
         var data = new TrustPanel.Overview("Alex", List.of(first, chosen), chosen, 1, 6);
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             var doc = PanelTesting.render(TrustPanel.panel((k, args) -> lang.plain(code, k, args), data, mock(TrustPanel.Actions.class)));
             assertTrue(PanelTesting.ids(doc).containsAll(List.of("trust-portals", "trusted", "previous", "next", "close")));
             assertTrue(PanelTesting.find(doc, "trusted").get("value").getAsBoolean());

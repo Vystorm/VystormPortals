@@ -396,6 +396,12 @@ commands:
         args:
           point: "first"
           action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "打开通往随机安全地点的传送门"
+        args:
+          class: "类别"
       door:
         name: 门
         aliases: []
@@ -447,6 +453,11 @@ commands:
     args:
       point: "first"
       action: "clear"
+  rtp:
+    description: "打开通往随机安全地点的传送门"
+    aliases: []
+    args:
+      class: "类别"
 style:
   title: "样式：{name}"
   particle: "边框粒子：{value}"
@@ -592,6 +603,7 @@ gate:
   forming: "<light_purple>传送门（{0}）正在形成：{1} 秒。"
   forming-bar: "<light_purple>传送门将在 {0} 秒后就绪"
   opened-spawn: "<light_purple>通往出生点的传送门开启 {1} 秒。走进去！"
+  opened-random: "<light_purple>通往随机地点（{0}）的传送门开启 {1} 秒。踩上去！"
   spawn-set: "<green>服务器出生点现在设在这里（{0}）。"
   spawn-set-world: "<green>世界 {0} 的出生点现在设在这里。"
   first-spawn-set: "<green>新玩家现在从这里开始（{0}）。<gray>在 spawn.on-first-join 开启时使用。"
@@ -608,6 +620,11 @@ effects-sound-off: "<yellow>传送门声音已对你静音。"
 feature-off: "<red>此功能已在本服务器上关闭。"
 feature-needs: "<red>这需要 “{0}”（{1}），但它已在本服务器上关闭。"
 feature-names:
+  random-teleport: "随机传送"
+  random-teleport-short-commands: "短命令 /rtp"
+  random-teleport-take-others-along: "其他人可跟随穿过随机传送门"
+  random-teleport-return: "随机地点的返回传送门"
+  random-teleport-preview-marker: "模型中的落点标记"
   more-destinations: "更多目的地"
   entry-commands: "进入时执行命令"
   entity-travel-riders: "坐骑随行"
@@ -665,6 +682,11 @@ feature-names:
   travel-gates-floor-gates: "地面上的传送门"
   travel-gates-entities: "生物和物品可穿过传送门"
 features:
+  random-teleport: "/rtp：通往随机安全地点的地面传送门，并显示该地点的模型"
+  random-teleport-short-commands: "短命令 /rtp；需要重启"
+  random-teleport-take-others-along: "拥有 /rtp 权限的其他人可穿过同一传送门跟随"
+  random-teleport-return: "传送门开启期间，目的地有一道返回传送门"
+  random-teleport-preview-marker: "红色柱子在模型中标出落点"
   more-destinations: "传送门除连接外可有更多目的地，随机或轮流选择"
   entry-commands: "有人穿过传送门时执行的命令（由管理员设置）"
   entity-travel-riders: "玩家骑乘的船、矿车、马或猪连同所有乘客一起穿过"
@@ -751,6 +773,9 @@ rankings:
     label: "建造的传送门"
     description: "玩家拥有的传送门"
 travel:
+  tab-random: "随机"
+  random-button: "{name}：{min}–{max} 格"
+  random-hint: "打开通往随机安全地点的地面传送门"
   entry: "家与传送点"
   entry-desc: "你的家和传送点：打开传送门、设置或删除"
   title: "家与传送点"
@@ -909,3 +934,10 @@ extras:
   remove-command: "移除：{command}"
   commands-title: "{name} 的命令"
   commands-permission: "<red>只有拥有 vystormportals.commands 的玩家才能设置进入命令。"
+rtp:
+  failed: "<red>寻找地点失败；请查看服务器日志。"
+  searching: "<gray>正在寻找安全地点（{0}）…"
+  unknown-class: "<red>未知距离 {0}。可选：{1}"
+  cooldown: "<yellow>请等待 {0} 秒再进行下一次随机旅行（{1}）。"
+  none-found: "<red>未找到安全地点（{0}）。请再试一次。"
+  busy: "<gray>仍在寻找地点…"

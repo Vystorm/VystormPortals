@@ -29,14 +29,33 @@ final class GateOpening {
      * travels at once; both with the same cooldown and, when {@code charge}, the same portal energy.
      */
     void open(Player player, TravelGates.Kind kind, String name, TravelPoints.Point target, boolean gateWanted, boolean charge) {
+        open(player, kind, name, target, gateWanted, charge, null, null);
+    }
+
+    /**
+     * The random teleport's gate (1.35.0): in the floor about {@code random-teleport.distance-ahead} blocks ahead with
+     * the model of the destination's surface ({@code columns}), else where an ordinary gate would form. True = the
+     * gate is open (forming).
+     */
+    boolean openRandom(Player player, String name, TravelPoints.Point target, boolean charge, java.util.List<at.esoren.vystormportals.travel.internal.Diorama.Column> columns) {
+        at.esoren.vystormportals.travel.internal.RtpClasses.Settings rtp = runtime.random.settings;
+        Location l = player.getLocation();
+        int y = (int) Math.ceil(l.getY() - 0.01);
+        TravelGate shape = TravelGate.placeFloorAhead(player.getWorld().getUID(), l.getBlockX(), y, l.getBlockZ(), TravelGate.facing(l.getYaw()),
+                rtp.holeSize(), rtp.distanceAhead(), probe(player.getWorld()));
+        return open(player, TravelGates.Kind.RANDOM, name, target, true, charge, shape == null ? place(player) : shape, columns);
+    }
+
+    private boolean open(Player player, TravelGates.Kind kind, String name, TravelPoints.Point target, boolean gateWanted, boolean charge,
+                         TravelGate chosen, java.util.List<at.esoren.vystormportals.travel.internal.Diorama.Column> columns) {
         World destination = runtime.plugin.getServer().getWorld(target.world());
-        if (destination == null) { runtime.plugin.say(player, "unavailable"); return; }
-        if (player.isInsideVehicle()) { runtime.plugin.say(player, "gate.vehicle"); return; }
+        if (destination == null) { runtime.plugin.say(player, "unavailable"); return false; }
+        if (player.isInsideVehicle()) { runtime.plugin.say(player, "gate.vehicle"); return false; }
         long wait = runtime.cooldown.getOrDefault(player.getUniqueId(), 0L) - runtime.tick;
-        if (wait > 0 && !player.hasPermission("vystormportals.energy.bypass")) { runtime.plugin.say(player, "gate.cooldown", (wait + 19) / 20); return; }
-        if (!gateWanted) { direct(player, target, charge); return; }
-        TravelGate shape = place(player);
-        if (shape == null) { runtime.plugin.say(player, "gate.no-room"); return; }
+        if (wait > 0 && !player.hasPermission("vystormportals.energy.bypass")) { runtime.plugin.say(player, "gate.cooldown", (wait + 19) / 20); return false; }
+        if (!gateWanted) { direct(player, target, charge); return true; }
+        TravelGate shape = chosen != null ? chosen : place(player);
+        if (shape == null) { runtime.plugin.say(player, "gate.no-room"); return false; }
         TravelGates.Gate previous = runtime.gates.get(player.getUniqueId());
         double credit = previous != null && !previous.used ? previous.cost : 0;
         double cost = 0;
@@ -51,7 +70,7 @@ final class GateOpening {
             double available = Math.min(rules.max(),runtime.energy.current(player.getUniqueId(),now) + credit);
             runtime.plugin.say(player, rules.perMinute() == 0 ? "gate.no-recharge" : "gate.no-energy",
                     (long) cost, (long) available, GateRules.time(rules.secondsUntil(available,cost)));
-            return;
+            return false;
         }
         runtime.close(player.getUniqueId(), false);
         if (cost > 0) showEnergy(player,cost);
@@ -63,10 +82,12 @@ final class GateOpening {
         runtime.gates.put(player.getUniqueId(), gate);
         runtime.cooldown.put(player.getUniqueId(), runtime.tick + runtime.settings.cooldownTicks());
         runtime.chunks.touch(gate.exit, runtime.tick);
-        if (build <= 0) { ready(gate, player.getWorld()); return; }
+        if (columns != null && shape.floor()) { gate.columns = java.util.List.copyOf(columns); runtime.models.show(gate); }
+        if (build <= 0) { ready(gate, player.getWorld()); return true; }
         Point3 c = shape.centre();
         if (PortalsPlugin.effect(player,"sound")) player.playSound(new Location(player.getWorld(), c.x(), c.y(), c.z()), "minecraft:block.respawn_anchor.charge", 0.6f, 1.2f);
         runtime.plugin.actionBar(player, "gate.forming-bar", (build + 19) / 20);
+        return true;
     }
 
     /** The gate has formed: sound, particles and the line that names how long it stays open. */
@@ -80,7 +101,8 @@ final class GateOpening {
             if (PortalsPlugin.effect(viewer,"particles")) viewer.spawnParticle(Particle.REVERSE_PORTAL, at, 60, 0.6, 0.6, 0.6, 0.05);
         });
         Player opener = runtime.plugin.getServer().getPlayer(gate.opener);
-        if (opener != null) runtime.regions().with(opener, () -> runtime.plugin.actionBar(opener, gate.kind == TravelGates.Kind.HOME ? "gate.opened-home" : gate.kind == TravelGates.Kind.SPAWN ? "gate.opened-spawn" : runtime.settings.shareWarps() ? "gate.opened-warp" : "gate.opened-private",
+        if (opener != null) runtime.regions().with(opener, () -> runtime.plugin.actionBar(opener, gate.kind == TravelGates.Kind.HOME ? "gate.opened-home" : gate.kind == TravelGates.Kind.SPAWN ? "gate.opened-spawn"
+                : gate.kind == TravelGates.Kind.RANDOM ? "gate.opened-random" : runtime.settings.shareWarps() ? "gate.opened-warp" : "gate.opened-private",
                 gate.name, (gate.expires - gate.ready) / 20));
     }
 
@@ -101,6 +123,7 @@ final class GateOpening {
                 if (gate.farTried) return;
                 gate.farTried = true;
                 if (!runtime.plugin.getConfig().getBoolean("travel-gates.return", true)) return;
+                if (gate.kind == TravelGates.Kind.RANDOM && !runtime.random.settings.returnGate()) return;   // 1.35.0: one-way unless random-teleport.return
                 TravelGate.Size size = gate.shape.floor() ? gate.size : new TravelGate.Size(gate.shape.width(), gate.shape.height());   // both ends alike
                 gate.ends[1].shape = TravelGate.placeBehind(t.world(), t.x(), t.y(), t.z(), Float.isNaN(t.yaw()) ? 0 : t.yaw(), size, probe(world));
                 if (gate.ends[1].shape == null) {
@@ -112,6 +135,7 @@ final class GateOpening {
     }
 
     void warnOneWay(Player player, TravelGates.Gate gate) {
+        if (gate.kind == TravelGates.Kind.RANDOM && !runtime.random.settings.returnGate()) return;   // 1.35.0: one-way on purpose
         if (gate.oneWayWarnings.add(player.getUniqueId())) runtime.plugin.say(player,"gate.one-way");
     }
 

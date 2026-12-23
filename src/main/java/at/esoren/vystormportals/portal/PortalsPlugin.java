@@ -508,6 +508,10 @@ public final class PortalsPlugin {
     public void gates(java.util.function.Consumer<TravelGates> action, Player player) { commands.gates(action, player); }
     /** Internal, not API. */
     public void spawnCommand(Player player) { commands.spawnCommand(player); }
+    /** {@code /rtp [class]} (1.35.0). Internal, not API. */
+    public void rtpCommand(Player player, String className) { commands.rtpCommand(player, className); }
+    /** The distance classes this player may use now (1.35.0). Internal, not API. */
+    public List<String> rtpClasses(Player player) { return commands.rtpClasses(player); }
     /** Internal, not API. */
     public void setSpawnCommand(Player player, String point, String action) { commands.setSpawnCommand(player, point, action); }
     /** Internal, not API. */

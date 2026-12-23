@@ -396,6 +396,12 @@ commands:
         args:
           point: "first"
           action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Open a gate to a random safe place"
+        args:
+          class: "CLASS"
       door:
         name: door
         aliases: []
@@ -447,6 +453,11 @@ commands:
     args:
       point: "first"
       action: "clear"
+  rtp:
+    description: "Open a gate to a random safe place"
+    aliases: []
+    args:
+      class: "CLASS"
 style:
   title: "Style: {name}"
   particle: "Frame particles: {value}"
@@ -592,6 +603,7 @@ gate:
   forming: "<light_purple>The gate ({0}) is forming: {1} s."
   forming-bar: "<light_purple>Gate forms in {0} s"
   opened-spawn: "<light_purple>Gate to the spawn is open for {1} s. Walk in!"
+  opened-random: "<light_purple>Gate to a random place ({0}) is open for {1} s. Step onto it!"
   spawn-set: "<green>The spawn of the server is now here ({0})."
   spawn-set-world: "<green>The spawn of world {0} is now here."
   first-spawn-set: "<green>New players now start here ({0}). <gray>Used while spawn.on-first-join is on."
@@ -608,6 +620,11 @@ effects-sound-off: "<yellow>Portal sounds are muted for you."
 feature-off: "<red>This feature is switched off on this server."
 feature-needs: "<red>This needs “{0}” ({1}), which is switched off on this server."
 feature-names:
+  random-teleport: "Random teleport"
+  random-teleport-short-commands: "Short command /rtp"
+  random-teleport-take-others-along: "Others follow through random gates"
+  random-teleport-return: "Gate back from random places"
+  random-teleport-preview-marker: "Landing marker in the model"
   more-destinations: "More destinations"
   entry-commands: "Entry commands"
   entity-travel-riders: "Riders travel"
@@ -665,6 +682,11 @@ feature-names:
   travel-gates-floor-gates: "Gates in the floor"
   travel-gates-entities: "Mobs and items pass gates"
 features:
+  random-teleport: "/rtp: a floor gate to a random safe place, with a model of it"
+  random-teleport-short-commands: "Short command /rtp; needs a restart"
+  random-teleport-take-others-along: "Others with /rtp may follow through the same gate"
+  random-teleport-return: "A gate back stands at the destination while the gate is open"
+  random-teleport-preview-marker: "A red post marks the landing spot in the model"
   more-destinations: "A portal can have more destinations besides its link, picked at random or in turn"
   entry-commands: "Commands run when somebody comes through a portal (set by admins)"
   entity-travel-riders: "A boat, cart, horse or pig a player rides goes through with everybody on it"
@@ -751,6 +773,9 @@ rankings:
     label: "Portals built"
     description: "Portals the player owns"
 travel:
+  tab-random: "Random"
+  random-button: "{name}: {min}–{max} blocks"
+  random-hint: "Opens a floor gate to a random safe place"
   entry: "Homes & warps"
   entry-desc: "Your homes and the warps: open a gate, set or delete"
   title: "Homes and warps"
@@ -909,3 +934,10 @@ extras:
   remove-command: "Remove: {command}"
   commands-title: "Commands of {name}"
   commands-permission: "<red>Only players with vystormportals.commands can set entry commands."
+rtp:
+  failed: "<red>Looking for a place went wrong; see the server log."
+  searching: "<gray>Looking for a safe place ({0})…"
+  unknown-class: "<red>Unknown distance {0}. Choose: {1}"
+  cooldown: "<yellow>Wait {0} s before the next random trip ({1})."
+  none-found: "<red>No safe place found ({0}). Try again."
+  busy: "<gray>Still looking for a place…"

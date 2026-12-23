@@ -21,7 +21,7 @@ public class PortalPanelTest {
     /** Internal, not API. */
     public static Lang lang() throws Exception {
         Map<String, String> files = new HashMap<>();
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             try (var in = PortalPanelTest.class.getResourceAsStream("/lang/" + code + ".yml")) {
                 files.put(code, new String(in.readAllBytes(), StandardCharsets.UTF_8));
             }
@@ -71,14 +71,14 @@ public class PortalPanelTest {
         var single = new PortalPanel.Overview(List.of(), null, 0, 1, true, List.of(), null, 0, 1);
         String one = PanelTesting.render(PortalPanel.panel((k, args) -> lang.plain("en", k, args), single, mock(PortalPanel.Actions.class, CALLS_REAL_METHODS))).toString();
         assertFalse(one.contains("Portals (1/1)") || one.contains("Page 1 of 1"), one);
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"))
             for (String key : List.of("panel.nearby", "panel.create", "panel.tab-edit", "panel.tab-hours", "panel.hours-open", "panel.hours-close")) {
                 String label = lang.plain(code, key);
                 assertTrue(!label.equals(key) && label.length() <= 15, code + " " + key + " " + label);
             }
     }
     @Test void givenEditablePortal_whenRendered_thenSettingsStyleAndHoursAreListsWithNamesAndDescriptions() throws Exception {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             JsonObject doc = render(row(true, PortalHours.Schedule.DEFAULT), code);
             for (String section : List.of("settings", "style-settings", "hours-settings"))
                 assertEquals("list", PanelTesting.find(doc, section).get("layout").getAsString(), code + " " + section);
@@ -122,7 +122,7 @@ public class PortalPanelTest {
         assertTrue(button.toString().contains("travel"), button.toString());
     }
     @Test void givenEveryLanguage_whenRendered_thenAllTabsValidateWithoutUnresolvedKeysOrPlaceholders() throws Exception {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             String doc = render(row(true, PortalHours.Schedule.DEFAULT), code).toString();
             assertFalse(doc.contains("panel.") || doc.contains("{name}") || doc.contains("{value}") || doc.contains("{time}"), code + doc);
         }

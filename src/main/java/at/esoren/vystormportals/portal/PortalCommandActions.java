@@ -36,20 +36,28 @@ public final class PortalCommandActions {
             }
         // 1.28.0: /spawn and /setspawn are left to another plugin that already has them (EssentialsX-like); the console says so
         if (PortalSwitches.spawn(runtime.getConfig()) && runtime.getConfig().getBoolean("spawn.short-commands", true))
-            for (CommandSpec spec : PortalCommands.spawnCommands(runtime)) {
-                String foreign = foreignOwner(spec.name());
-                if (foreign != null) {
-                    runtime.getLogger().info("/" + spec.name() + " belongs to " + foreign + "; Vystorm Portals leaves it alone, use /vportal " + spec.name());
-                    continue;
-                }
-                try {
-                    var registration = runtime.core.command().register(runtime.owner, runtime.lang, spec);
-                    String conflict = registration == null ? null : registration.labelConflict();
-                    if (conflict != null) runtime.getLogger().info("/" + spec.name() + " is taken (" + conflict + "); use /vportal " + spec.name() + " or /vystormportals:" + spec.name());
-                } catch (RuntimeException | LinkageError taken) {
-                    runtime.getLogger().info("/" + spec.name() + " not registered (" + taken.getMessage() + "); /vportal " + spec.name() + " still works");
-                }
+            registerShort(PortalCommands.spawnCommands(runtime));
+        // 1.35.0: /rtp, also left to another plugin that already has it
+        if (PortalSwitches.on(runtime.getConfig(), PortalSwitches.RANDOM) && runtime.getConfig().getBoolean("random-teleport.short-commands", true))
+            registerShort(PortalCommands.rtpCommands(runtime));
+    }
+
+    /** Registers short root commands unless another plugin names them in its plugin.yml; the console says what happened. */
+    private void registerShort(List<CommandSpec> specs) {
+        for (CommandSpec spec : specs) {
+            String foreign = foreignOwner(spec.name());
+            if (foreign != null) {
+                runtime.getLogger().info("/" + spec.name() + " belongs to " + foreign + "; Vystorm Portals leaves it alone, use /vportal " + spec.name());
+                continue;
             }
+            try {
+                var registration = runtime.core.command().register(runtime.owner, runtime.lang, spec);
+                String conflict = registration == null ? null : registration.labelConflict();
+                if (conflict != null) runtime.getLogger().info("/" + spec.name() + " is taken (" + conflict + "); use /vportal " + spec.name() + " or /vystormportals:" + spec.name());
+            } catch (RuntimeException | LinkageError taken) {
+                runtime.getLogger().info("/" + spec.name() + " not registered (" + taken.getMessage() + "); /vportal " + spec.name() + " still works");
+            }
+        }
     }
 
     /** Language key of how a portal with more destinations picks one. Internal, not API. */
@@ -165,6 +173,7 @@ public final class PortalCommandActions {
             case "upgrades" -> !PortalSwitches.on(c, PortalSwitches.UPGRADES) || !(c.getBoolean("travel-gates.enabled", true) || PortalSwitches.spawn(c));
             case "import" -> !PortalSwitches.on(c, PortalSwitches.IMPORT);
             case "spawn", "setspawn" -> !PortalSwitches.spawn(c);
+            case "rtp" -> !PortalSwitches.on(c, PortalSwitches.RANDOM);
             default -> false;
         };
     }
@@ -271,6 +280,14 @@ public final class PortalCommandActions {
         return null;
     }
     /** {@code /spawn} and {@code /vportal spawn} (1.28.0). */
+    void rtpCommand(Player player, String className) {
+        if (runtime.gates == null) runtime.say(player, PortalSwitches.OFF);
+        else runtime.gates.rtp(player, className);
+    }
+    List<String> rtpClasses(Player player) {
+        if (runtime.gates == null || player == null || runtime.gates.rtpRefusal(player) != null) return List.of();
+        return runtime.gates.rtpClasses(player);
+    }
     void spawnCommand(Player player) {
         if (runtime.gates == null) runtime.say(player, PortalSwitches.OFF);
         else runtime.gates.spawn(player);

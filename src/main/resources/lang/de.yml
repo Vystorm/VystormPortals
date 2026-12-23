@@ -396,6 +396,12 @@ commands:
         args:
           point: "first"
           action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Öffnet ein Portal zu einem zufälligen sicheren Ort"
+        args:
+          class: "KLASSE"
       door:
         name: tür
         aliases: []
@@ -447,6 +453,11 @@ commands:
     args:
       point: "first"
       action: "clear"
+  rtp:
+    description: "Öffnet ein Portal zu einem zufälligen sicheren Ort"
+    aliases: []
+    args:
+      class: "KLASSE"
 style:
   title: "Stil: {name}"
   particle: "Rahmen-Partikel: {value}"
@@ -592,6 +603,7 @@ gate:
   forming: "<light_purple>Das Portal ({0}) baut sich auf: {1} s."
   forming-bar: "<light_purple>Portal ist in {0} s fertig"
   opened-spawn: "<light_purple>Portal zum Spawn ist {1} s offen. Lauf hinein!"
+  opened-random: "<light_purple>Portal zu einem Zufallsort ({0}) ist {1} s offen. Tritt darauf!"
   spawn-set: "<green>Der Spawn des Servers liegt jetzt hier ({0})."
   spawn-set-world: "<green>Der Spawn der Welt {0} liegt jetzt hier."
   first-spawn-set: "<green>Neue Spieler starten jetzt hier ({0}). <gray>Gilt, solange spawn.on-first-join an ist."
@@ -608,6 +620,11 @@ effects-sound-off: "<yellow>Portal-Geräusche sind für dich stumm."
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
 feature-needs: "<red>Dafür braucht es „{0}“ ({1}), das auf diesem Server ausgeschaltet ist."
 feature-names:
+  random-teleport: "Zufallsreise"
+  random-teleport-short-commands: "Kurzbefehl /rtp"
+  random-teleport-take-others-along: "Andere folgen durch Zufallsportale"
+  random-teleport-return: "Rückportal von Zufallsorten"
+  random-teleport-preview-marker: "Landemarke im Modell"
   more-destinations: "Weitere Ziele"
   entry-commands: "Befehle beim Durchgehen"
   entity-travel-riders: "Reiter reisen mit"
@@ -665,6 +682,11 @@ feature-names:
   travel-gates-floor-gates: "Tore im Boden"
   travel-gates-entities: "Mobs und Items gehen durch Tore"
 features:
+  random-teleport: "/rtp: ein Bodenportal zu einem zufälligen sicheren Ort, mit einem Modell davon"
+  random-teleport-short-commands: "Kurzbefehl /rtp; braucht einen Neustart"
+  random-teleport-take-others-along: "Andere mit /rtp dürfen durch dasselbe Portal folgen"
+  random-teleport-return: "Am Ziel steht ein Portal zurück, solange das Portal offen ist"
+  random-teleport-preview-marker: "Ein roter Pfosten zeigt im Modell den Landepunkt"
   more-destinations: "Ein Portal kann neben seiner Verbindung weitere Ziele haben, zufällig oder der Reihe nach gewählt"
   entry-commands: "Befehle, die beim Durchgehen eines Portals laufen (von Admins gesetzt)"
   entity-travel-riders: "Ein Boot, eine Lore, ein Pferd oder Schwein, auf dem ein Spieler reitet, reist mit allen darauf mit"
@@ -751,6 +773,9 @@ rankings:
     label: "Gebaute Portale"
     description: "Portale, die dem Spieler gehören"
 travel:
+  tab-random: "Zufall"
+  random-button: "{name}: {min}–{max} Blöcke"
+  random-hint: "Öffnet ein Bodenportal zu einem zufälligen sicheren Ort"
   entry: "Homes & Warps"
   entry-desc: "Deine Zuhause und die Warps: Tor öffnen, setzen oder löschen"
   title: "Zuhause und Warps"
@@ -909,3 +934,10 @@ extras:
   remove-command: "Entfernen: {command}"
   commands-title: "Befehle von {name}"
   commands-permission: "<red>Nur Spieler mit vystormportals.commands können Befehle beim Durchgehen setzen."
+rtp:
+  failed: "<red>Die Suche nach einem Ort ist fehlgeschlagen; siehe Server-Log."
+  searching: "<gray>Suche einen sicheren Ort ({0})…"
+  unknown-class: "<red>Unbekannte Entfernung {0}. Wähle: {1}"
+  cooldown: "<yellow>Warte {0} s bis zur nächsten Zufallsreise ({1})."
+  none-found: "<red>Kein sicherer Ort gefunden ({0}). Versuch es noch einmal."
+  busy: "<gray>Die Suche läuft noch…"

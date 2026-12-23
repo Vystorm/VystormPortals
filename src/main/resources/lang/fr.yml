@@ -394,6 +394,12 @@ commands:
         args:
           point: "first"
           action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Ouvre un portail vers un lieu sûr au hasard"
+        args:
+          class: "CLASSE"
       door:
         name: door
         aliases: []
@@ -445,6 +451,11 @@ commands:
     args:
       point: "first"
       action: "clear"
+  rtp:
+    description: "Ouvre un portail vers un lieu sûr au hasard"
+    aliases: []
+    args:
+      class: "CLASSE"
 style:
   title: "Style : {name}"
   particle: "Particules du cadre : {value}"
@@ -590,6 +601,7 @@ gate:
   forming: "<light_purple>Le portail ({0}) se forme : {1} s."
   forming-bar: "<light_purple>Portail prêt dans {0} s"
   opened-spawn: "<light_purple>Le portail vers le spawn est ouvert {1} s. Entre !"
+  opened-random: "<light_purple>Le portail vers un lieu au hasard ({0}) est ouvert {1} s. Marche dessus !"
   spawn-set: "<green>Le spawn du serveur est maintenant ici ({0})."
   spawn-set-world: "<green>Le spawn du monde {0} est maintenant ici."
   first-spawn-set: "<green>Les nouveaux joueurs commencent ici ({0}). <gray>Utilisé tant que spawn.on-first-join est activé."
@@ -606,6 +618,11 @@ effects-sound-off: "<yellow>Les sons des portails sont coupés pour vous."
 feature-off: "<red>Cette fonction est désactivée sur ce serveur."
 feature-needs: "<red>Cela nécessite « {0} » ({1}), qui est désactivé sur ce serveur."
 feature-names:
+  random-teleport: "Téléportation au hasard"
+  random-teleport-short-commands: "Commande courte /rtp"
+  random-teleport-take-others-along: "Les autres suivent par les portails au hasard"
+  random-teleport-return: "Portail de retour des lieux au hasard"
+  random-teleport-preview-marker: "Repère d’arrivée dans la maquette"
   more-destinations: "Destinations supplémentaires"
   entry-commands: "Commandes d'entrée"
   entity-travel-riders: "Les montures voyagent"
@@ -663,6 +680,11 @@ feature-names:
   travel-gates-floor-gates: "Portails dans le sol"
   travel-gates-entities: "Créatures et objets passent les portails"
 features:
+  random-teleport: "/rtp : un portail au sol vers un lieu sûr au hasard, avec sa maquette"
+  random-teleport-short-commands: "Commande courte /rtp ; redémarrage nécessaire"
+  random-teleport-take-others-along: "Les autres avec /rtp peuvent suivre par le même portail"
+  random-teleport-return: "Un portail de retour attend à l’arrivée tant que le portail est ouvert"
+  random-teleport-preview-marker: "Un poteau rouge marque le point d’arrivée dans la maquette"
   more-destinations: "Un portail peut avoir d'autres destinations que son lien, choisies au hasard ou à tour de rôle"
   entry-commands: "Commandes exécutées quand quelqu'un traverse un portail (définies par les admins)"
   entity-travel-riders: "Un bateau, wagonnet, cheval ou cochon monté traverse avec tous ses passagers"
@@ -749,6 +771,9 @@ rankings:
     label: "Portails construits"
     description: "Portails appartenant au joueur"
 travel:
+  tab-random: "Hasard"
+  random-button: "{name} : {min}–{max} blocs"
+  random-hint: "Ouvre un portail au sol vers un lieu sûr au hasard"
   entry: "Maisons, warps"
   entry-desc: "Tes maisons et les warps : ouvrir une porte, définir ou supprimer"
   title: "Maisons et warps"
@@ -907,3 +932,10 @@ extras:
   remove-command: "Retirer : {command}"
   commands-title: "Commandes de {name}"
   commands-permission: "<red>Seuls les joueurs avec vystormportals.commands peuvent définir des commandes d'entrée."
+rtp:
+  failed: "<red>La recherche d’un lieu a échoué ; voir le journal du serveur."
+  searching: "<gray>Recherche d’un lieu sûr ({0})…"
+  unknown-class: "<red>Distance inconnue {0}. Choix : {1}"
+  cooldown: "<yellow>Attends {0} s avant le prochain voyage au hasard ({1})."
+  none-found: "<red>Aucun lieu sûr trouvé ({0}). Réessaie."
+  busy: "<gray>Recherche encore en cours…"

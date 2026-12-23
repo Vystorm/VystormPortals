@@ -231,6 +231,38 @@ travel-gates:
       extra-seconds: [0, 5, 10, 20]
       costs: [5, 10, 20]
 
+# Random teleport (1.35.0): /rtp [class] (also /vportal rtp and the "Random" tab of the homes and warps menu) looks
+# for a safe place in the distance ring of the class, then a gate forms in the floor about distance-ahead blocks in
+# front of you: a frame lying on the ground with a small model of the destination's surface inside it, the landing
+# spot marked with a red post. Step onto it to travel. Nothing is charged and no cooldown starts when no safe place
+# is found within attempts tries. Gate lifetime, forming time and portal energy work as for the other travel gates.
+# classes: NAME: min/max = distance in blocks (the place always lies between them, inside the world border);
+#   from: player or spawn (where the distance is measured from); world: send into another world (measured from its
+#   spawn); cooldown-seconds: per player and class (vystormportals.energy.bypass skips it); permission: optional,
+#   needed for this class; energy: charge portal energy (travel-gates.energy). The first class is the default.
+# take-others-along: others with vystormportals.rtp may follow through the same gate. return: a gate back at the
+# destination while the gate is open. short-commands: register /rtp (restart); left alone when another plugin has it.
+random-teleport:
+  enabled: true
+  short-commands: true
+  take-others-along: true
+  return: false
+  attempts: 16
+  distance-ahead: 10
+  preview:
+    # Gate width (1 to 3 blocks), columns of the destination shown in it (3 to 24), height of the relief in blocks.
+    hole-size: 3
+    area: 9
+    relief: 0.5
+    frame-block: polished_blackstone
+    marker: true
+  # Empty = the three shipped classes below. Your own list replaces them completely (delete a class by leaving it out):
+  #   near:   {min: 300, max: 1000, from: player, cooldown-seconds: 30, energy: true}
+  #   medium: {min: 1000, max: 5000, from: player, cooldown-seconds: 120, energy: true}
+  #   far:    {min: 5000, max: 20000, from: player, cooldown-seconds: 600, energy: true}
+  # More keys per class: world: NAME (into another world, measured from its spawn), permission: NODE.
+  classes: {}
+
 # More destinations (1.33.0): in the portal menu a portal can get more destinations besides its link; each passage
 # picks one the player may use, at random or in turn (set per portal). false: every portal leads to its link only.
 more-destinations:

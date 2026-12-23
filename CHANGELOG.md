@@ -1,3 +1,11 @@
+## 1.35.0 — 2026-12-23
+
+- New: random teleport. `/rtp [class]` (also `/vportal rtp` and a new "Random" tab in the homes and warps menu) finds a safe place at a random distance and opens a gate in the floor about 10 blocks ahead of you. Instead of a window, the gate shows a small model of the destination's surface inside a frame on the ground, with a red post where you will land. Step onto it to travel.
+- Three distance classes ship in `config.yml`: near (300–1000 blocks), medium (1000–5000) and far (5000–20000). Each class sets its distance, whether it is measured from the player or the spawn, an optional target world, its own cooldown, an optional permission and whether it uses portal energy. The place always lies within the distance range and inside the world border.
+- The search skips water, lava, fire, cactus, magma, leaves and powder snow, and searches below the roof in the Nether. If no safe place turns up, you are told so and nothing is charged.
+- Friends with the `vystormportals.rtp` permission can follow you through the same gate. The trip is one-way by default (`random-teleport.return`).
+- `/rtp` is not taken over when another plugin already has it; `/vportal rtp` always works. Turn the whole feature off with `random-teleport.enabled: false`.
+
 ## 1.34.0 — 2026-12-20
 
 - Simpler portal menu (`/vportal menu`). The "Portals (1/1)" line under the title is gone; with more than one page it now reads "Page 2 of 3". The main buttons come first: "New portal" (was "Create a portal here"), "Link door" and "Homes & warps", then the page arrows and Close.

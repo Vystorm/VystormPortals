@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class TravelMenuTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     @TempDir Path dir;
 
     private static TravelMenu.View view(boolean homesOn, boolean warpsOn, boolean manage, List<TravelMenu.Entry> warps) {
@@ -48,6 +48,23 @@ class TravelMenuTest {
         assertEquals("input", PanelTesting.find(doc, "set-home").get("type").getAsString());
         assertEquals("base", PanelTesting.plain(PanelTesting.find(doc, "home/base").get("label")));
         assertTrue(doc.toString().contains("Homes (1/3)"), doc.toString());
+    }
+
+    @Test void givenRandomClasses_whenRendered_thenRandomTabHasOneButtonPerClassInEveryLanguage() throws Exception {
+        TravelMenu.View base = view(true, false, false, List.of());
+        TravelMenu.View v = new TravelMenu.View(base.homesOn(), base.homes(), base.maxHomes(), false, false, List.of(), true, false, false, false,
+                List.of(), 0, List.of(new TravelMenu.RandomOffer("near", 300, 1000), new TravelMenu.RandomOffer("far", 5000, 20000)));
+        for (String code : LANGUAGES) {
+            JsonObject doc = render(v, code);
+            List<String> ids = PanelTesting.ids(doc);
+            assertTrue(ids.containsAll(List.of("random-list", "rtp/near", "rtp/far")), code + " " + ids);
+            String label = PanelTesting.plain(PanelTesting.find(doc, "rtp/far").get("label"));
+            assertTrue(label.contains("far") && label.contains("5000") && label.contains("20000"), code + " " + label);
+        }
+    }
+
+    @Test void givenNoRandomClasses_whenRendered_thenNoRandomTab() throws Exception {
+        assertFalse(PanelTesting.ids(render(view(true, true, true, List.of()), "en")).contains("random-list"));
     }
 
     @Test void givenPlayerWithoutWarpManage_whenRendered_thenOnlyTravelToWarps() throws Exception {

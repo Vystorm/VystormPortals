@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 /** 1.32.1: /vportal menu defaulthome and effects answer with a language text, no longer with a raw English line. */
 class PreferenceRepliesTest {
-    private static final String[] LANGUAGES = {"en", "de", "fr", "it", "pt_br", "ru", "zh_cn"};
+    private static final String[] LANGUAGES = {"en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"};
 
     private static Player player(Set<String> tags) {
         Player player = mock(Player.class);

@@ -49,7 +49,9 @@ public final class PortalSwitches {
     public static final String MORE_DESTINATIONS = "more-destinations.enabled";
     /** 1.33.0: commands that run when somebody comes through a portal (set by holders of vystormportals.commands). Internal, not API. */
     public static final String ENTRY_COMMANDS = "entry-commands.enabled";
-    static final List<String> LATER = List.of(RANKINGS, SPAWN, FLAT, DOORS, UPGRADES, MORE_DESTINATIONS, ENTRY_COMMANDS);
+    /** 1.35.0: /rtp, a floor gate to a random safe place with a model of its surface. Internal, not API. */
+    public static final String RANDOM = "random-teleport.enabled";
+    static final List<String> LATER = List.of(RANKINGS, SPAWN, FLAT, DOORS, UPGRADES, MORE_DESTINATIONS, ENTRY_COMMANDS, RANDOM);
 
     static final List<String> NEW = List.of(MANUAL, TRIPS, DESIGNER, MAINTENANCE, HOMES, WARPS, IMPORT, WORLD_LINKS, TUTORIAL);
     /** Switches named enabled before 1.24.0. */
@@ -64,9 +66,10 @@ public final class PortalSwitches {
             "spawn.take-others-along", "spawn.on-first-join", "spawn.on-join", "spawn.on-respawn", "doors.view",
             "travel-gates.return", "travel-gates.floor-gates", "travel-gates.entities", "travel-gates.bring-from-home",
             "entity-travel.tnt-and-falling-blocks", "entity-travel.private-hunters", "opening-hours.continuous-countdown",
-            "entity-travel.riders");
+            "entity-travel.riders", "random-teleport.short-commands", "random-teleport.take-others-along", "random-teleport.return",
+            "random-teleport.preview.marker");
     /** Read only at startup: the short root commands are registered once, the tutorial too. Internal, not API. */
-    public static final List<String> RESTART = List.of("travel-gates.short-commands", TUTORIAL, "spawn.short-commands");
+    public static final List<String> RESTART = List.of("travel-gates.short-commands", TUTORIAL, "spawn.short-commands", "random-teleport.short-commands");
 
     private PortalSwitches() {}
 

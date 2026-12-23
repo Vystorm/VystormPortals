@@ -60,7 +60,7 @@ public final class PortalCommands {
     /** Every node whose listing follows a switch. Internal, not API. */
     public static final List<String> SWITCHED = List.of("list", "nearby", "info", "create", "link", "unlink", "delete", "access",
             "warmup", "trust", "untrust", "rename", "pause", "resume", "menu", "trip", "home", "sethome", "delhome", "homes",
-            "warp", "setwarp", "delwarp", "warps", "energy", "upgrades", "import", "spawn", "setspawn", "door");
+            "warp", "setwarp", "delwarp", "warps", "energy", "upgrades", "import", "spawn", "setspawn", "door", "rtp");
     private static Arg<String> newPortalName(PortalsPlugin plugin,String argument,String stem) {
         return Arg.word(argument).suggests((ctx,prefix)->{
             Player player=ctx.player();
@@ -134,6 +134,7 @@ public final class PortalCommands {
                 .sub("energy", s -> hide(p, "energy", s).playerOnly().executes(ctx -> p.gates(g -> g.energy(ctx.player()), ctx.player())))
                 .sub("upgrades", s -> hide(p, "upgrades", s).playerOnly().arg(upgradeTrack().optional()).executes(ctx -> p.upgradeCommand(ctx.player(), ctx.input("track"))))
                 .sub("spawn", s -> hide(p, "spawn", s).playerOnly().executes(ctx -> p.spawnCommand(ctx.player())))
+                .sub("rtp", s -> hide(p, "rtp", s).playerOnly().arg(rtpClass(p)).executes(ctx -> p.rtpCommand(ctx.player(), ctx.input("class"))))
                 .sub("setspawn", s -> hide(p, "setspawn", s).playerOnly().arg(spawnPoint(p)).arg(spawnAction(p)).executes(ctx -> p.setSpawnCommand(ctx.player(), ctx.input("point"), ctx.input("action"))))
                 .sub("door", s -> hide(p, "door", s).playerOnly().arg(newPortalName(p,"name","door-").optional())
                         .executes(ctx -> p.run(ctx.player(), args("door", ctx.get("name")))))
@@ -178,6 +179,15 @@ public final class PortalCommands {
     /** {@code clear} after /setspawn first (1.28.0). */
     private static Arg<String> spawnAction(PortalsPlugin p) {
         return Arg.word("action").optional().suggests((ctx, prefix) -> "clear".startsWith(prefix.toLowerCase(Locale.ROOT)) ? List.of("clear") : List.of());
+    }
+    /** The distance class of /rtp (1.35.0): optional, the first class when left out. */
+    private static Arg<String> rtpClass(PortalsPlugin p) {
+        return Arg.word("class").optional().suggests((ctx, prefix) -> p == null ? List.of() : p.rtpClasses(ctx.player()).stream()
+                .filter(name -> name.startsWith(prefix.toLowerCase(Locale.ROOT))).toList());
+    }
+    /** Short root command /rtp (random-teleport.short-commands, 1.35.0). Internal, not API. */
+    public static List<CommandSpec> rtpCommands(PortalsPlugin p) {
+        return List.of(hide(p, "rtp", CommandSpec.command("rtp")).playerOnly().arg(rtpClass(p)).executes(ctx -> p.rtpCommand(ctx.player(), ctx.input("class"))).build());
     }
     /** Short root commands /spawn and /setspawn (spawn.short-commands, 1.28.0). Internal, not API. */
     public static List<CommandSpec> spawnCommands(PortalsPlugin p) {

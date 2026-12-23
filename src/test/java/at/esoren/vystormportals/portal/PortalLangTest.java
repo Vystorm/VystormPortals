@@ -57,7 +57,7 @@ class PortalLangTest {
             keys.add(key.id);
             keys.add(key.id + "-desc");
         }
-        for (String code : new String[]{"en", "de", "fr", "it", "pt_br", "ru", "zh_cn"}) {
+        for (String code : new String[]{"en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"}) {
             var section = load(code).getConfigurationSection("area-flag");
             assertEquals(keys, section.getKeys(false), code);
             for (String key : keys) assertFalse(section.getString(key).isBlank(), code + " " + key);

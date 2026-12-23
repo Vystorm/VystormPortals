@@ -168,6 +168,42 @@ public record TravelGate(UUID world, BlockPosition base, int facing, boolean inW
     }
 
     /**
+     * The random teleport's floor gate (1.35.0) for a player at feet block {@code x, y, z}: a square of {@code width}
+     * floor blocks starting {@code distance} blocks ahead, nearer when there is no room or the player could not see it.
+     * The ground may lie up to three blocks higher or lower than the player's feet. A bigger square that finds no room
+     * falls back to one block. Null = no floor anywhere ahead. Internal, not API. */
+    public static TravelGate placeFloorAhead(UUID world, int x, int y, int z, int facing, int width, int distance, Probe probe) {
+        int[] f = forward(facing), s = side(facing);
+        for (int w : width > 1 ? new int[]{Math.min(width, MAX_WIDTH), 1} : new int[]{1}) {
+            int[] off = offsets(w);
+            for (int d = Math.max(2, distance); d >= 2; d--) {
+                int centre = d - off[0];
+                int cx = x + f[0] * centre, cz = z + f[1] * centre;
+                for (int dy : new int[]{0, 1, -1, 2, -2, 3, -3}) {
+                    int gy = y + dy;
+                    boolean room = true;
+                    for (int a : off) for (int b : off) {
+                        int px = cx + s[0] * a + f[0] * b, pz = cz + s[1] * a + f[1] * b;
+                        room &= probe.wall(px, gy - 1, pz) && probe.free(px, gy, pz) && probe.free(px, gy + 1, pz);
+                    }
+                    if (room && seen(x, y, z, f, d, gy, probe)) return new TravelGate(world, new BlockPosition(cx, gy - 1, cz), facing, true, w, 1, true);
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Whether the straight line from the player's eyes to just above the near edge of the square at feet height {@code gy} is clear. */
+    private static boolean seen(int x, int y, int z, int[] f, int d, int gy, Probe probe) {
+        double eye = y + 1.62, target = gy + .3;
+        for (int k = 1; k < d; k++) {
+            int ry = (int) Math.floor(eye + (target - eye) * k / d);
+            if (!probe.free(x + f[0] * k, ry, z + f[1] * k)) return false;
+        }
+        return true;
+    }
+
+    /**
      * The gate at the other end (1.29.0), behind somebody who arrives at {@code x, y, z} looking along {@code yaw}:
      * its window faces the arrival, so turning round and walking in leads back. In the wall behind the arrival point
      * or free standing there; a size without room falls back to the door size. Null = no room (the way is one-way). Internal, not API. */

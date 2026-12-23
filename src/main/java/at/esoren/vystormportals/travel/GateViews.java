@@ -57,6 +57,7 @@ final class GateViews {
             for (int e = 0; e < 2; e++) {
                 TravelGate shape = gate.ends[e].shape;
                 if (shape == null || !shape.world().equals(world) || !shape.seenFrom(eye) || !runtime.mayEnter(player, gate, e)) continue;
+                if (e == 0 && gate.kind == TravelGates.Kind.RANDOM && shape.floor()) continue;   // 1.35.0: the model of the destination, no window
                 double d = eye.distanceSquared(shape.centre());
                 if (d < bestDistance) { bestDistance = d; best = new TravelGates.Side(gate, e); }
             }
