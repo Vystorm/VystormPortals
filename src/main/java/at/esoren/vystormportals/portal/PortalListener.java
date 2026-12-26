@@ -6,6 +6,7 @@ import at.esoren.vystormportals.PortalSwitches;
 import at.esoren.vystormportals.portal.internal.FlatPortals;
 import at.esoren.vystormportals.portal.internal.PortalEdits;
 import at.esoren.vystormportals.portal.internal.PortalGeometry;
+import at.esoren.vystormportals.portal.internal.PortalIndex;
 import at.esoren.vystormportals.portal.internal.PortalShapes;
 
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
@@ -24,6 +25,8 @@ import org.bukkit.event.player.*;
 /** Handles portal lifecycle, movement, block protection and lighting in registration order. Server thread only. */
 final class PortalListener implements Listener {
     private final PortalsPlugin runtime;
+    /** Portals by world and chunk, so a move only looks at the portals around the player. */
+    private final PortalIndex index = new PortalIndex();
 
     PortalListener(PortalsPlugin runtime) { this.runtime = runtime; }
 
@@ -31,8 +34,7 @@ final class PortalListener implements Listener {
         runtime.rankings.rememberName(event);
     }
 
-    /** A lit flat portal stops water and lava like the blocks of a Nether portal do (T-325). */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    /** A lit flat portal stops water and lava like the blocks of a Nether portal do (T-325). Stage PROTECT, registered in {@link #handleBlockEvents}. */
     public void fluid(org.bukkit.event.block.BlockFromToEvent event) {
         if (runtime.frames.litCells.isEmpty()) return;
         org.bukkit.block.Block to = event.getToBlock();
@@ -43,19 +45,19 @@ final class PortalListener implements Listener {
     /** Blast radius of primed explosives, kept from prime to explosion (T-325). */
     private final Map<UUID, Float> blastRadius = new java.util.concurrent.ConcurrentHashMap<>();
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    /** Stage OBSERVE, registered in {@link #handleBlockEvents}. */
     public void primed(org.bukkit.event.entity.ExplosionPrimeEvent event) {
         if (blastRadius.size() > 4096) blastRadius.clear();
         blastRadius.put(event.getEntity().getUniqueId(), event.getRadius());
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    /** Stage OBSERVE, registered in {@link #handleBlockEvents}: an explosion that really happened puts out the flat portals in its blast. */
     public void exploded(org.bukkit.event.entity.EntityExplodeEvent event) {
         Float radius = blastRadius.remove(event.getEntity().getUniqueId());
         runtime.frames.blast(event.getLocation(), radius == null ? 4 : radius);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    /** Stage OBSERVE, registered in {@link #handleBlockEvents}. */
     public void exploded(org.bukkit.event.block.BlockExplodeEvent event) {
         runtime.frames.blast(event.getBlock().getLocation().add(.5, .5, .5), 5);   // beds and respawn anchors
     }
@@ -137,10 +139,9 @@ final class PortalListener implements Listener {
         if (runtime.trips != null && runtime.trips.active(player)) return;
         UUID worldId = vehicle.getWorld().getUID();
         double tx = event.getTo().getX(), ty = event.getTo().getY(), tz = event.getTo().getZ();
-        for (Portal portal : runtime.portals.values()) {
+        for (Portal portal : index.near(runtime.portals, worldId, tx, tz)) {
             var frame = portal.frame();
-            if (!frame.world().equals(worldId)) continue;
-            double dx = tx - frame.origin().x(), dy = ty - frame.origin().y(), dz = tz - frame.origin().z(), reach = frame.halfWidth() + frame.height() + 3;
+            double dx = tx - frame.origin().x(), dy = ty - frame.origin().y(), dz = tz - frame.origin().z(), reach = PortalIndex.reach(portal);
             if (dx * dx + dy * dy + dz * dz > reach * reach) continue;
             Portal destination = runtime.target(portal);
             if (destination == null || !PortalShapes.crosses(portal, PortalsPlugin.point(event.getFrom()), PortalsPlugin.point(event.getTo()), .3, vehicle.getHeight() + player.getHeight())) continue;
@@ -155,6 +156,9 @@ final class PortalListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void move(PlayerMoveEvent event) {
         if (event.getTo() == null || event instanceof PlayerTeleportEvent) return;
+        // Only the head turned: nothing about portals, gates or approaches can change. A move inside one block is still
+        // checked, because the planes of upright and flat portals lie inside a block.
+        if (samePosition(event.getFrom(), event.getTo())) return;
         Player player = event.getPlayer();
         UUID playerId = player.getUniqueId();
         PortalsPlugin.Approach last = runtime.approaches.get(playerId);
@@ -171,10 +175,9 @@ final class PortalListener implements Listener {
         // Runs for every move of every player: cheap world and distance checks first (1.19.1).
         java.util.UUID worldId = player.getWorld().getUID();
         double tx = event.getTo().getX(), ty = event.getTo().getY(), tz = event.getTo().getZ();
-        for (Portal portal : runtime.portals.values()) {
+        for (Portal portal : index.near(runtime.portals, worldId, tx, tz)) {
             var frame = portal.frame();
-            if (!frame.world().equals(worldId)) continue;
-            double dx = tx - frame.origin().x(), dy = ty - frame.origin().y(), dz = tz - frame.origin().z(), reach = frame.halfWidth() + frame.height() + 3;
+            double dx = tx - frame.origin().x(), dy = ty - frame.origin().y(), dz = tz - frame.origin().z(), reach = PortalIndex.reach(portal);
             if (dx * dx + dy * dy + dz * dz > reach * reach) continue;
             Portal destination = runtime.target(portal);
             if (destination == null) continue;
@@ -226,6 +229,9 @@ final class PortalListener implements Listener {
             if (portal.warmupTicks() > 0) runtime.actionBar(player, "warming", portal.warmupTicks() / 20.0);
             return;
         }
+    }
+    static boolean samePosition(Location from, Location to) {
+        return from != null && from.getX() == to.getX() && from.getY() == to.getY() && from.getZ() == to.getZ() && from.getWorld() == to.getWorld();
     }
     @EventHandler public void quit(PlayerQuitEvent event) {
         if (runtime.gates != null) runtime.gates.close(event.getPlayer().getUniqueId(), true);
@@ -324,9 +330,15 @@ final class PortalListener implements Listener {
     }
     /**
      * Block break and place go through Core's stages, so Core decides when they run among all Vystorm plugins. Both
-     * only deny (PROTECT): no feature of another plugin acts on a block that is merely shown to the player.
+     * only deny (PROTECT): no feature of another plugin acts on a block that is merely shown to the player. Water and
+     * lava flowing into a lit flat portal are stopped in PROTECT too; explosions are only read in OBSERVE, so an
+     * explosion another plugin cancelled puts out no portal.
      */
     void handleBlockEvents(EventStages stages) {
+        stages.handle(runtime.owner, org.bukkit.event.block.BlockFromToEvent.class, EventStage.PROTECT, this::fluid);
+        stages.handle(runtime.owner, org.bukkit.event.entity.ExplosionPrimeEvent.class, EventStage.OBSERVE, this::primed);
+        stages.handle(runtime.owner, org.bukkit.event.entity.EntityExplodeEvent.class, EventStage.OBSERVE, event -> exploded(event));
+        stages.handle(runtime.owner, org.bukkit.event.block.BlockExplodeEvent.class, EventStage.OBSERVE, event -> exploded(event));
         stages.handle(runtime.owner, BlockBreakEvent.class, EventStage.PROTECT, this::breaking);
         stages.handle(runtime.owner, BlockPlaceEvent.class, EventStage.PROTECT, this::placing);
         stages.handle(runtime.owner, BlockBreakEvent.class, EventStage.OBSERVE, event -> frameChanged(event.getBlock()));

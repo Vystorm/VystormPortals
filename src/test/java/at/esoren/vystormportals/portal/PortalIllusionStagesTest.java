@@ -31,6 +31,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.bukkit.event.block.BlockFromToEvent;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Breaking or placing where a portal view is shown, called by Vystorm Core's real stage dispatcher: Portals denies in
@@ -106,5 +109,28 @@ class PortalIllusionStagesTest {
         assertFalse(harness.fire(placing(real)).isCancelled());
 
         assertEquals(List.of("break act", "break observe", "place act", "place observe"), calls);
+    }
+
+    @Test
+    void givenWaterFlowingIntoALitFlatPortal_whenFlowing_thenStoppedInProtectAndExplosionsAreOnlyObserved() {
+        UUID world = UUID.randomUUID();
+        portals.frames.litCells = Map.of(world, Set.of(new BlockPosition(4, 64, 4)));
+        EventStageTesting harness = EventStageTesting.detached();
+        EventStages stages = harness.stages();
+        stages.handle(feature, BlockFromToEvent.class, EventStage.ACT, event -> calls.add("flow act"));
+        portals.handleBlockEvents(stages);
+        org.bukkit.World bukkitWorld = mock(org.bukkit.World.class);
+        when(bukkitWorld.getUID()).thenReturn(world);
+        Block into = block(4, 64, 4), beside = block(5, 64, 4), source = block(4, 65, 4);
+        when(into.getWorld()).thenReturn(bukkitWorld);
+        when(beside.getWorld()).thenReturn(bukkitWorld);
+
+        assertTrue(harness.fire(new BlockFromToEvent(source, into)).isCancelled());
+        assertFalse(harness.fire(new BlockFromToEvent(source, beside)).isCancelled());
+        assertEquals(List.of("flow act"), calls);
+        assertEquals(EventStage.PROTECT, stages.handlers(BlockFromToEvent.class).get(0).stage());
+        for (Class<? extends org.bukkit.event.Event> type : List.of(org.bukkit.event.entity.EntityExplodeEvent.class,
+                org.bukkit.event.block.BlockExplodeEvent.class, org.bukkit.event.entity.ExplosionPrimeEvent.class))
+            assertEquals(List.of(EventStage.OBSERVE), stages.handlers(type).stream().map(EventStages.Registration::stage).toList(), type.getSimpleName());
     }
 }

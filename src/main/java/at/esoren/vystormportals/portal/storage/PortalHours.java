@@ -89,10 +89,10 @@ public final class PortalHours {
 
     private final Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files;
     /** @param files Core's file part, {@code api.data().files()} Internal, not API. */
-    public PortalHours(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files) {
+    public PortalHours(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         this.files = files;
         this.file = file;
-        hours.putAll(load(file));
+        hours.putAll(load(file, yamlFiles));
     }
 
     /** Internal, not API. */
@@ -115,10 +115,10 @@ public final class PortalHours {
         if (hours.keySet().retainAll(portals)) try { write(files, file, hours); } catch (IOException ignored) { /* retried on the next change */ }
     }
 
-    static Map<String, Schedule> load(Path file) {
+    static Map<String, Schedule> load(Path file, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         Map<String, Schedule> out = new TreeMap<>();
         if (file == null || !Files.exists(file)) return out;
-        ConfigurationSection all = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("VystormPortals")).getConfigurationSection("hours");
+        ConfigurationSection all = yamlFiles.loadData(file.toFile(), java.util.logging.Logger.getLogger("VystormPortals")).getConfigurationSection("hours");
         if (all != null) for (String id : all.getKeys(false)) {
             ConfigurationSection s = all.getConfigurationSection(id);
             if (s == null || !id.matches("[a-z0-9_-]{1,40}")) continue;

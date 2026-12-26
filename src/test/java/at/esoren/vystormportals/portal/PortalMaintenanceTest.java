@@ -156,6 +156,40 @@ class PortalMaintenanceTest {
         }
     }
 
+    @Test void turningTheHeadAloneDoesNoPortalWorkButAStepInsideOneBlockStillCrosses() throws Exception {
+        Portal a=portal("a","b").pause(true), b=portal("b","a");
+        PortalsPlugin plugin=plugin(Map.of("a",a,"b",b));
+        Player player=player(owner,true,true);
+        World world=mock(World.class);when(world.getUID()).thenReturn(worldId);
+        when(player.getWorld()).thenReturn(world);when(player.getHeight()).thenReturn(1.8);
+        when(player.getPassengers()).thenReturn(List.of());
+        Location from=new Location(world,.5,64,.7,0,0),turned=new Location(world,.5,64,.7,90,30);
+        clearInvocations(player);
+        PlayerMoveEvent look=new PlayerMoveEvent(player,from,turned);
+        plugin.move(look);
+        assertEquals(turned,look.getTo());
+        verify(player,never()).getUniqueId();
+        verify(player,never()).getWorld();
+        // the plane of an upright portal lies inside block z=0: a step from z .7 to .4 crosses it and is held back
+        PlayerMoveEvent step=new PlayerMoveEvent(player,from,new Location(world,.5,64,.4));
+        plugin.move(step);
+        assertEquals(from,step.getTo());
+    }
+
+    @Test void aPortalFarFromThePlayerIsNotLookedAtOnAMove() {
+        Portal near=portal("near",null), far=new Portal("far",owner,new ViewFrame(worldId,new Point3(500.5,64,.5),0,1.5,3),null,true,0);
+        var index=new at.esoren.vystormportals.portal.internal.PortalIndex();
+        Map<String,Portal> portals=new TreeMap<>(Map.of("near",near,"far",far));
+        assertEquals(List.of(near),index.near(portals,worldId,3,-4));
+        assertEquals(List.of(far),index.near(portals,worldId,505,2));
+        assertEquals(List.of(),index.near(portals,worldId,250,0));
+        assertEquals(List.of(),index.near(portals,UUID.randomUUID(),3,-4));
+        // a portal 6 blocks over the chunk border is still found from the next chunk (reach 1.5 + 3 + 3)
+        Portal border=new Portal("border",owner,new ViewFrame(worldId,new Point3(14.5,64,.5),0,1.5,3),null,true,0);
+        Map<String,Portal> changed=Map.of("border",border);
+        assertEquals(List.of(border),index.near(changed,worldId,20,0));
+    }
+
     @Test void denyingTheSecondEndpointLeavesBothPortalsUnlinked() throws Exception {
         Portal a = portal("a", null);
         Portal b = new Portal("b", owner, new ViewFrame(worldId, new Point3(30,64,0),0,1.5,3), null, true, 0);

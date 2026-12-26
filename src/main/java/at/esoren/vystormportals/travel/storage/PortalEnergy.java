@@ -1,6 +1,5 @@
 package at.esoren.vystormportals.travel.storage;
 
-import at.esoren.vystormportals.portal.storage.YamlCheck;
 
 import Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFiles;
 import java.io.IOException;
@@ -58,12 +57,12 @@ public final class PortalEnergy {
 
     private final Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files;
     /** @param files Core's file part, {@code api.data().files()} Internal, not API. */
-    public PortalEnergy(Path file, Rules rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files) {
+    public PortalEnergy(Path file, Rules rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         this.files = files;
         this.file = file;
         this.rules = rules;
         if (Files.isRegularFile(file)) {
-            ConfigurationSection all = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("VystormPortals")).getConfigurationSection("energy");
+            ConfigurationSection all = yamlFiles.loadData(file.toFile(), java.util.logging.Logger.getLogger("VystormPortals")).getConfigurationSection("energy");
             if (all != null) for (String key : all.getKeys(false)) {
                 try {
                     saved.put(UUID.fromString(key), new Saved(all.getDouble(key + ".value"), all.getLong(key + ".at")));

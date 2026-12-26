@@ -35,8 +35,7 @@ public class TravelGateTest {
     }
 
     @Test void replacementCreditsUnusedGateOnlyWhenAffordable(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
-        var energy = new PortalEnergy(dir.resolve("energy.yml"),new PortalEnergy.Rules(true,100,0,1,1,0),
-                Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        var energy = new PortalEnergy(dir.resolve("energy.yml"),new PortalEnergy.Rules(true,100,0,1,1,0), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         UUID id = UUID.randomUUID();
         energy.take(id,80,0);
         assertFalse(energy.replace(id,30,51,0));
@@ -107,7 +106,7 @@ public class TravelGateTest {
     void energyIsTakenOnlyWhenEnoughAndRefunded(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
         Path file = dir.resolve("energy.yml");
         PortalEnergy.Rules rules = new PortalEnergy.Rules(true, 100, 6, 5, 2, 40);
-        PortalEnergy energy = new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        PortalEnergy energy = new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         UUID p = UUID.randomUUID();
         assertEquals(100, energy.current(p, 0), 1e-9, "new players start full");
         assertTrue(energy.take(p, 70, 0));
@@ -119,7 +118,7 @@ public class TravelGateTest {
         assertTrue(energy.dirty());
         energy.flush(0);
         assertFalse(energy.dirty());
-        assertEquals(100, new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT).current(p, 0), 1e-9, "saved");
+        assertEquals(100, new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).current(p, 0), 1e-9, "saved");
         assertTrue(Files.isRegularFile(file));
         YamlConfiguration config = new YamlConfiguration();
         assertFalse(PortalEnergy.Rules.read(config).enabled(), "off by default");
@@ -129,7 +128,7 @@ public class TravelGateTest {
     void playersWithAFullBarAgainLeaveEnergyFileWithoutChangingTheirEnergy(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
         Path file = dir.resolve("energy.yml");
         PortalEnergy.Rules rules = new PortalEnergy.Rules(true, 100, 10, 5, 2, 40);
-        PortalEnergy energy = new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        PortalEnergy energy = new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         UUID early = UUID.randomUUID(), late = UUID.randomUUID();
         assertTrue(energy.take(early, 50, 0));
         assertEquals(1, energy.stored());
@@ -138,7 +137,7 @@ public class TravelGateTest {
         energy.flush(later);
         assertEquals(1, energy.stored(), "the player whose bar filled up again is no longer kept");
         assertEquals(100, energy.current(early, later), 1e-9);
-        PortalEnergy reread = new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        PortalEnergy reread = new PortalEnergy(file, rules, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(1, reread.stored());
         assertFalse(YamlConfiguration.loadConfiguration(file.toFile()).contains("energy." + early));
         assertEquals(100, reread.current(early, later), 1e-9);
@@ -148,11 +147,11 @@ public class TravelGateTest {
     @Test
     void homesAndWarpsAreSaved(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
         Path file = dir.resolve("travel.yml");
-        TravelPoints points = new TravelPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        TravelPoints points = new TravelPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         UUID p = UUID.randomUUID();
         points.setHome(p, "home", new TravelPoints.Point(W, 1, 2, 3, 90, 10));
         points.setWarp("spawn", new TravelPoints.Point(W, 4, 5, 6, 0, 0));
-        TravelPoints again = new TravelPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        TravelPoints again = new TravelPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(new TravelPoints.Point(W, 1, 2, 3, 90, 10), again.homes(p).get("home"));
         assertEquals(1, again.warps().size());
         assertTrue(again.deleteHome(p, "home"));

@@ -19,11 +19,11 @@ public final class UnlitPortals {
     private final Set<String> out = new TreeSet<>();
 
     /** Internal, not API. */
-    public UnlitPortals(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files) {
+    public UnlitPortals(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         this.file = file;
         this.files = files;
         if (Files.exists(file))
-            for (String id : YamlCheck.loadData(file, java.util.logging.Logger.getLogger("VystormPortals")).getStringList("unlit"))
+            for (String id : yamlFiles.loadData(file.toFile(), java.util.logging.Logger.getLogger("VystormPortals")).getStringList("unlit"))
                 if (id.matches("[a-z0-9_-]{1,40}")) out.add(id);
     }
 

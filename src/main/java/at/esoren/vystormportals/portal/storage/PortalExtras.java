@@ -62,10 +62,10 @@ public final class PortalExtras {
     private final Random random;
 
     /** Internal, not API. */
-    public PortalExtras(Path file, AtomicFilesInterface files) { this(file, files, new Random()); }
-    PortalExtras(Path file, AtomicFilesInterface files, Random random) {
+    public PortalExtras(Path file, AtomicFilesInterface files, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) { this(file, files, yamlFiles, new Random()); }
+    PortalExtras(Path file, AtomicFilesInterface files, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles, Random random) {
         this.file = file; this.files = files; this.random = random;
-        extras.putAll(load(file));
+        extras.putAll(load(file, yamlFiles));
     }
 
     /** Internal, not API. */
@@ -143,10 +143,10 @@ public final class PortalExtras {
         files.write(file, yaml);
     }
 
-    static Map<String, Extra> load(Path file) {
+    static Map<String, Extra> load(Path file, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         Map<String, Extra> out = new TreeMap<>();
         if (file == null || !Files.exists(file)) return out;
-        YamlConfiguration yaml = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("VystormPortals"));
+        YamlConfiguration yaml = yamlFiles.loadData(file.toFile(), java.util.logging.Logger.getLogger("VystormPortals"));
         ConfigurationSection all = yaml.getConfigurationSection("portals");
         if (all != null) for (String id : all.getKeys(false)) {
             ConfigurationSection s = all.getConfigurationSection(id);

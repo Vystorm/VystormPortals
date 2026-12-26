@@ -1,3 +1,15 @@
+## 1.36.0 — 2026-12-26
+
+- Needs Vystorm Core 0.91.0 or newer.
+- YAML error handling now comes from Vystorm Core: a config.yml with a typo is still left as it is, the start still uses config.last-good.yml and a reload keeps the settings in use. Data files with a typo (styles, hours, homes and warps, spawns, energy, upgrades) are still copied aside before anything is written again.
+
+## 1.35.1 — 2026-12-26
+
+- Less work per player move: turning the head no longer runs the portal checks, and a step only looks at the portals near the player instead of every portal on the server. Servers with many portals and players save the most.
+- The random teleport forgets cooldowns that have run out, so its memory no longer grows with every player who ever used `/rtp`.
+- Water and lava stopped by a lit flat portal, and explosions putting out flat portals, now run in Vystorm Core's shared event order like the other block checks, so other Vystorm plugins see the stopped flow as stopped. Nothing changes in play.
+- Waiting times in messages and in the `energy_full_in` placeholder ("2m 5s") are now shown in the player's language.
+
 ## 1.35.0 — 2026-12-23
 
 - New: random teleport. `/rtp [class]` (also `/vportal rtp` and a new "Random" tab in the homes and warps menu) finds a safe place at a random distance and opens a gate in the floor about 10 blocks ahead of you. Instead of a window, the gate shows a small model of the destination's surface inside a frame on the ground, with a red post where you will land. Step onto it to travel.

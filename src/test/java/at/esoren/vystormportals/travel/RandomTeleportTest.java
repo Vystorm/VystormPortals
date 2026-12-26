@@ -206,4 +206,18 @@ class RandomTeleportTest {
         gates.rtp(player, "far");
         verify(plugin).say(eq(player), eq("gate.cooldown"), any(Object[].class));
     }
+
+    @SuppressWarnings("unchecked")
+    @Test void givenRunOutCooldowns_whenGatesTickOnCleanupTick_thenOnlyRunningCooldownsStay() throws Exception {
+        PortalsPlugin plugin = mock(PortalsPlugin.class);
+        TravelGates gates = gates(plugin, new YamlConfiguration());
+        var field = RandomTeleport.class.getDeclaredField("cooldowns");
+        field.setAccessible(true);
+        Map<String, Long> cooldowns = (Map<String, Long>) field.get(gates.random);
+        cooldowns.put(UUID.randomUUID() + ":near", 150L);    // ran out before tick 200
+        cooldowns.put(UUID.randomUUID() + ":far", 5000L);    // still running
+        gates.tick(200);
+        assertEquals(1, gates.random.cooldownEntries());
+        assertTrue(cooldowns.containsValue(5000L));
+    }
 }

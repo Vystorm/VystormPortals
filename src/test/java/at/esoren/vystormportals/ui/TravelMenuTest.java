@@ -157,7 +157,7 @@ class TravelMenuTest {
             f.set(gates, switch (field) {
                 case "plugin" -> plugin;
                 case "settings" -> TravelGates.Settings.read(config);
-                default -> new TravelPoints(dir.resolve("travel.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+                default -> new TravelPoints(dir.resolve("travel.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
             });
         }
         return gates;
@@ -277,8 +277,7 @@ class TravelMenuTest {
         config.set("travel-gates.look","door");
         var plugin = plugin(config);
         var gates = gates(plugin,config);
-        var upgrades = new GateUpgrades(dir.resolve("upgrades.yml"),GateUpgrades.Rules.read(config),
-                Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        var upgrades = new GateUpgrades(dir.resolve("upgrades.yml"),GateUpgrades.Rules.read(config), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         var field = TravelGates.class.getDeclaredField("upgrades");
         field.setAccessible(true);
         field.set(gates,upgrades);

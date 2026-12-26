@@ -74,11 +74,11 @@ class PreciseSpawnTest {
 
     @Test void givenSpawnAndFirstSpawnInBothScopes_whenSavedAndLoaded_thenExactAndSeparate() throws Exception {
         Path file = dir.resolve("spawn.yml");
-        SpawnPoints points = new SpawnPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        SpawnPoints points = new SpawnPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         points.set(SpawnPoints.Kind.SPAWN, SpawnPoints.Scope.SERVER, at(WORLD, 1.125));
         points.set(SpawnPoints.Kind.FIRST, SpawnPoints.Scope.SERVER, at(WORLD, 2.375));
         points.set(SpawnPoints.Kind.FIRST, SpawnPoints.Scope.WORLD, at(OTHER, 3.5));
-        SpawnPoints loaded = new SpawnPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        SpawnPoints loaded = new SpawnPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(at(WORLD, 1.125), loaded.resolve(SpawnPoints.Scope.SERVER, WORLD).orElseThrow(), "position and view exactly as stored");
         assertEquals(at(WORLD, 2.375), loaded.resolve(SpawnPoints.Kind.FIRST, SpawnPoints.Scope.SERVER, OTHER).orElseThrow());
         assertEquals(at(OTHER, 3.5), loaded.resolve(SpawnPoints.Kind.FIRST, SpawnPoints.Scope.WORLD, OTHER).orElseThrow());
@@ -86,14 +86,14 @@ class PreciseSpawnTest {
         assertTrue(loaded.resolve(SpawnPoints.Scope.WORLD, WORLD).isEmpty());
         assertTrue(loaded.clear(SpawnPoints.Kind.FIRST, SpawnPoints.Scope.SERVER, WORLD));
         assertFalse(loaded.clear(SpawnPoints.Kind.FIRST, SpawnPoints.Scope.SERVER, WORLD));
-        assertTrue(new SpawnPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT)
+        assertTrue(new SpawnPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT)
                 .resolve(SpawnPoints.Kind.FIRST, SpawnPoints.Scope.SERVER, WORLD).isEmpty(), "clearing is saved");
     }
 
     @Test void givenAnOldPointWithoutView_whenRead_thenTheViewIsKeptAsNaN() throws Exception {
         Path file = dir.resolve("travel.yml");
         java.nio.file.Files.writeString(file, "warps:\n  market:\n    world: " + WORLD + "\n    x: 1.5\n    y: 64.0\n    z: 2.5\n");
-        TravelPoints points = new TravelPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        TravelPoints points = new TravelPoints(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         TravelPoints.Point p = points.warps().get("market");
         assertTrue(Float.isNaN(p.yaw()) && Float.isNaN(p.pitch()), "missing view: keep the player's own direction");
         assertEquals(1.5, p.x());

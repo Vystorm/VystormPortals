@@ -39,13 +39,13 @@ final class PortalPersistence {
             runtime.store = null;
             runtime.portals = Map.of();
         }
-        runtime.styles = new PortalStyles(runtime.getDataFolder().toPath().resolve("styles.yml"), runtime.core.data().files());
+        runtime.styles = new PortalStyles(runtime.getDataFolder().toPath().resolve("styles.yml"), runtime.core.data().files(), runtime.core.data().yaml());
         if (runtime.store != null) runtime.styles.retain(runtime.portals.keySet());
-        runtime.hours = new PortalHours(runtime.getDataFolder().toPath().resolve("hours.yml"), runtime.core.data().files());
+        runtime.hours = new PortalHours(runtime.getDataFolder().toPath().resolve("hours.yml"), runtime.core.data().files(), runtime.core.data().yaml());
         if (runtime.store != null) runtime.hours.retain(runtime.portals.keySet());
-        runtime.unlit = new UnlitPortals(runtime.getDataFolder().toPath().resolve("unlit.yml"), runtime.core.data().files());
+        runtime.unlit = new UnlitPortals(runtime.getDataFolder().toPath().resolve("unlit.yml"), runtime.core.data().files(), runtime.core.data().yaml());
         if (runtime.store != null) runtime.unlit.retain(runtime.portals.keySet());
-        runtime.extras = new PortalExtras(runtime.getDataFolder().toPath().resolve("portal-extras.yml"), runtime.core.data().files());
+        runtime.extras = new PortalExtras(runtime.getDataFolder().toPath().resolve("portal-extras.yml"), runtime.core.data().files(), runtime.core.data().yaml());
         if (runtime.store != null) runtime.extras.retain(runtime.portals.keySet());
         runtime.counts = new PlayerCounts(runtime.getDataFolder().toPath().resolve("players.yml"), runtime.core.data().files());
         if (runtime.counts.problem() != null) runtime.getLogger().severe(runtime.counts.problem());

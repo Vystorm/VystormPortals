@@ -1,6 +1,5 @@
 package at.esoren.vystormportals.travel.storage;
 
-import at.esoren.vystormportals.portal.storage.YamlCheck;
 import at.esoren.vystormportals.travel.internal.TravelGate;
 
 import Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface;
@@ -102,10 +101,10 @@ public final class GateUpgrades {
     private volatile Rules rules;
 
     /** Internal, not API. */
-    public GateUpgrades(Path file, Rules rules, AtomicFilesInterface files) {
+    public GateUpgrades(Path file, Rules rules, AtomicFilesInterface files, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         this.file = file; this.rules = rules; this.files = files;
         if (!Files.isRegularFile(file)) return;
-        ConfigurationSection all = YamlCheck.loadData(file, Logger.getLogger("VystormPortals")).getConfigurationSection("players");
+        ConfigurationSection all = yamlFiles.loadData(file.toFile(), Logger.getLogger("VystormPortals")).getConfigurationSection("players");
         if (all != null) for (String key : all.getKeys(false)) {
             try {
                 EnumMap<Track, Integer> mine = new EnumMap<>(Track.class);

@@ -61,7 +61,7 @@ class FramesOutTest {
         set(plugin, "portals", Map.of("flat-1", flat));
         set(plugin, "core", TestCore.api());
         for (String field : List.of("views", "pending", "corrections", "cooldown")) set(plugin, field, new HashMap<>());
-        set(plugin, "unlit", new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT));
+        set(plugin, "unlit", new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT));
 
         plugin.checkFrames();
         assertTrue(plugin.active(flat), "intact frame stays lit");
@@ -73,7 +73,7 @@ class FramesOutTest {
         plugin.checkFrames();
         assertFalse(plugin.active(flat), "a Nether portal does not come back when the frame block is replaced");
         assertFalse(plugin.reachable(flat), "nobody arrives at an out portal");
-        assertTrue(new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT).out("flat-1"), "survives a restart");
+        assertTrue(new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).out("flat-1"), "survives a restart");
 
         Method relight = PortalsPlugin.class.getDeclaredMethod("relight", World.class, FlatPortals.Hole.class);
         relight.setAccessible(true);

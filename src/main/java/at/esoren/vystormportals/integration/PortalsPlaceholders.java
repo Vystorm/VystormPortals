@@ -56,7 +56,7 @@ public final class PortalsPlaceholders {
         add(ns, lang, PlaceholderValue.viewer("energy_full_in", p -> {
             if (!energy(s)) return "";
             long seconds = s.secondsUntilFull(p.getUniqueId());
-            return seconds <= 0 ? "" : GateRules.time(seconds);
+            return seconds <= 0 ? "" : GateRules.time(seconds, lang, p);
         }));
         add(ns, lang, PlaceholderValue.global("energy_enabled", () -> energy(s)));
         add(ns, lang, PlaceholderValue.viewer("homes_count", p -> !s.gatesOn() || !s.homesOn() ? "" : s.homes(p.getUniqueId())));

@@ -91,7 +91,7 @@ final class RandomTeleport {
             double cost = rules.cost(otherWorld ? -1 : spot.max());
             double available = Math.min(rules.max(), runtime.energy.current(player.getUniqueId(), now) + credit);
             if (available < cost) return new TravelGates.Msg(false, rules.perMinute() == 0 ? "gate.no-recharge" : "gate.no-energy",
-                    (long) cost, (long) available, at.esoren.vystormportals.travel.internal.GateRules.time(rules.secondsUntil(available, cost)));
+                    (long) cost, (long) available, runtime.plugin.duration(player, rules.secondsUntil(available, cost)));
         }
         return null;
     }
@@ -120,6 +120,15 @@ final class RandomTeleport {
         runtime.plugin.actionBar(player, "rtp.searching", name);
         attempt(search);
     }
+
+    /** Drops cooldowns and search gaps that ran out before tick {@code now}, so the maps do not grow with every player who ever used /rtp. */
+    void prune(long now) {
+        cooldowns.values().removeIf(until -> until <= now);
+        searchGap.values().removeIf(until -> until <= now);
+    }
+
+    /** How many class cooldowns are remembered (tests). */
+    int cooldownEntries() { return cooldowns.size(); }
 
     void cancel(UUID player) {
         Search search = searches.remove(player);

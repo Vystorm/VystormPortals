@@ -941,3 +941,7 @@ rtp:
   cooldown: "<yellow>请等待 {0} 秒再进行下一次随机旅行（{1}）。"
   none-found: "<red>未找到安全地点（{0}）。请再试一次。"
   busy: "<gray>仍在寻找地点…"
+
+duration:
+  minutes: "{minutes}分{seconds}秒"
+  seconds: "{seconds}秒"

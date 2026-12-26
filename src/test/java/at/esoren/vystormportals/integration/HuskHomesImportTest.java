@@ -25,7 +25,7 @@ class HuskHomesImportTest {
     }
 
     @Test void distinctNamesSurviveNormalizationAndRetries(@TempDir Path dir) throws Exception {
-        var points = new TravelPoints(dir.resolve("travel.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        var points = new TravelPoints(dir.resolve("travel.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         var rows = List.of(row(null,"A B","world"),row(null,"A_B","world"),row(null,"Mine","absent"));
         var report = new java.util.ArrayList<String>();
         for (int i = 0; i < 2; i++) HuskHomesImport.apply(rows,points,(uuid,name) -> name.equals("world") ? WORLD : null,report::add);
@@ -35,7 +35,7 @@ class HuskHomesImportTest {
 
     @Test void failedTravelWritesKeepThePreviousHomeAndWarp(@TempDir Path dir) throws Exception {
         var parent = dir.resolve("data");
-        var points = new TravelPoints(parent.resolve("travel.yml"),Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        var points = new TravelPoints(parent.resolve("travel.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         var p = new TravelPoints.Point(WORLD,0,64,0,0,0);
         points.setHome(OWNER,"base",p);
         points.setWarp("market",p);
@@ -49,7 +49,7 @@ class HuskHomesImportTest {
     }
 
     @Test void givenRowsWhenAppliedThenMissingOnesAreAddedAndExistingKept(@TempDir Path dir) throws Exception {
-        TravelPoints points = new TravelPoints(dir.resolve("travel.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        TravelPoints points = new TravelPoints(dir.resolve("travel.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         points.setHome(OWNER, "base", new TravelPoints.Point(WORLD, 0, 70, 0, 0, 0));
         var outcome = HuskHomesImport.apply(List.of(row(OWNER, "Base", "world"), row(OWNER, "Farm", "world"),
                 row(null, "Spawn", "world"), row(null, "spawn", "world"), row(OWNER, "Mine", "gone")), points,
@@ -57,7 +57,7 @@ class HuskHomesImportTest {
         assertEquals(new HuskHomesImport.Outcome(1, 1, 2, 1), outcome);
         assertEquals(70, points.homes(OWNER).get("base").y());
         assertEquals(64, points.homes(OWNER).get("farm").y());
-        TravelPoints reloaded = new TravelPoints(dir.resolve("travel.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        TravelPoints reloaded = new TravelPoints(dir.resolve("travel.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(List.of("base", "farm"), List.copyOf(reloaded.homes(OWNER).keySet()));
         assertEquals(List.of("spawn"), List.copyOf(reloaded.warps().keySet()));
     }

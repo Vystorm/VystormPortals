@@ -33,15 +33,15 @@ class PortalStylesTest {
     @Test
     void givenStyles_whenSavedAndLoaded_thenOnlyRealStylesStay() throws Exception {
         Path file = folder.resolve("styles.yml");
-        PortalStyles styles = new PortalStyles(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        PortalStyles styles = new PortalStyles(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         styles.set("harbour", new PortalStyles.Style("cherry_leaves", "amethyst", "sparkle"));
         styles.set("mine", new PortalStyles.Style("flame", "none", "none"));
         styles.set("mine", PortalStyles.Style.NONE);
-        Map<String, PortalStyles.Style> loaded = PortalStyles.load(file);
+        Map<String, PortalStyles.Style> loaded = PortalStyles.load(file, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(Map.of("harbour", new PortalStyles.Style("cherry_leaves", "amethyst", "sparkle")), loaded);
-        PortalStyles again = new PortalStyles(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT);
+        PortalStyles again = new PortalStyles(file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         again.retain(Set.of("other"));
-        assertTrue(PortalStyles.load(file).isEmpty());
+        assertTrue(PortalStyles.load(file, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).isEmpty());
         assertTrue(Files.exists(file));
     }
 

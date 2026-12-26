@@ -939,3 +939,7 @@ rtp:
   cooldown: "<yellow>Подожди {0} с до следующего случайного путешествия ({1})."
   none-found: "<red>Безопасное место не найдено ({0}). Попробуй ещё раз."
   busy: "<gray>Поиск ещё идёт…"
+
+duration:
+  minutes: "{minutes} мин {seconds} с"
+  seconds: "{seconds} с"

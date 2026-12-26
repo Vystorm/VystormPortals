@@ -15,7 +15,6 @@ import at.esoren.vystormportals.portal.storage.PortalHours;
 import at.esoren.vystormportals.portal.storage.PortalStore;
 import at.esoren.vystormportals.portal.storage.PortalStyles;
 import at.esoren.vystormportals.portal.storage.UnlitPortals;
-import at.esoren.vystormportals.portal.storage.YamlCheck;
 import at.esoren.vystormportals.travel.TravelGates;
 import at.esoren.vystormportals.travel.storage.TravelPoints;
 import at.esoren.vystormportals.trips.PortalTrips;
@@ -144,6 +143,21 @@ public final class PortalsPlugin {
     Vystorm.vystorm_core.API core;
     /** The Core hub for the classes of this plugin (they get the plugin in their constructor). Internal, not API. */
     public Vystorm.vystorm_core.API core() { return core; }
+    /**
+     * The first step of start AND reload, through Core's YAML part (0.91.0): every good read keeps
+     * {@code config.last-good.yml}. A {@code config.yml} with a YAML error is left as it is and reported once: the start
+     * uses {@code config.last-good.yml} (without one it fails), a reload keeps the settings in use. Returns null when
+     * the settings are ready to use, else the problem. Internal, not API.
+     */
+    public static String readConfig(Vystorm.vystorm_core.config.YamlFilesInterface yaml, org.bukkit.plugin.java.JavaPlugin plugin, boolean reload) {
+        java.io.File folder = plugin.getDataFolder();
+        boolean broken = yaml.problem(new java.io.File(folder, "config.yml")) != null;
+        java.io.File lastGood = new java.io.File(folder, "config.last-good.yml");
+        boolean fallback = broken && !reload && lastGood.isFile() && yaml.problem(lastGood) == null;
+        String problem = yaml.safeReload(plugin, !reload || !broken);
+        return fallback ? null : problem;
+    }
+
     public void onEnable() {
         core = CoreApi.api().orElseThrow();
         tasks = core.tasks().of(owner, "portal-visuals");
@@ -152,7 +166,8 @@ public final class PortalsPlugin {
         shown = new CoreViews(core, owner, reads, regions);
         core.admin().updates().spigot(owner, 139879);
         owner.saveDefaultConfig();
-        if (YamlCheck.readConfig(owner, false) != null) {
+        if (readConfig(core.data().yaml(), owner, false) != null) {
+            getLogger().severe("Startup requires a valid config.yml; the plugin is disabled until it is fixed.");
             getServer().getPluginManager().disablePlugin(owner);
             return;
         }
@@ -266,7 +281,7 @@ public final class PortalsPlugin {
     public void reloadSettings() {
         // a config.yml with a YAML error is left as it is and the last good settings stay (reported in the console)
         List<Boolean> listed = commands.listing();
-        if (YamlCheck.readConfig(owner, true) != null) return;
+        if (readConfig(core.data().yaml(), owner, true) != null) return;
         schedule.validateSettings();
         flags = PortalFlags.register(core, owner, lang);
         // tab completion asks the switches live; a changed switch only needs the players' command lists sent again
@@ -494,6 +509,8 @@ public final class PortalsPlugin {
     public void needs(CommandSender sender, String path) { messages.needs(sender, path); }
     /** Internal, not API. */
     public String plain(CommandSender sender, String key) { return messages.plain(sender, key); }
+    /** A duration such as \"2m 5s\" in the viewer's language. Internal, not API. */
+    public String duration(CommandSender viewer, long seconds) { return at.esoren.vystormportals.travel.internal.GateRules.time(seconds, lang, viewer); }
     /** Internal, not API. */
     public void actionBar(Player player, String key, Object... args) { messages.actionBar(player, key, args); }
     /** Internal, not API. */

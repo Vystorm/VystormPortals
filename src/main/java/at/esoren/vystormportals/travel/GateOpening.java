@@ -69,7 +69,7 @@ final class GateOpening {
         if (!runtime.energy.replace(player.getUniqueId(), credit, cost, now)) {
             double available = Math.min(rules.max(),runtime.energy.current(player.getUniqueId(),now) + credit);
             runtime.plugin.say(player, rules.perMinute() == 0 ? "gate.no-recharge" : "gate.no-energy",
-                    (long) cost, (long) available, GateRules.time(rules.secondsUntil(available,cost)));
+                    (long) cost, (long) available, runtime.plugin.duration(player, rules.secondsUntil(available,cost)));
             return false;
         }
         runtime.close(player.getUniqueId(), false);
@@ -152,7 +152,7 @@ final class GateOpening {
             try {
                 if (!runtime.energy.take(player.getUniqueId(), cost, now)) {
                     double have = runtime.energy.current(player.getUniqueId(), now);
-                    runtime.plugin.say(player, rules.perMinute() == 0 ? "gate.no-recharge" : "gate.no-energy", (long) cost, (long) Math.floor(have), GateRules.time(rules.secondsUntil(have, cost)));
+                    runtime.plugin.say(player, rules.perMinute() == 0 ? "gate.no-recharge" : "gate.no-energy", (long) cost, (long) Math.floor(have), runtime.plugin.duration(player, rules.secondsUntil(have, cost)));
                     return;
                 }
             } catch (IOException failure) { runtime.plugin.say(player, "failed"); return; }

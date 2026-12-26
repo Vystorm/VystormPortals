@@ -106,7 +106,7 @@ These are explicit temporary direct legs between accessible portals; they do not
 
 ## Installation and existing features
 
-Install Vystorm Core **0.88.0+**, then the VystormPortals release JAR in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. It also runs on Folia; there the previews through vanilla Nether, End and gateway portals are off (vanilla travel through them works as usual).
+Install Vystorm Core **0.91.0+**, then the VystormPortals release JAR in `plugins/` and restart. Java 21 bytecode is used; run the Java version required by your Minecraft server. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. It also runs on Folia; there the previews through vanilla Nether, End and gateway portals are off (vanilla travel through them works as usual).
 
 ## Area flags
 

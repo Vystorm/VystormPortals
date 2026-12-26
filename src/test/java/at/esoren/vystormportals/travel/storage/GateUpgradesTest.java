@@ -47,7 +47,7 @@ class GateUpgradesTest {
     @Test
     void switchedOffEverybodyHasTheFirstValuesAndLevelsStaySaved(@TempDir Path dir) throws Exception {
         YamlConfiguration config = new YamlConfiguration();
-        GateUpgrades upgrades = new GateUpgrades(dir.resolve("upgrades.yml"), GateUpgrades.Rules.read(config), AtomicFilesInterface.DEFAULT);
+        GateUpgrades upgrades = new GateUpgrades(dir.resolve("upgrades.yml"), GateUpgrades.Rules.read(config), AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         UUID p = UUID.randomUUID();
         upgrades.set(p, GateUpgrades.Track.BUILD, 4);
         assertEquals(20, upgrades.buildTicks(p));
@@ -64,7 +64,7 @@ class GateUpgradesTest {
     void buyingTakesThePriceOnceSavesAndStopsAtTheTop(@TempDir Path dir) {
         Path file = dir.resolve("upgrades.yml");
         GateUpgrades.Rules rules = GateUpgrades.Rules.read(new YamlConfiguration());
-        GateUpgrades upgrades = new GateUpgrades(file, rules, AtomicFilesInterface.DEFAULT);
+        GateUpgrades upgrades = new GateUpgrades(file, rules, AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         UUID p = UUID.randomUUID();
         int[] paid = {0};
         assertEquals(GateUpgrades.Outcome.TOO_FEW_LEVELS, upgrades.buy(p, GateUpgrades.Track.SIZE, 9, c -> paid[0] += c));
@@ -78,7 +78,7 @@ class GateUpgradesTest {
         assertEquals(GateUpgrades.Outcome.MAXED, upgrades.buy(p, GateUpgrades.Track.SIZE, 99, c -> paid[0] += c));
         assertEquals(60, paid[0]);
         // a restart reads the levels again; other players stay at 0
-        GateUpgrades again = new GateUpgrades(file, rules, AtomicFilesInterface.DEFAULT);
+        GateUpgrades again = new GateUpgrades(file, rules, AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(3, again.level(p, GateUpgrades.Track.SIZE));
         assertEquals(new TravelGate.Size(3, 3), again.size(p));
         assertEquals(0, again.level(UUID.randomUUID(), GateUpgrades.Track.SIZE));

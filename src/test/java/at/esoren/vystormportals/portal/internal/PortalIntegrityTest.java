@@ -69,17 +69,17 @@ class PortalIntegrityTest {
     }
 
     @Test void givenOutPortals_whenSavedAndReadAgain_thenStillOutAndDeletedOnesForgotten(@TempDir Path dir) throws Exception {
-        UnlitPortals unlit = new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT);
+        UnlitPortals unlit = new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertFalse(unlit.out("flat-1"));
         assertTrue(unlit.put("flat-1", true));
         assertFalse(unlit.put("flat-1", true), "second report changes nothing");
         unlit.put("door-1", true);
-        UnlitPortals again = new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT);
+        UnlitPortals again = new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(again.out("flat-1"));
         assertTrue(again.out("door-1"));
         again.retain(Set.of("door-1"));
-        assertFalse(new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT).out("flat-1"));
+        assertFalse(new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).out("flat-1"));
         assertTrue(again.put("door-1", false), "relit");
-        assertFalse(new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT).out("door-1"));
+        assertFalse(new UnlitPortals(dir.resolve("unlit.yml"), AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).out("door-1"));
     }
 }

@@ -135,10 +135,10 @@ public final class TravelGates {
     public TravelGates(PortalsPlugin plugin, DestinationChunks chunks, LongSupplier clock) {
         this.plugin = plugin; this.chunks = chunks; this.clock = clock;
         settings = Settings.read(plugin.getConfig());
-        upgrades = new GateUpgrades(plugin.getDataFolder().toPath().resolve("upgrades.yml"), GateUpgrades.Rules.read(plugin.getConfig()), plugin.core().data().files());
-        points = new TravelPoints(plugin.getDataFolder().toPath().resolve("travel.yml"), plugin.core().data().files());
-        energy = new PortalEnergy(plugin.getDataFolder().toPath().resolve("energy.yml"), PortalEnergy.Rules.read(plugin.getConfig()), plugin.core().data().files());
-        spawns = new SpawnPoints(plugin.getDataFolder().toPath().resolve("spawn.yml"), plugin.core().data().files());
+        upgrades = new GateUpgrades(plugin.getDataFolder().toPath().resolve("upgrades.yml"), GateUpgrades.Rules.read(plugin.getConfig()), plugin.core().data().files(), plugin.core().data().yaml());
+        points = new TravelPoints(plugin.getDataFolder().toPath().resolve("travel.yml"), plugin.core().data().files(), plugin.core().data().yaml());
+        energy = new PortalEnergy(plugin.getDataFolder().toPath().resolve("energy.yml"), PortalEnergy.Rules.read(plugin.getConfig()), plugin.core().data().files(), plugin.core().data().yaml());
+        spawns = new SpawnPoints(plugin.getDataFolder().toPath().resolve("spawn.yml"), plugin.core().data().files(), plugin.core().data().yaml());
         random.reload();
     }
 
@@ -298,6 +298,7 @@ public final class TravelGates {
         }
         if (now % 200 == 0) {
             cooldown.entrySet().removeIf(e -> e.getValue() <= now); blocked.entrySet().removeIf(e -> e.getValue() <= now);
+            random.prune(now);
             seenAt.entrySet().removeIf(e -> e.getValue() < now - 200);
             if (gates.isEmpty()) inside.clear();
         }

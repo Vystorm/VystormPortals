@@ -28,6 +28,8 @@ class BrokenFilesTest {
     static final String BROKEN = "styles:\n  gate:\n    particle: flame\n broken here\nother: 1\n";
 
     @TempDir Path folder;
+    /** Core's YAML part (0.91.0): strict reads, config.last-good.yml and copies of broken data files. */
+    final Vystorm.vystorm_core.config.YamlFilesInterface yaml = spy(new Vystorm.vystorm_core.config.YamlFilesInterface() {});
     final List<LogRecord> logged = new ArrayList<>();
 
     Logger logger() {
@@ -53,6 +55,9 @@ class BrokenFilesTest {
         doReturn(lastGood).when(plugin).getConfig();
         doNothing().when(plugin.owner).reloadConfig();
         doNothing().when(plugin.owner).saveConfig();
+        var hub = PortalsPlugin.class.getDeclaredField("core");
+        hub.setAccessible(true);
+        hub.set(plugin, TestCore.api());
         plugin.reloadSettings();
         verify(plugin.owner, never()).reloadConfig();
         verify(plugin.owner, never()).saveConfig();
@@ -62,7 +67,7 @@ class BrokenFilesTest {
         assertTrue(severe.getFirst().getMessage().contains("line 4, column"), severe.getFirst().getMessage());
         // at start the same check runs; Bukkit then serves the jar defaults and nothing is written
         logged.clear();
-        assertNotNull(YamlCheck.readConfig(plugin.owner, false));
+        assertNotNull(PortalsPlugin.readConfig(yaml, plugin.owner, false));
         assertArrayEquals(before, Files.readAllBytes(file));
     }
 
@@ -70,7 +75,7 @@ class BrokenFilesTest {
         Path file = folder.resolve("styles.yml");
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
         byte[] before = Files.readAllBytes(file);
-        PortalStyles styles = new PortalStyles(file, AtomicFilesInterface.DEFAULT);
+        PortalStyles styles = new PortalStyles(file, AtomicFilesInterface.DEFAULT, yaml);
         assertArrayEquals(before, Files.readAllBytes(file), "loading alone changes nothing");
         styles.set("gate", new PortalStyles.Style("flame", null, null));
         assertArrayEquals(before, Files.readAllBytes(copy("styles.yml")), "the broken file is kept as styles.yml.broken-<time>");
@@ -78,17 +83,12 @@ class BrokenFilesTest {
 
     @Test void givenEveryBrokenDataFile_whenLoaded_thenEachIsCopiedAsideBeforeItCanBeWritten() throws Exception {
         for (String name : List.of("hours.yml", "travel.yml", "energy.yml")) Files.writeString(folder.resolve(name), BROKEN, StandardCharsets.UTF_8);
-        new PortalHours(folder.resolve("hours.yml"), AtomicFilesInterface.DEFAULT);
-        new TravelPoints(folder.resolve("travel.yml"), AtomicFilesInterface.DEFAULT);
-        new PortalEnergy(folder.resolve("energy.yml"), mock(PortalEnergy.Rules.class), AtomicFilesInterface.DEFAULT);
+        new PortalHours(folder.resolve("hours.yml"), AtomicFilesInterface.DEFAULT, yaml);
+        new TravelPoints(folder.resolve("travel.yml"), AtomicFilesInterface.DEFAULT, yaml);
+        new PortalEnergy(folder.resolve("energy.yml"), mock(PortalEnergy.Rules.class), AtomicFilesInterface.DEFAULT, yaml);
         for (String name : List.of("hours.yml", "travel.yml", "energy.yml"))
             assertEquals(BROKEN, Files.readString(copy(name), StandardCharsets.UTF_8), name);
-    }
-
-    @Test void givenBrokenYaml_whenDescribed_thenLineColumnAndProblemAreNamed() throws Exception {
-        Path file = folder.resolve("x.yml");
-        Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
-        assertTrue(YamlCheck.problem(file.toFile()).matches("line 4, column \\d+: .+"), YamlCheck.problem(file.toFile()));
+        verify(yaml, times(3)).loadData(any(java.io.File.class), any(Logger.class));
     }
 
     @Test void restartUsesValidatedSettingsAndKeepsBrokenInput() throws Exception {
@@ -99,11 +99,12 @@ class BrokenFilesTest {
         when(plugin.getLogger()).thenReturn(logger());
         var settings = new YamlConfiguration();
         when(plugin.getConfig()).thenReturn(settings);
-        assertNull(YamlCheck.readConfig(plugin, false));
+        assertNull(PortalsPlugin.readConfig(yaml, plugin, false));
         Files.writeString(config, BROKEN);
-        assertNull(YamlCheck.readConfig(plugin, false));
+        assertNull(PortalsPlugin.readConfig(yaml, plugin, false));
         assertEquals(false, settings.get("menu.enabled"));
         assertEquals(BROKEN, Files.readString(config));
+        verify(yaml, times(2)).safeReload(plugin, true);
     }
 
     private Path copy(String name) throws Exception {

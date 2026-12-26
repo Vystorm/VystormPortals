@@ -136,7 +136,7 @@ final class GateDestinations {
         if (!runtime.settings.enabled()) { runtime.plugin.needs(player, PortalSwitches.TRAVEL_GATES); return; }
         double value = runtime.energy.current(player.getUniqueId(), runtime.clock.getAsLong());
         long full = rules.secondsUntil(value, rules.max());
-        runtime.plugin.say(player, "gate.energy", (long) Math.floor(value), (long) rules.max(), GateRules.time(full));
+        runtime.plugin.say(player, "gate.energy", (long) Math.floor(value), (long) rules.max(), runtime.plugin.duration(player, full));
     }
 
     List<String> homeNames(Player player) { return List.copyOf(runtime.points.homes(player.getUniqueId()).keySet()); }

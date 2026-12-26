@@ -2,14 +2,33 @@ package at.esoren.vystormportals.travel.internal;
 
 import at.esoren.vystormportals.travel.storage.TravelPoints;
 
+import Vystorm.vystorm_core.lang.Lang;
+import org.bukkit.command.CommandSender;
+
 /** Selects join destinations and calculates travel durations. Any thread. Internal, not API. */
 public final class GateRules {
     private GateRules() {}
 
-    /** Internal, not API. */
+    /** English short form ("1m 5s", "59s", "-" when negative); the fallback without a language bundle. Internal, not API. */
     public static String time(long seconds) {
         if (seconds < 0) return "-";
         return seconds >= 60 ? (seconds / 60) + "m " + (seconds % 60) + "s" : seconds + "s";
+    }
+
+    /**
+     * The same duration in the viewer's language (duration.minutes / duration.seconds); a viewer that is not a command
+     * sender (an offline player in a placeholder) gets the server language. Without a bundle the English short form.
+     * Internal, not API. */
+    public static String time(long seconds, Lang lang, Object viewer) {
+        if (lang == null) return time(seconds);
+        if (seconds < 0) return "-";
+        if (viewer instanceof CommandSender sender) return seconds >= 60
+                ? lang.plain(sender, "duration.minutes", "minutes", seconds / 60, "seconds", seconds % 60)
+                : lang.plain(sender, "duration.seconds", "seconds", seconds);
+        String language = lang.languageFor(null);
+        return seconds >= 60
+                ? lang.plain(language, "duration.minutes", "minutes", seconds / 60, "seconds", seconds % 60)
+                : lang.plain(language, "duration.seconds", "seconds", seconds);
     }
 
     /**

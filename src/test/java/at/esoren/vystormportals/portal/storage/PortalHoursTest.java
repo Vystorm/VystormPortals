@@ -44,7 +44,7 @@ class PortalHoursTest {
         Path file = folder.resolve("hours.yml");
         PortalHours.Schedule s = new PortalHours.Schedule(0b1100000, 9 * 60 + 15, 21 * 60);
         PortalHours.write(Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, file, Map.of("hub", s));
-        assertEquals(Map.of("hub", s), PortalHours.load(file));
+        assertEquals(Map.of("hub", s), PortalHours.load(file, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT));
         assertEquals("4 h 05 min", PortalHours.duration(Duration.ofMinutes(245)));
         assertEquals(555, PortalHours.parseClock("09:15", 0));
         assertEquals(7, PortalHours.parseClock("25:00", 7));

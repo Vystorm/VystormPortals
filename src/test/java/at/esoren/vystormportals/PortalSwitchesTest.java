@@ -225,6 +225,7 @@ class PortalSwitchesTest {
         var core = mock(Vystorm.vystorm_core.API.class, RETURNS_DEEP_STUBS);
         var commands = mock(Vystorm.vystorm_core._uiMethods.commands.CommandInterface.class);
         when(core.command()).thenReturn(commands);
+        when(core.data().yaml()).thenReturn(new Vystorm.vystorm_core.config.YamlFilesInterface() {});
         set(plugin, "core", core);
         doNothing().when(plugin.owner).reloadConfig();
         Server server = mock(Server.class);

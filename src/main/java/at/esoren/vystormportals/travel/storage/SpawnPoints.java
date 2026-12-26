@@ -1,6 +1,5 @@
 package at.esoren.vystormportals.travel.storage;
 
-import at.esoren.vystormportals.portal.storage.YamlCheck;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -41,12 +40,12 @@ public final class SpawnPoints {
     private final Map<Kind, Map<UUID, TravelPoints.Point>> worlds = new EnumMap<>(Kind.class);
 
     /** Internal, not API. */
-    public SpawnPoints(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files) {
+    public SpawnPoints(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         this.file = file;
         this.files = files;
         for (Kind k : Kind.values()) worlds.put(k, new HashMap<>());
         if (file == null || !Files.isRegularFile(file)) return;
-        YamlConfiguration yaml = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("VystormPortals"));
+        YamlConfiguration yaml = yamlFiles.loadData(file.toFile(), java.util.logging.Logger.getLogger("VystormPortals"));
         for (Kind k : Kind.values()) {
             TravelPoints.read(yaml.getConfigurationSection(k.serverKey)).ifPresent(p -> server.put(k, p));
             ConfigurationSection w = yaml.getConfigurationSection(k.worldsKey);

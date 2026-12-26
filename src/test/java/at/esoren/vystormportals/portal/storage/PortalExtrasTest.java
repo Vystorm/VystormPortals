@@ -21,7 +21,7 @@ class PortalExtrasTest {
         AtomicFilesInterface files = mock(AtomicFilesInterface.class);
         doAnswer(call -> { Files.writeString((Path) call.getArgument(0), ((YamlConfiguration) call.getArgument(1)).saveToString()); return null; })
                 .when(files).write(any(Path.class), any(YamlConfiguration.class));
-        return new PortalExtras(dir.resolve("portal-extras.yml"), files, random);
+        return new PortalExtras(dir.resolve("portal-extras.yml"), files, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, random);
     }
 
     @Test void withoutMoreDestinationsThePortalLeadsToItsLink(@TempDir Path dir) throws Exception {

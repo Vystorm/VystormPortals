@@ -1,6 +1,5 @@
 package at.esoren.vystormportals.travel.storage;
 
-import at.esoren.vystormportals.portal.storage.YamlCheck;
 
 import Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFiles;
 import java.io.IOException;
@@ -24,11 +23,11 @@ public final class TravelPoints {
 
     private final Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files;
     /** @param files Core's file part, {@code api.data().files()} Internal, not API. */
-    public TravelPoints(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files) {
+    public TravelPoints(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         this.files = files;
         this.file = file;
         if (!Files.isRegularFile(file)) return;
-        YamlConfiguration yaml = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("VystormPortals"));
+        YamlConfiguration yaml = yamlFiles.loadData(file.toFile(), java.util.logging.Logger.getLogger("VystormPortals"));
         ConfigurationSection h = yaml.getConfigurationSection("homes");
         if (h != null) for (String owner : h.getKeys(false)) {
             try {

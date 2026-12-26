@@ -53,8 +53,8 @@ class PortalPanelsTest {
         when(target.getName()).thenReturn("Alex");
         when(target.isOnline()).thenReturn(true);
         when(server.getPlayer(targetId)).thenReturn(target);
-        when(plugin.styles()).thenReturn(new PortalStyles(dir.resolve("styles.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT));
-        when(plugin.hours()).thenReturn(new PortalHours(dir.resolve("hours.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT));
+        when(plugin.styles()).thenReturn(new PortalStyles(dir.resolve("styles.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT));
+        when(plugin.hours()).thenReturn(new PortalHours(dir.resolve("hours.yml"), Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT));
         portals.get().put("market", PortalPanelTest.portal("market", owner));
         panels = new PortalPanels(plugin, PortalPanelTest.lang(), chest);
     }

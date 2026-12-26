@@ -59,10 +59,10 @@ public final class PortalStyles {
 
     private final Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files;
     /** @param files Core's file part, {@code api.data().files()} Internal, not API. */
-    public PortalStyles(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files) {
+    public PortalStyles(Path file, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface files, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         this.files = files;
         this.file = file;
-        styles.putAll(load(file));
+        styles.putAll(load(file, yamlFiles));
     }
 
     /** Internal, not API. */
@@ -79,10 +79,10 @@ public final class PortalStyles {
         if (styles.keySet().retainAll(portals)) try { write(files, file, styles); } catch (IOException ignored) { /* retried on the next change */ }
     }
 
-    static Map<String, Style> load(Path file) {
+    static Map<String, Style> load(Path file, Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles) {
         Map<String, Style> out = new TreeMap<>();
         if (file == null || !Files.exists(file)) return out;
-        YamlConfiguration yaml = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("VystormPortals"));
+        YamlConfiguration yaml = yamlFiles.loadData(file.toFile(), java.util.logging.Logger.getLogger("VystormPortals"));
         ConfigurationSection all = yaml.getConfigurationSection("styles");
         if (all != null) for (String id : all.getKeys(false)) {
             ConfigurationSection s = all.getConfigurationSection(id);
