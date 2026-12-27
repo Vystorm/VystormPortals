@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class TravelMenuTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el", "it", "pt_br", "ru", "zh_cn");
     @TempDir Path dir;
 
     private static TravelMenu.View view(boolean homesOn, boolean warpsOn, boolean manage, List<TravelMenu.Entry> warps) {

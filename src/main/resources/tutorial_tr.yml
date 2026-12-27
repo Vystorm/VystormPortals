@@ -1,0 +1,15 @@
+title: 'Portallar'
+pages:
+  - title: 'Portal kur'
+    gif: "tutorial/build.gif"
+    text: |
+      Portalın olacağı yerde dur ve /vportal (veya /portal) ile oluştur. İki portalını bağla; öbür tarafı içlerinden görürsün.
+  - title: 'Erişim ve güven'
+    gif: "tutorial/access.gif"
+    text: |
+      Portalı herkese aç ya da özel tut ve tek tek oyunculara güven. Nether ve End portalları da öbür tarafı gösterir.
+      Tüm komutları görmek için /vportal help yaz.
+  - title: 'Ev ve warp geçitleri'
+    gif: "tutorial/gates.gif"
+    text: |
+      /sethome ile bir ev belirle ve /home ile orada bir geçit aç. Önündeki duvarda (veya açık alanda) kapı boyutunda bir portal oluşur ve hedefi gösterir – 10 saniye içinde içine gir. /warp NAME, arkadaşların takip edebileceği bir sunucu warpına geçit açar. Portal enerjisi açıkken uzun yolculuklar daha fazla enerji harcar ve enerji zamanla dolar (/vportal energy).

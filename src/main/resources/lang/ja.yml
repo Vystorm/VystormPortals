@@ -1,0 +1,947 @@
+area-flag:
+  portals-use: "ポータル移動"
+  portals-use-desc: "このフラグを拒否すると、このエリアで手動ポータルを使った移動ができなくなります。"
+  portals-create: "ポータルの作成と連結"
+  portals-create-desc: "このフラグを拒否すると、このエリアでポータルの作成や連結ができなくなります。"
+  entity-travel: "エンティティの移動"
+  entity-travel-desc: "このフラグを拒否すると、このエリアでアイテム、モブ、飛び道具、乗り物がポータルを通れなくなります。"
+  travel-gates: "移動ゲート"
+  travel-gates-desc: "このフラグを拒否すると、このエリアで移動ゲートによるテレポートができなくなります。"
+  teleport-commands: "テレポートコマンド"
+  teleport-commands-desc: "このフラグを拒否すると、このエリアで /home、/warp、/spawn を使えなくなります。"
+
+errors:
+  unknown-portal: "不明なポータル: {0} <gray>/vportal list を確認してください。"
+  not-owner: "このポータルはあなたのものではありません。"
+  name-exists: "その名前は既に使われています。"
+  dimensions: "幅と高さは2〜8にしてください。"
+  aperture: "ポータルの開口部は空いていて読み込まれている必要があります。"
+  not-linked: "ポータル {0} は連結されていません。"
+  self-link: "ポータルは自分自身に連結できません。"
+  invalid-name: "ポータル名は小文字、数字、アンダースコア、ハイフンの1〜40文字にしてください。"
+  same-name: "ポータル {0} は既にその名前です。"
+  owner-access: "所有者は常に {0} を使えます。"
+  already-trusted: "このプレイヤーは既に {0} で信頼されています。"
+  trust-limit: "1つのポータルで信頼できるのは最大 {0} 人です。"
+  not-trusted: "このプレイヤーは {0} で信頼されていません。"
+  unknown-player: "不明なプレイヤー: {0} <gray>綴りを確認してください。このサーバーに参加したことがある必要があります。"
+  whole-number: "{0} ではなく整数を入力してください。"
+  warmup: "待機時間は0〜200ティックにしてください。"
+  portal-limit: "ポータルは最大256個までです。"
+  door-none: "ドアを見てください（5ブロック以内）。"
+  door-taken: "そのドアは既にポータル {0} です。"
+  flat-taken: "その穴は既にポータル {0} です。"
+  protected: "ここでは建築できません。"
+area-blocked: "エリアルール {0} によりここからは出発できません。"
+warmup-moved: "待機をキャンセルしました。もう一度ポータルに入り、動かずにいてください。"
+view-busy: "ポータルのプレビューが混雑中です。順番待ちです。"
+view-hint: "このブロックはポータルの映像です。映像の外に出ると本物のブロックに触れられます。"
+trip-stop-hours: "停留所 {0} は閉まっています。開放時間を確認してください。"
+trip-stop-world: "移動する前に停留所 {0} のワールドを読み込んでください。"
+trip-stop-frame: "停留所 {0} のドアか枠を確認してください。"
+trip-stop-unavailable: "停留所 {0} とそのアクセス権を確認してください。"
+trip-paused: "{0} で一時停止中。ここに戻って /vportal trip resume を実行してください。"
+trip-repeat: "停留所 {0} が2回登場しています。"
+trip-limit: "旅の上限に達しました（{0}）。"
+trip-name: "旅の名前は a〜z の英字、数字、アンダースコア、ハイフンで1〜24文字にしてください。"
+trip-list: "<yellow>あなたの旅程: {0}"
+trip-saved: "<yellow>旅程 {0} を保存しました。"
+trip-deleted: "<yellow>旅程 {0} を削除しました。"
+trip-missing: "<yellow>その名前の個人旅程はありません。"
+trip-unavailable: "<yellow>ポータルが変更・一時停止された、または使えなくなりました。旅を中止しました。"
+trip-preview: "<yellow>{0} → {1}"
+trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}); 待機 {6}秒"
+trip-confirm: "<yellow>最初のポータルの近くで30秒以内に /vportal trip confirm を使ってください。離れるか /vportal trip cancel で取り消せます。"
+trip-expired: "<yellow>プレビューが期限切れです。/vportal trip start NAME でもう一度確認してください。"
+trip-busy: "<yellow>既に旅の最中か、サーバーの旅の上限に達しています。"
+trip-origin: "<yellow>{0} から4ブロック以内に、同乗者や乗り物なしで立ってください。"
+trip-started: "<yellow>旅 {0} を開始しました。停留所の間は動かないでください。"
+trip-cancelled: "<yellow>旅をキャンセルしました。今の場所に留まります。"
+trip-timeout: "<yellow>旅がタイムアウトしました。これ以上テレポートしません。"
+trip-unsafe: "<yellow>次の出口は安全ではありません。今の場所で旅を中止しました。"
+trip-arrived: "<yellow>{0} に到着 ({1}/{2})。→ {3}秒"
+trip-complete: "<yellow>旅 {0} が完了しました。({1})"
+trip-usage: "<yellow>/vportal trip save 名前 A B [C...] | list | show 名前 | start 名前 | confirm | cancel | delete 名前"
+nearby-title: "<gold>256ブロック以内の利用可能なポータル（近い順に10件）:"
+nearby-empty: "<gray>256ブロック以内に利用可能なポータルはありません。"
+nearby-entry: "<gray>{0}: {1} ブロック → {2}"
+route-unavailable: "ポータル {0} には利用できる接続がありません。"
+route-paused: "<gold>このルートはメンテナンスのため一時停止中です。"
+status-paused: "<gold>ポータル {0} は一時停止中です。"
+status-open: "<green>ポータル {0} は開いています（反対側も開いている必要があります）。"
+denied: "<red>権限がありません。"
+player-only: "<red>このコマンドはゲーム内で実行してください。"
+list: "<gray>ポータル: <white>{0}"
+created: "<green>ポータル {0} を作成しました。/vportal link NAME TARGET で連結してください。"
+linked: "<green>{0} と {1} を双方向に連結しました。"
+deleted: "<green>ポータル {0} を削除しました。"
+updated: "<green>ポータル {0} を更新しました。"
+invalid: "<red>無効な入力: {0} <gray>Tabキーで有効な値を表示できます。"
+failed: "<red>保存に失敗しました。以前の状態は保持されています。サーバーログを確認してください。"
+warming: "<gold>{0}秒後にポータルが開きます。離れるとキャンセルされます。"
+unavailable: "<red>行き先のワールドが読み込まれていません。"
+unsafe: "<red>出口が読み込まれていないか、立つのに安全ではありません。"
+cancelled: "<red>別のプラグインがテレポートをキャンセルしました。"
+usage: "<gray>/vportal menu | create NAME [WIDTH HEIGHT] | link NAME TARGET | unlink NAME | delete NAME | access NAME public/private | warmup NAME TICKS | trust NAME [PLAYER] | untrust NAME PLAYER | rename NAME NEW_NAME | info NAME | list | pause PORTAL | resume PORTAL"
+unlinked: "<green>ポータル {0} の連結を解除しました。"
+renamed: "<green>ポータル {0} の名前が {1} になりました。"
+info: "<gray>ポータル <white>{0}</white> {1} の {2}、サイズ {3}、アクセス {4}、待機 {5} ティック、連結先 <white>{6}</white>、所有者 {7}"
+menu-disabled: "<red>このサーバーではポータルメニューがオフです。"
+trust-disabled: "<red>このサーバーでは信頼プレイヤーがオフです。"
+trusted: "<green>{1} は非公開でもポータル {0} を使えるようになりました。"
+untrusted: "<green>{1} はポータル {0} を使えなくなりました。"
+trusted-list: "<gray>{0} で信頼: <white>{1}"
+trusted-notify: "<aqua>{0} があなたにポータル {1} へのアクセスを与えました。"
+untrusted-notify: "<gray>{0} がポータル {1} へのあなたのアクセスを取り消しました。"
+flat-created: "<green>平面ポータル {0} を作成しました（{1}）。/vportal link NAME TARGET で連結してください。"
+flat-lit: "<light_purple>平面ポータル {0} が点火しました。<gray>10分以内に2つ目の平面枠に点火すると連結されます。/vportal link {0} TARGET でも連結できます。"
+flat-linked: "<light_purple>平面ポータル {0} が点火し、{1} と連結しました。"
+flat-limit: "<red>平面ポータルは既に {0} 個あります。/vportal delete NAME で1つ削除してください。"
+door-created: "<green>ドアポータル {0} を作成しました。<gray>10分以内に /vportal door で2つ目のドアを指定すると連結されます。/vportal link {0} TARGET でも連結できます。"
+door-linked: "<green>ドアポータル {0} を作成し、{1} と連結しました。<gray>ドアを開けて通り抜けてください。"
+menu:
+  style: "✦ スタイル"
+  style-lore: "このポータルの枠パーティクル、音、到着エフェクト"
+  paused: "一時停止中"
+  open: "開放中"
+  pause: "<gold>ポータルを一時停止"
+  resume: "<green>ポータルを再開"
+  pause-lore:
+    - "<gray>双方向の移動と映像を止めます。"
+    - "<gray>連結とアクセスリストは残ります。クリックで切り替え。"
+  entry: "ポータル"
+  entry-desc: "あなたのポータルと使えるすべてのポータル"
+  title: "ポータル ({page}/{pages})"
+  detail-title: "ポータル {name}"
+  link-title: "連結先を選択 ({page}/{pages})"
+  portal: "<aqua>{name}"
+  portal-lore:
+    - "<gray>状態: <white>{status}"
+    - "<gray>ワールド: <white>{world}</white> 座標 <white>{position}"
+    - "<gray>サイズ {size}、{access}、待機 {warmup} ティック"
+    - "<gray>連結先: <white>{target}"
+    - "<gray>所有者: <white>{owner}"
+    - "<yellow>クリックで詳細"
+  detail-lore:
+    - "<gray>状態: <white>{status}"
+    - "<gray>ワールド: <white>{world}</white> 座標 <white>{position}"
+    - "<gray>サイズ {size}、{access}、待機 {warmup} ティック"
+    - "<gray>連結先: <white>{target}"
+    - "<gray>所有者: <white>{owner}"
+  link-target-lore:
+    - "<gray>状態: <white>{status}"
+    - "<gray>ワールド: <white>{world}</white> 座標 <white>{position}"
+    - "<gray>現在の連結先: <white>{target}"
+    - "<yellow>クリックで双方向に連結"
+  public: "公開"
+  private: "非公開"
+  previous: "<yellow>前のページ"
+  next: "<yellow>次のページ"
+  close: "<red>閉じる"
+  back: "<yellow>戻る"
+  empty: "<gray>ポータルがありません"
+  empty-lore:
+    - "<gray>使えるポータルはまだありません。"
+  create: "<green>ここにポータルを作成"
+  create-lore:
+    - "<gray>立っている場所に視線方向の3x3ポータルを作ります。"
+    - "<yellow>クリックして名前を入力"
+  door: "ドアを連結"
+  door-hint: "先にドアを見てください。次に指定したドアと連結されます"
+  door-item: "<yellow>見ているドアを連結"
+  door-lore:
+    - "<gray>10分以内に次に指定したドアと"
+    - "<gray>連結されます"
+  create-title: "新しいポータル"
+  create-question: "新しいポータルの名前（英数字、- と _）:"
+  create-fallback: "<gray>/vportal create NAME [WIDTH HEIGHT] でポータルを作成します。"
+  access-public: "<green>アクセス: 公開"
+  access-private: "<gray>アクセス: 非公開"
+  access-lore:
+    - "<gray>公開ポータルは権限があれば誰でも使え、"
+    - "<gray>アイテムやモブも通れます。"
+    - "<yellow>クリックで切り替え"
+  link: "<aqua>連結"
+  link-lore:
+    - "<gray>現在の連結先: <white>{target}"
+    - "<yellow>クリックで相手のポータルを選択"
+  unlink: "<gold>連結解除"
+  unlink-lore:
+    - "<gray><white>{target}</white> との連結を解除します。"
+    - "<gray>両方のポータルは残ります。"
+  warmup: "<yellow>待機: {ticks} ティック ({seconds} 秒)"
+  warmup-lore:
+    - "<gray>左クリック +10、右クリック -10"
+    - "<gray>Shift: +50 / -50（0〜200ティック）"
+  delete: "<red>ポータルを削除"
+  delete-lore:
+    - "<gray>ポータルと連結を削除します。"
+    - "<red>Shiftクリックで削除を確認"
+  delete-hint: "<red>Shiftクリックで {name} の削除を確認します。"
+  locate: "<aqua>場所を表示"
+  locate-lore:
+    - "<gray>ポータルの輪郭を表示し、"
+    - "<gray>距離を教えます。"
+  locate-near: "<aqua>{name}</aqua> <gray>は <white>{position}</white>、{distance} ブロック先です。輪郭を探してください。"
+  locate-far: "<aqua>{name}</aqua> <gray>はワールド <white>{world}</white> の <white>{position}</white> にあります。"
+trust-menu:
+  entry: "<aqua>{player} のポータルアクセス"
+  entry-lore:
+    - "<gray>{player} はあなたの {total} 個中 {count} 個のポータルを使えます。"
+    - "<yellow>クリックで選択"
+  title: "ポータルアクセス: {player}"
+  trusted: "<green>{name}"
+  trusted-lore:
+    - "<gray>{player} はこのポータルを使えます（{access}）。"
+    - "<yellow>クリックでアクセスを取り消し"
+  not-trusted: "<gray>{name}"
+  not-trusted-lore:
+    - "<gray>非公開のため {player} は使えません（{access}）。"
+    - "<yellow>クリックでアクセスを付与"
+
+# /vportal は Vystorm Core 経由: 説明、ヘルプ、タブ補完はプレイヤーごと。commands.vportal の "aliases" は
+# 追加のルートコマンド（サーバー全体。管理者が言語を選択: Core設定 commands.localized-aliases）。サブコマンドの "name"
+# と "aliases" はどの言語でも受け付けられ、英語は常に使えます。
+commands:
+  vportal:
+    description: "/vportal または /vportals でポータルを開きます。チャットの一覧は /vportal list。"
+    aliases: []
+    values:
+      public: "公開"
+      private: "非公開"
+    sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "ポータルの追加の行き先と入場コマンド（コンソール、管理者）"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
+      list:
+        name: list
+        aliases: []
+        description: "使えるポータルとその行き先"
+      trip:
+        name: trip
+        aliases: []
+        description: "複数ポータルの旅程を保存・プレビュー・実行"
+        args:
+          action: "ACTION"
+      nearby:
+        name: nearby
+        aliases: []
+        description: "ワールド内で最寄りの利用可能なポータルを探す"
+      menu:
+        name: menu
+        aliases: []
+        description: "ポータルメニューを開く"
+      info:
+        name: info
+        aliases: []
+        description: "ポータルの位置、サイズ、アクセス、待機、行き先、所有者"
+        args:
+          name: PORTAL
+      create:
+        name: create
+        aliases: []
+        description: "立っている場所にあなたの方を向くポータルを作成（2〜8ブロック、標準3x3）"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+      link:
+        name: link
+        aliases: []
+        description: "自分の2つのポータルを双方向に連結"
+        args:
+          name: PORTAL
+          target: TARGET
+      unlink:
+        name: unlink
+        aliases: []
+        description: "ポータルの連結を解除"
+        args:
+          name: PORTAL
+      delete:
+        name: delete
+        aliases: []
+        description: "ポータルを削除"
+        args:
+          name: PORTAL
+      access:
+        name: access
+        aliases: []
+        description: "ポータルを全員に開放、または自分と信頼プレイヤーのみにする"
+        args:
+          name: PORTAL
+      warmup:
+        name: warmup
+        aliases: []
+        description: "移動前にプレイヤーがポータル内で待つティック数"
+        args:
+          name: PORTAL
+          ticks: TICKS
+      trust:
+        name: trust
+        aliases: []
+        description: "プレイヤーに非公開ポータルの使用を許可。プレイヤー指定なしで一覧表示"
+        args:
+          name: PORTAL
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "プレイヤーの非公開ポータルへのアクセスを取り消す"
+        args:
+          name: PORTAL
+          player: PLAYER
+      rename:
+        name: rename
+        aliases: []
+        description: "ポータルの名前を変更（連結は維持）"
+        args:
+          name: PORTAL
+          newname: NEW_NAME
+
+      pause:
+        name: pause
+        aliases: []
+        description: "連結を残したままメンテナンスのためポータルを一時停止"
+        args:
+          name: PORTAL
+
+      resume:
+        name: resume
+        aliases: []
+        description: "一時停止したポータルを再開"
+        args:
+          name: PORTAL
+
+      home:
+        name: home
+        aliases: []
+        description: "自分のホームへのゲートを開く"
+        args:
+          home: "HOME"
+
+      sethome:
+        name: sethome
+        aliases: []
+        description: "立っている場所にホームを設定"
+        args:
+          home: "HOME"
+
+      delhome:
+        name: delhome
+        aliases: []
+        description: "ホームを削除"
+        args:
+          home: "HOME"
+
+      homes:
+        name: homes
+        aliases: []
+        description: "ホームとワープのメニューを開く（またはホーム一覧）"
+
+      warp:
+        name: warp
+        aliases: []
+        description: "ワープへのゲートを開く"
+        args:
+          warp: "WARP"
+
+      setwarp:
+        name: setwarp
+        aliases: []
+        description: "立っている場所にワープを設定（管理者）"
+        args:
+          warp: "WARP"
+
+      delwarp:
+        name: delwarp
+        aliases: []
+        description: "ワープを削除（管理者）"
+        args:
+          warp: "WARP"
+
+      warps:
+        name: warps
+        aliases: []
+        description: "ホームとワープのメニューを開く（またはワープ一覧）"
+
+      energy:
+        name: energy
+        aliases: []
+        description: "ポータルエネルギーを表示"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "ゲート強化: 表示、またはサイズ・建設時間・開放時間の次のレベルを購入"
+        args:
+          track: "TRACK"
+      import:
+        name: import
+        aliases: []
+        description: "HuskHomes からホームとワープをコピー（管理者）"
+        args:
+          source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "スポーンへのゲートを開く"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "立っている場所にスポーンを設定（管理者）"
+        args:
+          point: "first"
+          action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "ランダムな安全な場所へのゲートを開く"
+        args:
+          class: "CLASS"
+      door:
+        name: door
+        aliases: []
+        description: "見ているドアをポータルにする。次に指定したドアと連結されます"
+        args:
+          name: NAME
+  home:
+    description: "自分のホームへのゲートを開く"
+    aliases: []
+    args:
+      home: "HOME"
+  sethome:
+    description: "立っている場所にホームを設定"
+    aliases: []
+    args:
+      home: "HOME"
+  delhome:
+    description: "ホームを削除"
+    aliases: []
+    args:
+      home: "HOME"
+  homes:
+    description: "ホームとワープのメニューを開く（またはホーム一覧）"
+    aliases: []
+  warp:
+    description: "ワープへのゲートを開く"
+    aliases: []
+    args:
+      warp: "WARP"
+  setwarp:
+    description: "立っている場所にワープを設定（管理者）"
+    aliases: []
+    args:
+      warp: "WARP"
+  delwarp:
+    description: "ワープを削除（管理者）"
+    aliases: []
+    args:
+      warp: "WARP"
+  warps:
+    description: "ホームとワープのメニューを開く（またはワープ一覧）"
+    aliases: []
+  spawn:
+    description: "スポーンへのゲートを開く"
+    aliases: []
+  setspawn:
+    description: "立っている場所にスポーンを設定（管理者）"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
+  rtp:
+    description: "ランダムな安全な場所へのゲートを開く"
+    aliases: []
+    args:
+      class: "CLASS"
+style:
+  title: "スタイル: {name}"
+  particle: "枠のパーティクル: {value}"
+  sound: "環境音: {value}"
+  arrival: "到着エフェクト: {value}"
+  cycle-lore: "左クリック: 次へ · 右クリック: 前へ"
+  preview: "プレビュー"
+  preview-lore: "スタイルを自分だけに表示します"
+  preview-far: "プレビューするにはポータルのワールドに立ってください。"
+  save-failed: "スタイルを保存できませんでした。"
+  choice:
+    none: "なし"
+    end_rod: "白い火花"
+    portal: "ポータルの霧"
+    enchant: "ルーン"
+    soul_fire_flame: "魂の炎"
+    glow: "輝き"
+    cherry_leaves: "桜の花びら"
+    snowflake: "雪の結晶"
+    flame: "炎"
+    dragon_breath: "ドラゴンブレス"
+    happy_villager: "緑の星"
+    beacon: "ビーコンの響き"
+    amethyst: "アメジストの音色"
+    conduit: "コンジットの脈動"
+    bell: "鐘の反響"
+    flash: "閃光"
+    swirl: "渦"
+    sparkle: "きらめき"
+
+hours:
+  menu: "開放時間"
+  menu-lore: "{hours}"
+  title: "開放時間: {name}"
+  always: "常時開放"
+  no-days: "日なし"
+  day-on: "{day}: 開放"
+  day-off: "{day}: 閉鎖"
+  day-lore: "クリックでこの曜日を切り替え"
+  open: "{time} に開放"
+  close: "{time} に閉鎖"
+  time-lore: "左 +1時間 · 右 −1時間 · Shift ±15分"
+  timed: "時間指定: {hours}"
+  always-item: "常時開放"
+  toggle-lore: "クリックで常時開放と開放時間を切り替え"
+  save-failed: "<red>開放時間を保存できませんでした。"
+  closed: "<gold>🕒 {name} は現在閉まっています。{time} 後に開きます。"
+  bar-open: "<green>🕒 {name} は開放中 · {time} 後に閉まります"
+  bar-closed: "<gold>🕒 {name} は閉鎖中 · {time} 後に開きます"
+  bar-paused: "{name} は一時停止中です。"
+  bar-always: "<green>🕒 {name} は開放中"
+  bar-never: "<gray>🕒 {name} には開放日がありません"
+  day:
+    "1": "月"
+    "2": "火"
+    "3": "水"
+    "4": "木"
+    "5": "金"
+    "6": "土"
+    "7": "日"
+
+panel:
+  page: "{page} / {pages} ページ"
+  nearby: "近く"
+  nearby-desc: "このワールドで使える最寄りのポータルを距離つきで表示します"
+  create: "新しいポータル"
+  create-desc: "立っている場所に視線方向の3x3ポータルを作ります。名前は次に入力"
+  tab-edit: "管理"
+  tab-hours: "時間"
+  hours-open: "開放"
+  hours-close: "閉鎖"
+  setting:
+    title: "設定"
+    public: "公開アクセス"
+    public-desc: "権限があれば誰でも使え、アイテムやモブも通れます"
+    paused: "一時停止"
+    paused-desc: "双方向の移動と映像を止めます。連結とアクセスリストは残ります"
+    warmup: "待機（ティック）"
+    warmup-desc: "移動前にポータル内で待つ時間。20ティック＝1秒（0〜200）"
+    style: "スタイル"
+    particle: "枠のパーティクル"
+    particle-desc: "このポータルの枠に沿ったパーティクル"
+    sound: "環境音"
+    sound-desc: "このポータルの近くで聞こえる音"
+    arrival: "到着エフェクト"
+    arrival-desc: "このポータルから到着したときのエフェクト"
+    always-desc: "オフ: 下の曜日と時間帯のみ開放します"
+    day-desc: "この曜日に開放します"
+    day-1: "月曜日"
+    day-2: "火曜日"
+    day-3: "水曜日"
+    day-4: "木曜日"
+    day-5: "金曜日"
+    day-6: "土曜日"
+    day-7: "日曜日"
+  details: "詳細"
+  world: "ワールド"
+  position: "座標"
+  size: "サイズ"
+  owner: "所有者"
+  access: "アクセス"
+  delete-confirm: "{name} を削除して連結も解除しますか？"
+  link-confirm: "{name} を {target} に連結しますか？ 既存の連結は置き換えられます。"
+  unlink-confirm: "{name} の連結を解除しますか？ 両方のポータルは残ります。"
+  minutes: "午前0時からの分数（0〜1439）。"
+  trust-help: "{player} が非公開の間もこのポータルを使えるようにします。公開アクセスは変わりません。"
+  trust-title: "ポータルアクセス"
+  change-failed: "変更を適用できませんでした。チャットのメッセージを確認してください。"
+gate:
+  unsafe-save: "頭上に空間のある安全な床に立って、もう一度試してください。"
+  entity-used: "{0} がこのゲートを使いました。エネルギー {1} は返却されません。"
+  one-way: "一方通行のゲートです。行き先に帰りのゲートはありません。"
+  no-recharge: "このゲートにはエネルギーが {0} 必要です。現在 {1}。再充電は無効です。"
+  opened-private: "ワープ {0} は {1} 秒間あなたに開放されています。"
+  disabled: "<red>移動ゲートはオフです。"
+  import-started: "<gray>HuskHomes からホームとワープを読み込み中 …"
+  import-failed: "<red>HuskHomes のインポートに失敗しました: {0}"
+  import-done: "<green>HuskHomes インポート: ホーム {0} 件とワープ {1} 件を追加しました。<gray>既存: {2}、未読み込みワールド: {3}。"
+  no-homes: "<gray>ホームがまだありません。/sethome [NAME] で設定してください。"
+  unknown-home: "<red>{0} というホームはありません。<gray>/homes を確認してください。"
+  invalid-name: "<red>小文字、数字、アンダースコア、ハイフンの1〜32文字にしてください。"
+  home-limit: "<red>ホームは最大 {0} 個までです。/delhome NAME で1つ削除してください。"
+  home-set: "<green>ホーム {0} をここに設定しました。"
+  home-deleted: "<yellow>ホーム {0} を削除しました。"
+  homes: "<gray>あなたのホーム ({1}/{2}): <white>{0}"
+  unknown-warp: "<red>{0} というワープはありません。<gray>/warps を確認してください。"
+  warp-set: "<green>ワープ {0} をここに設定しました。"
+  warp-deleted: "<yellow>ワープ {0} を削除しました。"
+  no-warps: "<gray>ワープはまだありません。"
+  warps: "<gray>ワープ: <white>{0}"
+  energy-off: "<gray>このサーバーではポータルエネルギーがオフです。"
+  energy: "<light_purple>ポータルエネルギー: <white>{0}/{1}</white> <gray>（満タンまで {2}）"
+  energy-title: "ポータルエネルギー"
+  energy-used: "<light_purple>ポータルエネルギー -{0}: <white>{1}/{2}"
+  no-energy: "<red>ポータルエネルギーが足りません。このゲートには {0} 必要で、現在 {1} です。<gray>{2} 後に使えます。"
+  refunded: "<gray>ゲートは使われませんでした。ポータルエネルギー {0} を返却しました。"
+  vehicle: "<red>先に乗り物から降りてください。"
+  cooldown: "<red>別のゲートを開くには {0} 秒待ってください。"
+  no-room: "<red>ゲートを置く場所がありません。壁の前か幅1・高さ2の空きスペースに立つか、空いた床を見下ろしてください。"
+  opened-home: "<light_purple>ホームゲート ({0}) が {1} 秒間開いています。入ってください！"
+  opened-warp: "<light_purple>ワープ {0} へのゲートが {1} 秒間開いています。入ってください – 他の人も続けます。"
+  closing: "<light_purple>ゲートは {0} 秒後に閉じます"
+  forming: "<light_purple>ゲート ({0}) を生成中: {1} 秒。"
+  forming-bar: "<light_purple>ゲートは {0} 秒後に出現"
+  opened-spawn: "<light_purple>スポーンへのゲートが {1} 秒間開いています。入ってください！"
+  opened-random: "<light_purple>ランダムな場所 ({0}) へのゲートが {1} 秒間開いています。乗ってください！"
+  spawn-set: "<green>サーバーのスポーンをここに設定しました ({0})。"
+  spawn-set-world: "<green>ワールド {0} のスポーンをここに設定しました。"
+  first-spawn-set: "<green>新規プレイヤーはここから始まります ({0})。<gray>spawn.on-first-join がオンの間使われます。"
+  first-spawn-set-world: "<green>ワールド {0} の新規プレイヤーはここから始まります。<gray>spawn.on-first-join がオンの間使われます。"
+  first-spawn-cleared: "<yellow>初回参加スポーンを削除しました。新規プレイヤーはスポーンへ行きます。"
+  first-spawn-none: "<gray>初回参加スポーンは設定されていません。"
+  moved: "<yellow>保存地点が塞がれていたため、{0} ブロック高い位置に到着しました。"
+  setspawn-usage: "<gray>使い方: /setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home でホーム {0} に移動するようになりました。"
+effects-particles-on: "<green>ポータルのパーティクルが再び表示されます。"
+effects-particles-off: "<yellow>ポータルのパーティクルを非表示にしました。"
+effects-sound-on: "<green>ポータルの音が再び聞こえます。"
+effects-sound-off: "<yellow>ポータルの音をミュートしました。"
+feature-off: "<red>この機能はこのサーバーでオフです。"
+feature-needs: "<red>これには、このサーバーでオフの「{0}」（{1}）が必要です。"
+feature-names:
+  random-teleport: "ランダムテレポート"
+  random-teleport-short-commands: "短縮コマンド /rtp"
+  random-teleport-take-others-along: "ランダムゲートに他の人も続く"
+  random-teleport-return: "ランダムな場所からの帰りゲート"
+  random-teleport-preview-marker: "模型に着地マーカーを表示"
+  more-destinations: "追加の行き先"
+  entry-commands: "入場コマンド"
+  entity-travel-riders: "乗っている人も移動"
+  native-instant-travel: "標準のネザー待機を省略"
+  entity-travel-tnt-and-falling-blocks: "公開ポータルへのTNTと落下ブロックを許可"
+  entity-travel-private-hunters: "非公開ルートへの追跡モブを許可"
+  travel-gates-bring-from-home: "ホームからローカルのエンティティを連れ戻す"
+  opening-hours-continuous-countdown: "開放時間を常に表示"
+  manual-portals: "自作ポータル"
+  trips: "複数地点の旅"
+  designer: "ポータルデザイナー"
+  maintenance: "メンテナンスモード"
+  travel-gates-homes: "ホームゲート"
+  travel-gates-warps: "ワープゲート"
+  import: "HuskHomes インポート"
+  use-world-links: "ワールド連携"
+  tutorial: "チュートリアル"
+  end-portals: "エンドポータルの映像"
+  nether-portals: "ネザーポータルの映像"
+  entity-travel: "エンティティの移動"
+  menu: "ポータルメニュー"
+  trust: "信頼プレイヤー"
+  opening-hours: "開放時間"
+  travel-gates: "移動ゲート"
+  travel-gates-energy: "ポータルエネルギー"
+  instant-travel: "即時移動"
+  end-portals-gateways: "エンドゲートウェイの映像"
+  end-portals-return-view: "エンドからの帰り映像"
+  entity-travel-objects: "アイテムとオブジェクトの移動"
+  entity-travel-projectiles: "飛び道具の移動"
+  entity-travel-mobs: "モブの移動"
+  entity-travel-vehicles: "乗り物の移動"
+  trust-player-menu: "プレイヤーメニューのポータルアクセス"
+  travel-gates-short-commands: "短縮コマンド /home と /warp"
+  travel-gates-warps-take-others-along: "ワープに他の人を同行"
+  nether-portals-prepare-counterpart: "ネザー側の対を準備"
+  nether-portals-match-size: "ネザーポータルの大きさを合わせる"
+  end-portals-prepare-arrival-platform: "エンドの到着足場を準備"
+  end-portals-generate-destination-chunks: "エンドの行き先チャンクを生成"
+  travel-gates-warps-permission-per-warp: "ワープごとの権限"
+  rankings: "ランキング"
+  spawn: "スポーン"
+  flat-portals: "平面ポータル"
+  doors: "ドアポータル"
+  spawn-short-commands: "短縮コマンド /spawn と /setspawn"
+  spawn-use-gate: "ゲート経由でスポーン"
+  spawn-energy: "スポーンゲートにエネルギー消費"
+  spawn-take-others-along: "スポーンゲートに他の人を同行"
+  spawn-on-first-join: "初回参加時にスポーン"
+  spawn-on-join: "参加のたびにスポーン"
+  spawn-on-respawn: "リスポーン時にスポーン"
+  doors-view: "連結したドア越しの映像"
+  travel-gates-upgrades: "ゲート強化"
+  travel-gates-return: "ゲートから歩いて戻る"
+  travel-gates-floor-gates: "床のゲート"
+  travel-gates-entities: "モブとアイテムがゲートを通過"
+features:
+  random-teleport: "/rtp: ランダムな安全な場所への床ゲート（模型つき）"
+  random-teleport-short-commands: "短縮コマンド /rtp。再起動が必要"
+  random-teleport-take-others-along: "/rtp の他の人も同じゲートに続ける"
+  random-teleport-return: "ゲートが開いている間、行き先に帰りのゲートが立つ"
+  random-teleport-preview-marker: "模型で赤い柱が着地地点を示す"
+  more-destinations: "ポータルは連結のほかに追加の行き先を持て、ランダムまたは順番に選ばれる"
+  entry-commands: "ポータルを通ったときに実行するコマンド（管理者が設定）"
+  entity-travel-riders: "プレイヤーが乗るボート、トロッコ、馬、ブタは乗っている全員と一緒に通過"
+  native-instant-travel: "標準のネザー待機を省略"
+  entity-travel-tnt-and-falling-blocks: "公開ポータルへのTNTと落下ブロックを許可"
+  entity-travel-private-hunters: "非公開ルートへの追跡モブを許可"
+  travel-gates-bring-from-home: "ホームからローカルのエンティティを連れ戻す"
+  opening-hours-continuous-countdown: "開放時間を常に表示"
+  manual-portals: "自作ポータル: 映像、移動、/vportal のポータルコマンド"
+  trips: "複数のポータルを巡る複数地点の旅"
+  designer: "ポータルデザイナー: パーティクル、音、到着エフェクト"
+  maintenance: "ポータルごとのメンテナンスモード（一時停止と再開）"
+  travel-gates-homes: "ホームゲート: /home、/sethome、/delhome、/homes"
+  travel-gates-warps: "ワープゲート: /warp、/warps、/setwarp、/delwarp"
+  import: "HuskHomes からホームとワープをインポート"
+  use-world-links: "標準ポータルにマルチワールドプラグインのワールド連携を使う"
+  tutorial: "Coreのメインメニューのチュートリアル。再起動が必要"
+  end-portals: "エンドポータルが到着エリアを映す"
+  nether-portals: "ネザーポータルが反対側を映す"
+  entity-travel: "アイテム、モブ、乗り物が公開ポータルを通過"
+  menu: "ポータルメニュー（/vportal menu とCoreのメインメニュー）"
+  trust: "非公開ポータルの信頼プレイヤー"
+  opening-hours: "ポータルごとの開放時間"
+  travel-gates: "ホームとワープの移動ゲート"
+  travel-gates-energy: "ゲートが消費するポータルエネルギー"
+  instant-travel: "ネザーの待ち時間なしの即時移動"
+  end-portals-gateways: "エンドゲートウェイが出口への窓を映す"
+  end-portals-return-view: "エンドからの帰り映像"
+  entity-travel-objects: "アイテム、経験値、TNT、落下ブロックが移動"
+  entity-travel-projectiles: "矢、雪玉、エンダーパールが移動"
+  entity-travel-mobs: "モブがポータルを通って移動"
+  entity-travel-vehicles: "空のトロッコとボートが移動"
+  trust-player-menu: "Coreプレイヤーメニューのポータルアクセス項目"
+  travel-gates-short-commands: "短縮コマンド /home と /warp。再起動が必要"
+  travel-gates-warps-take-others-along: "ワープゲートが他のプレイヤーを同行"
+  nether-portals-prepare-counterpart: "ネザーポータルの対を準備"
+  nether-portals-match-size: "同じ開口サイズと向きのネザー側の対を準備"
+  end-portals-prepare-arrival-platform: "エンドの到着足場を準備"
+  end-portals-generate-destination-chunks: "エンドポータルの行き先チャンクを生成"
+  travel-gates-warps-permission-per-warp: "ワープごとに専用の権限が必要"
+  rankings: "Vystorm Boards 用のポータル移動と建てたポータルのランキング（Core 0.67.0 以上）"
+  spawn: "/spawn と /setspawn: サーバースポーンへのゲート"
+  flat-portals: "床や天井にあるポータル。平らな黒曜石の枠からも点火可能"
+  doors: "2つの本物のドアをポータルの対として連結"
+  spawn-short-commands: "短縮コマンド /spawn と /setspawn。再起動が必要"
+  spawn-use-gate: "/spawn がゲートを開く。オフ: すぐ移動"
+  spawn-energy: "スポーンゲートもワープと同様にポータルエネルギーを消費"
+  spawn-take-others-along: "スポーンゲートが他のプレイヤーを同行"
+  spawn-on-first-join: "新規プレイヤーはスポーンから開始"
+  spawn-on-join: "参加時に全員をスポーンへ送る"
+  spawn-on-respawn: "ベッドやアンカーのないプレイヤーはスポーンでリスポーン"
+  doors-view: "開いた連結ドアが反対側を映す"
+  travel-gates-upgrades: "経験値レベルでゲートを強化: サイズ、生成時間、開放時間"
+  travel-gates-return: "ゲートは行き先にもう1つのゲートを持ち、歩いて戻れる"
+  travel-gates-floor-gates: "下を見ると目の前の床にゲートが開く"
+  travel-gates-entities: "モブ、動物、アイテムが開いたゲートを通過。狩猟中のモブは追跡"
+upgrade:
+  track-size: "ゲートのサイズ"
+  track-build-time: "生成時間"
+  track-open-time: "開放時間"
+  bought: "<green>{0} を強化: 現在 {1}。<gray>（{2} レベル）"
+  maxed: "<gray>{0} は最高レベルです。"
+  too-few: "<red>{0}: 次のレベルには経験値レベルが {1} 必要ですが、{2} しかありません。"
+  unknown: "<red>{0} という強化はありません。<gray>size、build-time、open-time を使ってください。"
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>（{3} レベル、/vportal upgrades）"
+  line-max: "<gray>{0}: <white>{1}</white>（最高レベル）"
+placeholder:
+  energy: "プレイヤーのポータルエネルギー。エネルギーがオフなら空"
+  energy_max: "ポータルエネルギーの最大値"
+  energy_percent: "ポータルエネルギーの割合（%）"
+  energy_full_in: "エネルギーが満タンになるまでの時間。満タンなら空"
+  energy_enabled: "true または false: ポータルエネルギーがオン"
+  homes_count: "プレイヤーのホーム数。ホームゲートがオフなら空"
+  homes_max: "プレイヤーが持てるホーム数"
+  warps_count: "サーバーのワープ数。ワープゲートがオフなら空"
+  portals_owned: "プレイヤーが所有するポータル数。手動ポータルがオフなら空"
+  portals_total: "すべての手動ポータル"
+  portal_open: "true または false: 指定のポータルが現在開いている"
+rankings:
+  travels:
+    label: "ポータル移動"
+    description: "ポータルと移動ゲートでの移動"
+  built:
+    label: "建てたポータル"
+    description: "プレイヤーが所有するポータル"
+travel:
+  tab-random: "ランダム"
+  random-button: "{name}: {min}〜{max} ブロック"
+  random-hint: "ランダムな安全な場所への床ゲートを開く"
+  entry: "ホームとワープ"
+  entry-desc: "あなたのホームとワープ: ゲートを開く、設定、削除"
+  title: "ホームとワープ"
+  homes: "ホーム ({count}/{max})"
+  warps: "ワープ ({count})"
+  set-home: "ここにホームを設定"
+  set-home-hint: "名前を入力。ホームは今立っている場所になります"
+  set-warp: "ここにワープを設定"
+  set-warp-hint: "名前を入力。ワープは今立っている場所になります"
+  name-hint: "名前"
+  no-homes: "ホームがありません"
+  no-warps: "ワープがありません"
+  home-hint: "このホームへのゲートを開く"
+  warp-hint: "このワープへのゲートを開く"
+  delete: "{name} を削除"
+  delete-home-title: "ホームを削除しますか？"
+  delete-home-text: "ホーム {name} が削除されます。"
+  delete-warp-title: "ワープを削除しますか？"
+  delete-warp-text: "ワープ {name} は全員分削除されます。"
+  portals: "ポータル"
+  close: "閉じる"
+  prompt-home-title: "新しいホーム"
+  prompt-home: "ホームの名前（英数字、- と _）:"
+  prompt-warp-title: "新しいワープ"
+  prompt-warp: "ワープの名前（英数字、- と _）:"
+  prompt-failed: "<gray>{command} で名前を入力してください。"
+  chest-title: "ホームとワープ ({page}/{pages})"
+  home-item: "<green>ホーム {name}"
+  warp-item: "<aqua>ワープ {name}"
+  travel-lore:
+    - "<yellow>左クリック: ゲートを開く"
+  travel-delete-lore:
+    - "<yellow>左クリック: ゲートを開く"
+    - "<gray>右クリック2回: 削除"
+  delete-only-lore:
+    - "<gray>このワープは使えません"
+    - "<gray>右クリック2回: 削除"
+  armed-lore:
+    - "<red>もう一度右クリックで {name} を削除"
+    - "<gray>他のクリックでは残ります"
+  empty: "<gray>ホームもワープもありません"
+  set-home-item: "<green>ここにホームを設定"
+  set-home-lore:
+    - "<gray>あなたのホーム: {count}/{max}"
+    - "<yellow>クリックして名前を入力"
+  set-warp-item: "<aqua>ここにワープを設定"
+  set-warp-lore:
+    - "<gray>ワープを使える全員向け"
+    - "<yellow>クリックして名前を入力"
+  portals-item: "<yellow>ポータル"
+  spawn-section: "スポーン"
+  spawn: "スポーン"
+  spawn-hint: "スポーンへのゲートを開く"
+  set-spawn: "スポーンを設定"
+  set-spawn-title: "スポーンを設定しますか？"
+  set-spawn-text: "スポーンは今立っている場所になります。"
+  spawn-item: "<gold>スポーン"
+  spawn-lore:
+    - "<yellow>クリック: スポーンへのゲートを開く"
+  set-spawn-item: "<gold>ここにスポーンを設定"
+  set-spawn-lore:
+    - "<gray>このサーバーの全員向け"
+    - "<yellow>クリック: 立っている場所がスポーンに"
+  set-first: "初回スポーン"
+  set-first-hint: "新規プレイヤーは今立っている場所から始まります"
+  upgrades: "ゲート強化（あなたのレベル: {levels}）"
+  upgrade-size: "ゲートサイズ: {now} → {next}（{cost} レベル）"
+  upgrade-size-max: "ゲートサイズ: {now}（最高レベル）"
+  upgrade-size-hint: "大きなゲート: 動物や複数人が同時に通れます"
+  upgrade-size-lore:
+    - "<gray>大きなゲート: 動物や複数人が同時に通れます"
+    - "<yellow>クリック: 次のレベルを購入"
+  upgrade-build-time: "生成時間: {now} 秒 → {next} 秒（{cost} レベル）"
+  upgrade-build-time-max: "生成時間: {now} 秒（最高レベル）"
+  upgrade-build-time-hint: "ゲートが早く出現します"
+  upgrade-build-time-lore:
+    - "<gray>ゲートが早く出現します"
+    - "<yellow>クリック: 次のレベルを購入"
+  upgrade-open-time: "開放時間: {now} 秒 → {next} 秒（{cost} レベル）"
+  upgrade-open-time-max: "開放時間: {now} 秒（最高レベル）"
+  upgrade-open-time-hint: "ゲートが長く開いたままになります"
+  upgrade-open-time-lore:
+    - "<gray>ゲートが長く開いたままになります"
+    - "<yellow>クリック: 次のレベルを購入"
+  upgrade-title: "この強化を購入しますか？"
+  upgrade-text: "経験値レベルを {cost} 消費します。"
+  upgrades-item: "<green>ゲート強化"
+  upgrades-lore:
+    - "<gray>あなたのレベル: {levels}"
+    - "<yellow>クリック: サイズ、生成時間、開放時間"
+  upgrades-title: "ゲート強化"
+  tab-homes: "ホーム {count}/{max}"
+  tab-warps: "ワープ {count}"
+  tab-upgrades: "強化"
+  your-levels: "あなたのレベル: {levels}"
+  go-spawn: "スポーンへ行く"
+  new-home: "新しいホーム"
+  new-warp: "新しいワープ"
+  upgrades-levels: "<green>あなたの経験値レベル: {levels}"
+  upgrades-back: "<yellow>戻る"
+  set-first-title: "初回参加スポーンを設定しますか？"
+  set-first-text: "新規プレイヤーは今立っている場所から始まります。"
+  clear-first: "初回を解除"
+  clear-first-title: "初回参加スポーンを解除しますか？"
+  clear-first-text: "新規プレイヤーは再びスポーンから始まります。"
+  first-item: "<green>初回参加スポーン"
+  first-lore:
+    - "<gray>新規プレイヤーの開始地点"
+    - "<yellow>左クリック: ここに設定"
+  first-lore-set:
+    - "<gray>設定済み: 新規プレイヤーはそこから始まります"
+    - "<yellow>左クリック: ここに設定"
+    - "<gray>右クリック: 解除"
+  menu-item: "<green>ホームとワープ"
+  menu-item-lore:
+    - "<gray>ホームやワープへのゲートを開く"
+
+qol:
+  delete-trip: "旅を削除"
+  hub: "/vmenu に戻る"
+  trips: "旅"
+  rename: "ポータル名を変更"
+  trusted: "信頼プレイヤー"
+  add: "プレイヤーを追加"
+  revoke: "{name} のアクセスを取り消す"
+  new-trip: "新しい旅"
+  cancel: "旅をキャンセル"
+  start: "旅を開始"
+  save: "ルートを保存"
+  stops: "停留所を順番に選択"
+  width: "幅 · {value}"
+  height: "高さ · {value}"
+  changed: "行き先が変わりました。もう一度確認してください。"
+  homes: "ホーム"
+  warps: "ワープ"
+  filter: "名前で絞り込み"
+extras:
+  cli-done: "<green>ポータル {name} に保存しました。"
+  cli-usage: "<yellow>/vportal extras 名前 [dest add|remove PORTAL | mode random|rotate | cmd add console|player COMMAND | cmd remove NUMBER | cmd clear]"
+  destinations: "追加の行き先"
+  commands: "入場コマンド"
+  mode: "選択方式: {mode}"
+  mode-random: "ランダム"
+  mode-rotate: "順番"
+  view-hint: "<gray>{1} か所のうち1つへ{0}で通じます。映像は {2} を映します。"
+  needs-link: "先にポータルを連結してください。追加の行き先は連結先に加わります"
+  add-destination: "行き先を追加"
+  link: "連結: {name}（常に候補の1つ）"
+  remove-destination: "{name} を削除"
+  destinations-title: "{name} の行き先"
+  add-console: "コンソールコマンドを追加"
+  add-player: "プレイヤーコマンドを追加"
+  add-console-question: "コンソール用のコマンド（スラッシュなし）。波括弧のフィールド: player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "プレイヤー自身が自分の権限で実行するコマンド（スラッシュなし）"
+  command-empty: "<red>コマンドが空です。何も追加されませんでした。"
+  remove-command: "削除: {command}"
+  commands-title: "{name} のコマンド"
+  commands-permission: "<red>vystormportals.commands を持つプレイヤーだけが入場コマンドを設定できます。"
+rtp:
+  failed: "<red>場所の検索に失敗しました。サーバーログを確認してください。"
+  searching: "<gray>安全な場所を探しています ({0})…"
+  unknown-class: "<red>不明な距離 {0}。選択肢: {1}"
+  cooldown: "<yellow>次のランダム移動（{1}）まで {0} 秒待ってください。"
+  none-found: "<red>安全な場所が見つかりません ({0})。もう一度試してください。"
+  busy: "<gray>まだ場所を探しています…"
+
+duration:
+  minutes: "{minutes}分{seconds}秒"
+  seconds: "{seconds}秒"

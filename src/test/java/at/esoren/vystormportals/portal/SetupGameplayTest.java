@@ -56,7 +56,7 @@ class SetupGameplayTest {
             "entities",
             "gates",
             "spawn");
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el", "it", "pt_br", "ru", "zh_cn");
 
     private static SetupDefinition setup() throws SetupDefinition.Invalid {
         return SetupDefinition.fromResources(Path.of("src/main/resources"));

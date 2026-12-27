@@ -1,0 +1,947 @@
+area-flag:
+  portals-use: "Portal yolculuğu"
+  portals-use-desc: "Bu bayrağı reddetmek, oyuncuların bu bölgede elle kurulan portallarla yolculuk etmesini engeller."
+  portals-create: "Portal oluşturma ve bağlama"
+  portals-create-desc: "Bu bayrağı reddetmek, oyuncuların bu bölgede portal oluşturmasını veya bağlamasını engeller."
+  entity-travel: "Varlık yolculuğu"
+  entity-travel-desc: "Bu bayrağı reddetmek, eşyaların, yaratıkların, mermilerin ve araçların bu bölgedeki portallardan geçmesini engeller."
+  travel-gates: "Yolculuk geçitleri"
+  travel-gates-desc: "Bu bayrağı reddetmek, oyuncuların bu bölgede yolculuk geçitleriyle ışınlanmasını engeller."
+  teleport-commands: "Işınlanma komutları"
+  teleport-commands-desc: "Bu bayrağı reddetmek, oyuncuların bu bölgede /home, /warp veya /spawn başlatmasını engeller."
+
+errors:
+  unknown-portal: "Bilinmeyen portal: {0} <gray>/vportal list komutuna bak."
+  not-owner: "Bu portal sana ait değil."
+  name-exists: "Bu ad zaten var."
+  dimensions: "Genişlik ve yükseklik 2 ile 8 arasında olmalı."
+  aperture: "Portal açıklığı boş ve yüklenmiş olmalı."
+  not-linked: "{0} portalı bağlı değil."
+  self-link: "Bir portal kendine bağlanamaz."
+  invalid-name: "Portal adı için 1–40 küçük harf, rakam, alt çizgi veya tire kullan."
+  same-name: "{0} portalı zaten bu ada sahip."
+  owner-access: "Sahip, {0} portalını her zaman kullanabilir."
+  already-trusted: "Bu oyuncu {0} portalında zaten güvenilir."
+  trust-limit: "Her portal için en fazla {0} güvenilir oyuncuya izin verilir."
+  not-trusted: "Bu oyuncu {0} portalında güvenilir değil."
+  unknown-player: "Bilinmeyen oyuncu: {0} <gray>Yazımı kontrol et – oyuncunun daha önce bu sunucuya girmiş olması gerekir."
+  whole-number: "{0} yerine bir tam sayı gir."
+  warmup: "Bekleme süresi 0 ile 200 tik arasında olmalı."
+  portal-limit: "En fazla 256 portala izin verilir."
+  door-none: "Bir kapıya bak (en fazla 5 blok)."
+  door-taken: "Bu kapı zaten {0} portalı."
+  flat-taken: "Bu boşluk zaten {0} portalı."
+  protected: "Burada inşa edemezsin."
+area-blocked: "{0} bölge kuralı buradan ayrılmayı engelliyor."
+warmup-moved: "Bekleme iptal edildi. Portala tekrar gir ve kıpırdamadan dur."
+view-busy: "Portal önizlemesi meşgul. Sıra bekleniyor."
+view-hint: "Bu blok bir portal görüntüsü. Gerçek bloğa ulaşmak için görüntünün dışına çık."
+trip-stop-hours: "{0}. durak kapalı. Açılış saatlerine bak."
+trip-stop-world: "Yolculuktan önce {0}. durağın dünyasını yükle."
+trip-stop-frame: "{0}. duraktaki kapıyı veya çerçeveyi kontrol et."
+trip-stop-unavailable: "{0}. durağı ve ona erişimini kontrol et."
+trip-paused: "{0} noktasında duraklatıldı. Buraya dön ve /vportal trip resume komutunu çalıştır."
+trip-repeat: "{0}. durak iki kez geçiyor."
+trip-limit: "Yolculuk sınırına ulaşıldı ({0})."
+trip-name: "Yolculuk adı için 1–24 harf (a–z), rakam, alt çizgi veya tire kullan."
+trip-list: "<yellow>Güzergâhların: {0}"
+trip-saved: "<yellow>{0} güzergâhı kaydedildi."
+trip-deleted: "<yellow>{0} güzergâhı silindi."
+trip-missing: "<yellow>Bu adda kişisel bir güzergâh yok."
+trip-unavailable: "<yellow>Bir portal değişti, duraklatıldı veya artık erişilemiyor. Yolculuk durdu."
+trip-preview: "<yellow>{0} → {1}"
+trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}); bekleme {6} sn"
+trip-confirm: "<yellow>İlk portalın yanında 30 sn içinde /vportal trip confirm kullan. İptal için uzaklaş veya /vportal trip cancel kullan."
+trip-expired: "<yellow>Önizleme süresi doldu. Rotayı /vportal trip start NAME ile yeniden önizle."
+trip-busy: "<yellow>Zaten bir yolculuk sürüyor ya da sunucunun yolculuk sınırına ulaşıldı."
+trip-origin: "<yellow>{0} noktasının dört blok yakınında, yolcu veya araç olmadan dur."
+trip-started: "<yellow>{0} yolculuğu başladı. Duraklar arasında kıpırdama."
+trip-cancelled: "<yellow>Yolculuk iptal edildi. Bulunduğun yerde kalıyorsun."
+trip-timeout: "<yellow>Yolculuk zaman aşımına uğradı; başka ışınlanma denenmeyecek."
+trip-unsafe: "<yellow>Sonraki çıkış güvenli değil. Yolculuk bulunduğun yerde durdu."
+trip-arrived: "<yellow>{0} noktasına varıldı ({1}/{2}). → {3} sn"
+trip-complete: "<yellow>{0} yolculuğu tamamlandı. ({1})"
+trip-usage: "<yellow>/vportal trip save AD A B [C...] | list | show AD | start AD | confirm | cancel | delete AD"
+nearby-title: "<gold>256 blok içindeki erişilebilir portallar (en yakın 10):"
+nearby-empty: "<gray>256 blok içinde erişilebilir portal yok."
+nearby-entry: "<gray>{0}: {1} blok → {2}"
+route-unavailable: "{0} portalının erişilebilir bir bağlantısı yok."
+route-paused: "<gold>Bu rota bakım için duraklatıldı."
+status-paused: "<gold>{0} portalı duraklatıldı."
+status-open: "<green>{0} portalı açık (diğer ucun da açık olması gerekir)."
+denied: "<red>Bunun için iznin yok."
+player-only: "<red>Bu komutu oyun içinde çalıştır."
+list: "<gray>Portallar: <white>{0}"
+created: "<green>{0} portalı oluşturuldu. /vportal link NAME TARGET ile bağla."
+linked: "<green>{0} ve {1} artık iki yönlü bağlı."
+deleted: "<green>{0} portalı kaldırıldı."
+updated: "<green>{0} portalı güncellendi."
+invalid: "<red>Geçersiz girdi: {0} <gray>Geçerli değerler için Tab'a bas."
+failed: "<red>Kaydetme başarısız. Önceki durum korundu; sunucu günlüğüne bak."
+warming: "<gold>Portal {0} saniye içinde açılacak. İptal için uzaklaş."
+unavailable: "<red>Hedef dünya yüklenmemiş."
+unsafe: "<red>Çıkış yüklenmemiş veya üzerinde durmak güvenli değil."
+cancelled: "<red>Başka bir eklenti ışınlanmayı iptal etti."
+usage: "<gray>/vportal menu | create NAME [WIDTH HEIGHT] | link NAME TARGET | unlink NAME | delete NAME | access NAME public/private | warmup NAME TICKS | trust NAME [PLAYER] | untrust NAME PLAYER | rename NAME NEW_NAME | info NAME | list | pause PORTAL | resume PORTAL"
+unlinked: "<green>{0} portalının bağlantısı kalmadı."
+renamed: "<green>{0} portalının adı artık {1}."
+info: "<gray>Portal <white>{0}</white> {1} dünyasında {2}, boyut {3}, erişim {4}, bekleme {5} tik, bağlı olduğu portal <white>{6}</white>, sahip {7}"
+menu-disabled: "<red>Portal menüsü bu sunucuda kapalı."
+trust-disabled: "<red>Güvenilir oyuncular bu sunucuda kapalı."
+trusted: "<green>{1} artık özel olsa bile {0} portalını kullanabilir."
+untrusted: "<green>{1} artık {0} portalını kullanamaz."
+trusted-list: "<gray>{0} portalında güvenilenler: <white>{1}"
+trusted-notify: "<aqua>{0} sana {1} portalına erişim verdi."
+untrusted-notify: "<gray>{0}, {1} portalına erişimini geri aldı."
+flat-created: "<green>{0} düz portalı oluşturuldu ({1}). /vportal link NAME TARGET ile bağla."
+flat-lit: "<light_purple>{0} düz portalı yandı. <gray>Bağlamak için on dakika içinde ikinci bir düz çerçeveyi yak ya da /vportal link {0} TARGET kullan."
+flat-linked: "<light_purple>{0} düz portalı yandı ve {1} ile bağlandı."
+flat-limit: "<red>Zaten {0} düz portalın var. Birini /vportal delete NAME ile kaldır."
+door-created: "<green>{0} kapı portalı oluşturuldu. <gray>Bağlamak için on dakika içinde /vportal door ile ikinci bir kapıyı işaretle ya da /vportal link {0} TARGET kullan."
+door-linked: "<green>{0} kapı portalı oluşturuldu ve {1} ile bağlandı. <gray>Kapıyı aç ve içinden geç."
+menu:
+  style: "✦ Stil"
+  style-lore: "Bu portalın çerçeve parçacıkları, sesi ve varış efekti"
+  paused: "duraklatıldı"
+  open: "açık"
+  pause: "<gold>Portalı duraklat"
+  resume: "<green>Portalı sürdür"
+  pause-lore:
+    - "<gray>Yolculuğu ve görüntüleri iki yönde durdurur."
+    - "<gray>Bağlantılar ve erişim listeleri kalır. Değiştirmek için tıkla."
+  entry: "Portallar"
+  entry-desc: "Portallarının ve kullanabildiğin tüm portallar"
+  title: "Portallar ({page}/{pages})"
+  detail-title: "Portal {name}"
+  link-title: "Şununla bağla ... ({page}/{pages})"
+  portal: "<aqua>{name}"
+  portal-lore:
+    - "<gray>Durum: <white>{status}"
+    - "<gray>Dünya: <white>{world}</white> konum <white>{position}"
+    - "<gray>Boyut {size}, {access}, bekleme {warmup} tik"
+    - "<gray>Bağlı olduğu: <white>{target}"
+    - "<gray>Sahip: <white>{owner}"
+    - "<yellow>Ayrıntılar için tıkla"
+  detail-lore:
+    - "<gray>Durum: <white>{status}"
+    - "<gray>Dünya: <white>{world}</white> konum <white>{position}"
+    - "<gray>Boyut {size}, {access}, bekleme {warmup} tik"
+    - "<gray>Bağlı olduğu: <white>{target}"
+    - "<gray>Sahip: <white>{owner}"
+  link-target-lore:
+    - "<gray>Durum: <white>{status}"
+    - "<gray>Dünya: <white>{world}</white> konum <white>{position}"
+    - "<gray>Şu an bağlı olduğu: <white>{target}"
+    - "<yellow>İki yönlü bağlamak için tıkla"
+  public: "herkese açık"
+  private: "özel"
+  previous: "<yellow>Önceki sayfa"
+  next: "<yellow>Sonraki sayfa"
+  close: "<red>Kapat"
+  back: "<yellow>Geri"
+  empty: "<gray>Henüz portal yok"
+  empty-lore:
+    - "<gray>Henüz kullanabileceğin bir portal yok."
+  create: "<green>Burada portal oluştur"
+  create-lore:
+    - "<gray>Bulunduğun yerde, bakış yönüne dönük 3x3 portal."
+    - "<yellow>Tıkla ve bir ad gir"
+  door: "Kapı bağla"
+  door-hint: "Önce bir kapıya bak; işaretlediğin sonraki kapı buna bağlanır"
+  door-item: "<yellow>Baktığın kapıyı bağla"
+  door-lore:
+    - "<gray>On dakika içinde işaretlediğin sonraki kapı"
+    - "<gray>buna bağlanır"
+  create-title: "Yeni portal"
+  create-question: "Yeni portalın adı (harf, rakam, - ve _):"
+  create-fallback: "<gray>/vportal create NAME [WIDTH HEIGHT] ile portal oluştur."
+  access-public: "<green>Erişim: herkese açık"
+  access-private: "<gray>Erişim: özel"
+  access-lore:
+    - "<gray>Herkese açık portalları izni olan herkes kullanabilir;"
+    - "<gray>eşyalar ve yaratıklar da geçer."
+    - "<yellow>Değiştirmek için tıkla"
+  link: "<aqua>Bağla"
+  link-lore:
+    - "<gray>Şu an bağlı olduğu: <white>{target}"
+    - "<yellow>Diğer portalı seçmek için tıkla"
+  unlink: "<gold>Bağlantıyı kes"
+  unlink-lore:
+    - "<gray><white>{target}</white> ile bağlantıyı keser."
+    - "<gray>İki portal de kalır."
+  warmup: "<yellow>Bekleme: {ticks} tik ({seconds} sn)"
+  warmup-lore:
+    - "<gray>Sol tık +10, sağ tık -10"
+    - "<gray>Shift: +50 / -50 (0 ile 200 tik)"
+  delete: "<red>Portalı sil"
+  delete-lore:
+    - "<gray>Portalı ve bağlantılarını kaldırır."
+    - "<red>Silmeyi gözden geçirmek için Shift + tık"
+  delete-hint: "<red>{name} silinmesini gözden geçirmek için Shift + tık."
+  locate: "<aqua>Nerede olduğunu göster"
+  locate-lore:
+    - "<gray>Portalın dış hattını gösterir ve"
+    - "<gray>ne kadar uzakta olduğunu söyler."
+  locate-near: "<aqua>{name}</aqua> <gray><white>{position}</white> konumunda, {distance} blok uzakta. Dış hattı ara."
+  locate-far: "<aqua>{name}</aqua> <gray><white>{world}</white> dünyasında <white>{position}</white> konumunda."
+trust-menu:
+  entry: "<aqua>{player} için portal erişimi"
+  entry-lore:
+    - "<gray>{player}, {total} portalından {count} tanesini kullanabilir."
+    - "<yellow>Seçmek için tıkla"
+  title: "Portal erişimi: {player}"
+  trusted: "<green>{name}"
+  trusted-lore:
+    - "<gray>{player} bu portalı kullanabilir ({access})."
+    - "<yellow>Erişimi geri almak için tıkla"
+  not-trusted: "<gray>{name}"
+  not-trusted-lore:
+    - "<gray>{player}, özel olduğu sürece bunu kullanamaz ({access})."
+    - "<yellow>Erişim vermek için tıkla"
+
+# /vportal, Vystorm Core üzerinden: açıklama, yardım ve Tab tamamlama oyuncu başına. commands.vportal altındaki "aliases"
+# ek kök komutlardır (sunucu genelinde, yönetici hangi dillerin kullanılacağını seçer: Core yapılandırması commands.localized-aliases); alt komutların "name"
+# ve "aliases" değerleri her dilde kabul edilir, İngilizce her zaman çalışır.
+commands:
+  vportal:
+    description: "Portalları /vportal veya /vportals ile aç. Sohbetteki liste için /vportal list kullan."
+    aliases: []
+    values:
+      public: "herkese açık"
+      private: "özel"
+    sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "Bir portalın ek hedefleri ve giriş komutları (konsol, yöneticiler)"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
+      list:
+        name: list
+        aliases: []
+        description: "Kullanabildiğin portallar ve hedefleri"
+      trip:
+        name: trip
+        aliases: []
+        description: "Çok duraklı bir portal güzergâhını kaydet, önizle ve takip et"
+        args:
+          action: "ACTION"
+      nearby:
+        name: nearby
+        aliases: []
+        description: "Dünyandaki erişilebilir en yakın portalları bul"
+      menu:
+        name: menu
+        aliases: []
+        description: "Portal menüsünü aç"
+      info:
+        name: info
+        aliases: []
+        description: "Bir portalın konumu, boyutu, erişimi, beklemesi, hedefi ve sahibi"
+        args:
+          name: PORTAL
+      create:
+        name: create
+        aliases: []
+        description: "Bulunduğun yerde sana dönük bir portal oluştur (2-8 blok, varsayılan 3x3)"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+      link:
+        name: link
+        aliases: []
+        description: "İki portalını iki yönlü bağla"
+        args:
+          name: PORTAL
+          target: TARGET
+      unlink:
+        name: unlink
+        aliases: []
+        description: "Bir portalın bağlantısını kaldır"
+        args:
+          name: PORTAL
+      delete:
+        name: delete
+        aliases: []
+        description: "Bir portalı sil"
+        args:
+          name: PORTAL
+      access:
+        name: access
+        aliases: []
+        description: "Bir portalı herkese ya da yalnızca sana ve güvenilir oyunculara aç"
+        args:
+          name: PORTAL
+      warmup:
+        name: warmup
+        aliases: []
+        description: "Bir oyuncunun yolculuktan önce portalda beklediği tik sayısı"
+        args:
+          name: PORTAL
+          ticks: TICKS
+      trust:
+        name: trust
+        aliases: []
+        description: "Bir oyuncunun özel portalı kullanmasına izin ver; oyuncu yoksa listeyi göster"
+        args:
+          name: PORTAL
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Bir oyuncunun özel portala erişimini geri al"
+        args:
+          name: PORTAL
+          player: PLAYER
+      rename:
+        name: rename
+        aliases: []
+        description: "Bir portala yeni ad ver; bağlantısı korunur"
+        args:
+          name: PORTAL
+          newname: NEW_NAME
+
+      pause:
+        name: pause
+        aliases: []
+        description: "Bağlantısını kaldırmadan bir portalı bakım için duraklat"
+        args:
+          name: PORTAL
+
+      resume:
+        name: resume
+        aliases: []
+        description: "Duraklatılmış bir portalı yeniden aç"
+        args:
+          name: PORTAL
+
+      home:
+        name: home
+        aliases: []
+        description: "Evlerinden birine bir geçit aç"
+        args:
+          home: "HOME"
+
+      sethome:
+        name: sethome
+        aliases: []
+        description: "Bulunduğun yere ev belirle"
+        args:
+          home: "HOME"
+
+      delhome:
+        name: delhome
+        aliases: []
+        description: "Bir evi sil"
+        args:
+          home: "HOME"
+
+      homes:
+        name: homes
+        aliases: []
+        description: "Evler ve warplar menüsünü aç (veya evlerini listele)"
+
+      warp:
+        name: warp
+        aliases: []
+        description: "Bir warpa geçit aç"
+        args:
+          warp: "WARP"
+
+      setwarp:
+        name: setwarp
+        aliases: []
+        description: "Bulunduğun yere warp belirle (yöneticiler)"
+        args:
+          warp: "WARP"
+
+      delwarp:
+        name: delwarp
+        aliases: []
+        description: "Bir warpı sil (yöneticiler)"
+        args:
+          warp: "WARP"
+
+      warps:
+        name: warps
+        aliases: []
+        description: "Evler ve warplar menüsünü aç (veya warpları listele)"
+
+      energy:
+        name: energy
+        aliases: []
+        description: "Portal enerjini göster"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Geçit yükseltmeleri: göster ya da boyut, kurulum süresi veya açık kalma süresinin sonraki seviyesini al"
+        args:
+          track: "TRACK"
+      import:
+        name: import
+        aliases: []
+        description: "Evleri ve warpları HuskHomes'tan kopyala (yöneticiler)"
+        args:
+          source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "Spawn noktasına geçit aç"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "Bulunduğun yere spawn belirle (yöneticiler)"
+        args:
+          point: "first"
+          action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Rastgele güvenli bir yere geçit aç"
+        args:
+          class: "CLASS"
+      door:
+        name: door
+        aliases: []
+        description: "Baktığın kapıyı portal yap; işaretlediğin sonraki kapı buna bağlanır"
+        args:
+          name: NAME
+  home:
+    description: "Evlerinden birine bir geçit aç"
+    aliases: []
+    args:
+      home: "HOME"
+  sethome:
+    description: "Bulunduğun yere ev belirle"
+    aliases: []
+    args:
+      home: "HOME"
+  delhome:
+    description: "Bir evi sil"
+    aliases: []
+    args:
+      home: "HOME"
+  homes:
+    description: "Evler ve warplar menüsünü aç (veya evlerini listele)"
+    aliases: []
+  warp:
+    description: "Bir warpa geçit aç"
+    aliases: []
+    args:
+      warp: "WARP"
+  setwarp:
+    description: "Bulunduğun yere warp belirle (yöneticiler)"
+    aliases: []
+    args:
+      warp: "WARP"
+  delwarp:
+    description: "Bir warpı sil (yöneticiler)"
+    aliases: []
+    args:
+      warp: "WARP"
+  warps:
+    description: "Evler ve warplar menüsünü aç (veya warpları listele)"
+    aliases: []
+  spawn:
+    description: "Spawn noktasına geçit aç"
+    aliases: []
+  setspawn:
+    description: "Bulunduğun yere spawn belirle (yöneticiler)"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
+  rtp:
+    description: "Rastgele güvenli bir yere geçit aç"
+    aliases: []
+    args:
+      class: "CLASS"
+style:
+  title: "Stil: {name}"
+  particle: "Çerçeve parçacıkları: {value}"
+  sound: "Ortam sesi: {value}"
+  arrival: "Varış efekti: {value}"
+  cycle-lore: "Sol tık: sonraki · Sağ tık: önceki"
+  preview: "Önizleme"
+  preview-lore: "Stili yalnızca sana gösterir"
+  preview-far: "Önizlemek için portalın dünyasında dur."
+  save-failed: "Stil kaydedilemedi."
+  choice:
+    none: "Yok"
+    end_rod: "Beyaz kıvılcımlar"
+    portal: "Portal sisi"
+    enchant: "Rünler"
+    soul_fire_flame: "Ruh alevleri"
+    glow: "Parıltı"
+    cherry_leaves: "Kiraz yaprakları"
+    snowflake: "Kar taneleri"
+    flame: "Alevler"
+    dragon_breath: "Ejderha nefesi"
+    happy_villager: "Yeşil yıldızlar"
+    beacon: "İşaret fişeği uğultusu"
+    amethyst: "Ametist çınlaması"
+    conduit: "Conduit atışı"
+    bell: "Çan yankısı"
+    flash: "Flaş"
+    swirl: "Girdap"
+    sparkle: "Işıltı"
+
+hours:
+  menu: "Açılış saatleri"
+  menu-lore: "{hours}"
+  title: "Açılış saatleri: {name}"
+  always: "Her zaman açık"
+  no-days: "gün yok"
+  day-on: "{day}: açık"
+  day-off: "{day}: kapalı"
+  day-lore: "Bu günü değiştirmek için tıkla"
+  open: "{time} saatinde açılır"
+  close: "{time} saatinde kapanır"
+  time-lore: "Sol +1 sa · Sağ −1 sa · Shift ±15 dk"
+  timed: "Zamanlı: {hours}"
+  always-item: "Her zaman açık"
+  toggle-lore: "Her zaman açık ile açılış saatleri arasında geçiş için tıkla"
+  save-failed: "<red>Açılış saatleri kaydedilemedi."
+  closed: "<gold>🕒 {name} şu an kapalı. {time} sonra açılır."
+  bar-open: "<green>🕒 {name} açık · {time} sonra kapanır"
+  bar-closed: "<gold>🕒 {name} kapalı · {time} sonra açılır"
+  bar-paused: "{name} duraklatıldı."
+  bar-always: "<green>🕒 {name} açık"
+  bar-never: "<gray>🕒 {name} için açık gün yok"
+  day:
+    "1": "Pzt"
+    "2": "Sal"
+    "3": "Çar"
+    "4": "Per"
+    "5": "Cum"
+    "6": "Cmt"
+    "7": "Paz"
+
+panel:
+  page: "Sayfa {page} / {pages}"
+  nearby: "Yakında"
+  nearby-desc: "Bu dünyada kullanabileceğin en yakın portalları mesafeleriyle listeler"
+  create: "Yeni portal"
+  create-desc: "Bulunduğun yerde, bakış yönüne dönük 3x3 portal; adı sonra yazarsın"
+  tab-edit: "Yönet"
+  tab-hours: "Saatler"
+  hours-open: "Açılış"
+  hours-close: "Kapanış"
+  setting:
+    title: "Ayarlar"
+    public: "Herkese açık erişim"
+    public-desc: "İzni olan herkes kullanabilir; eşyalar ve yaratıklar da geçer"
+    paused: "Duraklatıldı"
+    paused-desc: "Yolculuğu ve görüntüleri iki yönde durdurur; bağlantılar ve erişim listeleri kalır"
+    warmup: "Tik cinsinden bekleme"
+    warmup-desc: "Yolculuktan önce portalda geçen süre; 20 tik 1 saniyedir (0 ile 200)"
+    style: "Stil"
+    particle: "Çerçeve parçacıkları"
+    particle-desc: "Bu portalın çerçevesi boyunca parçacıklar"
+    sound: "Ortam sesi"
+    sound-desc: "Oyuncuların bu portalın yakınında duyduğu ses"
+    arrival: "Varış efekti"
+    arrival-desc: "Birisi bu portaldan vardığında oluşan efekt"
+    always-desc: "Kapalı: portal yalnızca aşağıdaki günlerde ve saatler arasında açılır"
+    day-desc: "Portal bu gün açılır"
+    day-1: "Pazartesi"
+    day-2: "Salı"
+    day-3: "Çarşamba"
+    day-4: "Perşembe"
+    day-5: "Cuma"
+    day-6: "Cumartesi"
+    day-7: "Pazar"
+  details: "Ayrıntılar"
+  world: "Dünya"
+  position: "Konum"
+  size: "Boyut"
+  owner: "Sahip"
+  access: "Erişim"
+  delete-confirm: "{name} silinsin ve bağlantıları kaldırılsın mı?"
+  link-confirm: "{name}, {target} ile bağlansın mı? Mevcut bağlantılar değiştirilir."
+  unlink-confirm: "{name} bağlantısı kaldırılsın mı? İki portal de kalır."
+  minutes: "Gece yarısından sonraki dakika (0–1439)."
+  trust-help: "{player} oyuncusunun portal özelken de kullanmasına izin ver. Herkese açık erişim değişmez."
+  trust-title: "Portal erişimi"
+  change-failed: "Değişiklik uygulanamadı. Sohbet mesajına bak."
+gate:
+  unsafe-save: "Üstünde boşluk olan güvenli bir zeminde dur ve tekrar dene."
+  entity-used: "{0} bu geçidi kullandı. {1} enerji iade edilmeyecek."
+  one-way: "Tek yönlü geçit. Hedefte dönüş geçidi yok."
+  no-recharge: "Bu geçit {0} enerji gerektiriyor. Sende {1} var. Yeniden şarj kapalı."
+  opened-private: "{0} warpı senin için {1} sn açık."
+  disabled: "<red>Yolculuk geçitleri kapalı."
+  import-started: "<gray>HuskHomes'tan evler ve warplar okunuyor …"
+  import-failed: "<red>HuskHomes içe aktarma başarısız: {0}"
+  import-done: "<green>HuskHomes içe aktarma: {0} ev ve {1} warp eklendi. <gray>Zaten var: {2}, dünya yüklenmemiş: {3}."
+  no-homes: "<gray>Henüz evin yok. /sethome [NAME] ile bir tane belirle."
+  unknown-home: "<red>{0} adında bir ev yok. <gray>/homes komutuna bak."
+  invalid-name: "<red>1–32 küçük harf, rakam, alt çizgi veya tire kullan."
+  home-limit: "<red>En fazla {0} evin olabilir. Birini /delhome NAME ile sil."
+  home-set: "<green>{0} evi buraya ayarlandı."
+  home-deleted: "<yellow>{0} evi silindi."
+  homes: "<gray>Evlerin ({1}/{2}): <white>{0}"
+  unknown-warp: "<red>{0} adında bir warp yok. <gray>/warps komutuna bak."
+  warp-set: "<green>{0} warpı buraya ayarlandı."
+  warp-deleted: "<yellow>{0} warpı silindi."
+  no-warps: "<gray>Henüz warp yok."
+  warps: "<gray>Warplar: <white>{0}"
+  energy-off: "<gray>Portal enerjisi bu sunucuda kapalı."
+  energy: "<light_purple>Portal enerjisi: <white>{0}/{1}</white> <gray>({2} sonra dolu)"
+  energy-title: "Portal enerjisi"
+  energy-used: "<light_purple>Portal enerjisi -{0}: <white>{1}/{2}"
+  no-energy: "<red>Yeterli portal enerjisi yok: bu geçit {0} gerektiriyor, sende {1} var. <gray>{2} sonra hazır."
+  refunded: "<gray>Geçit kullanılmadı: {0} portal enerjisi iade edildi."
+  vehicle: "<red>Önce aracından in."
+  cooldown: "<red>Başka bir geçit açmadan önce {0} sn bekle."
+  no-room: "<red>Geçit için yer yok: bir duvarın önünde ya da 1 blok genişliğinde ve 2 blok yüksekliğinde boş bir alanda dur, veya boş bir zemine bak."
+  opened-home: "<light_purple>Ev geçidi ({0}) {1} sn açık. İçeri gir!"
+  opened-warp: "<light_purple>{0} warpına geçit {1} sn açık. İçeri gir – diğerleri de takip edebilir."
+  closing: "<light_purple>Geçit {0} sn sonra kapanır"
+  forming: "<light_purple>Geçit ({0}) oluşuyor: {1} sn."
+  forming-bar: "<light_purple>Geçit {0} sn sonra oluşur"
+  opened-spawn: "<light_purple>Spawn noktasına geçit {1} sn açık. İçeri gir!"
+  opened-random: "<light_purple>Rastgele bir yere ({0}) geçit {1} sn açık. Üstüne bas!"
+  spawn-set: "<green>Sunucunun spawn noktası artık burası ({0})."
+  spawn-set-world: "<green>{0} dünyasının spawn noktası artık burası."
+  first-spawn-set: "<green>Yeni oyuncular artık burada başlıyor ({0}). <gray>spawn.on-first-join açıkken kullanılır."
+  first-spawn-set-world: "<green>{0} dünyasındaki yeni oyuncular artık burada başlıyor. <gray>spawn.on-first-join açıkken kullanılır."
+  first-spawn-cleared: "<yellow>İlk giriş spawn noktası kaldırıldı: yeni oyuncular spawn noktasına gider."
+  first-spawn-none: "<gray>İlk giriş spawn noktası ayarlanmamış."
+  moved: "<yellow>Kayıtlı yerin engellenmişti; {0} blok yukarıda vardın."
+  setspawn-usage: "<gray>Kullanım: /setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home artık seni {0} evine götürür."
+effects-particles-on: "<green>Portal parçacıkları sana yeniden gösteriliyor."
+effects-particles-off: "<yellow>Portal parçacıkları senin için gizlendi."
+effects-sound-on: "<green>Portal seslerini yeniden duyuyorsun."
+effects-sound-off: "<yellow>Portal sesleri senin için kapatıldı."
+feature-off: "<red>Bu özellik bu sunucuda kapalı."
+feature-needs: "<red>Bunun için bu sunucuda kapalı olan “{0}” ({1}) gerekiyor."
+feature-names:
+  random-teleport: "Rastgele ışınlanma"
+  random-teleport-short-commands: "Kısa komut /rtp"
+  random-teleport-take-others-along: "Diğerleri rastgele geçitlerden takip eder"
+  random-teleport-return: "Rastgele yerlerden dönüş geçidi"
+  random-teleport-preview-marker: "Modelde iniş işareti"
+  more-destinations: "Daha fazla hedef"
+  entry-commands: "Giriş komutları"
+  entity-travel-riders: "Binenler de yolculuk eder"
+  native-instant-travel: "Yerel Nether gecikmesini atla"
+  entity-travel-tnt-and-falling-blocks: "TNT ve düşen blokların herkese açık portallardan geçmesine izin ver"
+  entity-travel-private-hunters: "Takip eden yaratıkların özel rotalardan geçmesine izin ver"
+  travel-gates-bring-from-home: "Yerel varlıkları evden geri getir"
+  opening-hours-continuous-countdown: "Açılış saatlerini sürekli göster"
+  manual-portals: "Kendi portalların"
+  trips: "Çok duraklı yolculuklar"
+  designer: "Portal tasarımcısı"
+  maintenance: "Bakım modu"
+  travel-gates-homes: "Ev geçitleri"
+  travel-gates-warps: "Warp geçitleri"
+  import: "HuskHomes içe aktarma"
+  use-world-links: "Dünya bağlantıları"
+  tutorial: "Eğitim"
+  end-portals: "End Geçidi görüntüleri"
+  nether-portals: "Nether Geçidi görüntüleri"
+  entity-travel: "Varlık yolculuğu"
+  menu: "Portal menüsü"
+  trust: "Güvenilir oyuncular"
+  opening-hours: "Açılış saatleri"
+  travel-gates: "Yolculuk geçitleri"
+  travel-gates-energy: "Portal enerjisi"
+  instant-travel: "Anında yolculuk"
+  end-portals-gateways: "End geçidi görüntüleri"
+  end-portals-return-view: "End'den geri bakış"
+  entity-travel-objects: "Eşyalar ve nesneler yolculuk eder"
+  entity-travel-projectiles: "Mermiler yolculuk eder"
+  entity-travel-mobs: "Yaratıklar yolculuk eder"
+  entity-travel-vehicles: "Araçlar yolculuk eder"
+  trust-player-menu: "Oyuncu menüsünde portal erişimi"
+  travel-gates-short-commands: "Kısa komutlar /home ve /warp"
+  travel-gates-warps-take-others-along: "Warplarda diğerlerini de götür"
+  nether-portals-prepare-counterpart: "Nether karşılığını hazırla"
+  nether-portals-match-size: "Nether Geçidi boyutunu eşleştir"
+  end-portals-prepare-arrival-platform: "End varış platformunu hazırla"
+  end-portals-generate-destination-chunks: "End hedef chunk'larını üret"
+  travel-gates-warps-permission-per-warp: "Her warp için ayrı izin"
+  rankings: "Sıralamalar"
+  spawn: "Spawn"
+  flat-portals: "Düz portallar"
+  doors: "Kapı portalları"
+  spawn-short-commands: "Kısa komutlar /spawn ve /setspawn"
+  spawn-use-gate: "Spawn'a geçitle git"
+  spawn-energy: "Spawn geçidi enerji harcar"
+  spawn-take-others-along: "Spawn geçidi diğerlerini de götürür"
+  spawn-on-first-join: "İlk girişte spawn"
+  spawn-on-join: "Her girişte spawn"
+  spawn-on-respawn: "Yeniden doğarken spawn"
+  doors-view: "Bağlı kapılardan görüntü"
+  travel-gates-upgrades: "Geçit yükseltmeleri"
+  travel-gates-return: "Geçitlerden geri yürü"
+  travel-gates-floor-gates: "Zemindeki geçitler"
+  travel-gates-entities: "Yaratıklar ve eşyalar geçitlerden geçer"
+features:
+  random-teleport: "/rtp: rastgele güvenli bir yere zemin geçidi, modeliyle birlikte"
+  random-teleport-short-commands: "Kısa komut /rtp; yeniden başlatma gerekir"
+  random-teleport-take-others-along: "/rtp kullanan diğerleri aynı geçitten takip edebilir"
+  random-teleport-return: "Geçit açıkken hedefte geri dönüş geçidi durur"
+  random-teleport-preview-marker: "Modelde kırmızı bir direk iniş noktasını işaretler"
+  more-destinations: "Bir portalın bağlantısının yanı sıra rastgele veya sırayla seçilen daha fazla hedefi olabilir"
+  entry-commands: "Birisi portaldan geçtiğinde çalışan komutlar (yöneticiler ayarlar)"
+  entity-travel-riders: "Bir oyuncunun bindiği tekne, vagon, at veya domuz üzerindekilerle birlikte geçer"
+  native-instant-travel: "Yerel Nether gecikmesini atla"
+  entity-travel-tnt-and-falling-blocks: "TNT ve düşen blokların herkese açık portallardan geçmesine izin ver"
+  entity-travel-private-hunters: "Takip eden yaratıkların özel rotalardan geçmesine izin ver"
+  travel-gates-bring-from-home: "Yerel varlıkları evden geri getir"
+  opening-hours-continuous-countdown: "Açılış saatlerini sürekli göster"
+  manual-portals: "Kendi portalların: görüntüler, yolculuk ve /vportal portal komutları"
+  trips: "Birkaç portal üzerinden çok duraklı yolculuklar"
+  designer: "Portal tasarımcısı: parçacıklar, ses ve varış efekti"
+  maintenance: "Portal başına bakım modu (duraklat ve sürdür)"
+  travel-gates-homes: "Ev geçitleri: /home, /sethome, /delhome, /homes"
+  travel-gates-warps: "Warp geçitleri: /warp, /warps, /setwarp, /delwarp"
+  import: "Evleri ve warpları HuskHomes'tan içe aktar"
+  use-world-links: "Yerel portallar için çok dünyalı eklentilerin dünya bağlantılarını kullan"
+  tutorial: "Core ana menüsünde eğitim; yeniden başlatma gerekir"
+  end-portals: "End portalları varış alanını gösterir"
+  nether-portals: "Nether portalları öbür tarafı gösterir"
+  entity-travel: "Eşyalar, yaratıklar ve araçlar herkese açık portallardan geçer"
+  menu: "Portal menüsü (/vportal menu ve Core ana menüsü)"
+  trust: "Özel portallar için güvenilir oyuncular"
+  opening-hours: "Portal başına açılış saatleri"
+  travel-gates: "Evler ve warplar için yolculuk geçitleri"
+  travel-gates-energy: "Geçitlerin harcadığı portal enerjisi"
+  instant-travel: "Nether beklemesi olmadan anında yolculuk"
+  end-portals-gateways: "End geçitleri çıkışlarına bir pencere gösterir"
+  end-portals-return-view: "End'den geri görüntü"
+  entity-travel-objects: "Eşyalar, XP, TNT ve düşen bloklar yolculuk eder"
+  entity-travel-projectiles: "Oklar, kartopları ve ender incileri yolculuk eder"
+  entity-travel-mobs: "Yaratıklar portallardan yolculuk eder"
+  entity-travel-vehicles: "Boş madenci arabaları ve tekneler yolculuk eder"
+  trust-player-menu: "Core oyuncu menüsünde portal erişimi girişi"
+  travel-gates-short-commands: "Kısa komutlar /home ve /warp; yeniden başlatma gerekir"
+  travel-gates-warps-take-others-along: "Warp geçitleri diğer oyuncuları da götürür"
+  nether-portals-prepare-counterpart: "Bir Nether Geçidi'nin karşılığını hazırla"
+  nether-portals-match-size: "Aynı açıklık boyutu ve yönde bir Nether karşılığı hazırla"
+  end-portals-prepare-arrival-platform: "End'deki varış platformunu hazırla"
+  end-portals-generate-destination-chunks: "End portallarının hedef chunk'larını üret"
+  travel-gates-warps-permission-per-warp: "Her warp kendi iznini gerektirir"
+  rankings: "Portal yolculukları ve kurulan portalların sıralamaları, Vystorm Boards için (Core 0.67.0 veya daha yeni)"
+  spawn: "/spawn ve /setspawn: sunucu spawn noktasına bir geçit"
+  flat-portals: "Zeminde veya tavanda duran portallar; düz bir obsidiyen çerçeveden de yakılabilir"
+  doors: "Portal çifti olarak bağlanan iki gerçek kapı"
+  spawn-short-commands: "Kısa komutlar /spawn ve /setspawn; yeniden başlatma gerekir"
+  spawn-use-gate: "/spawn bir geçit açar; kapalı: hemen yolculuk"
+  spawn-energy: "Spawn geçidi, warp gibi portal enerjisi harcar"
+  spawn-take-others-along: "Spawn geçidi diğer oyuncuları da götürür"
+  spawn-on-first-join: "Yeni oyuncular spawn noktasında başlar"
+  spawn-on-join: "Her oyuncu girişte spawn noktasına gönderilir"
+  spawn-on-respawn: "Yatağı veya çapası olmayan oyuncular spawn noktasında yeniden doğar"
+  doors-view: "Açık bağlı bir kapı öbür tarafı gösterir"
+  travel-gates-upgrades: "Oyuncular geçitlerini deneyim seviyeleriyle geliştirir: boyut, oluşma süresi, açık kalma süresi"
+  travel-gates-return: "Geçidin hedefte, geri yürünebilen ikinci bir geçidi vardır"
+  travel-gates-floor-gates: "Aşağı bakmak önündeki zeminde geçidi açar"
+  travel-gates-entities: "Yaratıklar, hayvanlar ve eşyalar açık geçitlerden geçer; avlanan yaratıklar takip eder"
+upgrade:
+  track-size: "Geçit boyutu"
+  track-build-time: "Oluşma süresi"
+  track-open-time: "Açık kalma süresi"
+  bought: "<green>{0} geliştirildi: şimdi {1}. <gray>({2} seviye)"
+  maxed: "<gray>{0} en yüksek seviyede."
+  too-few: "<red>{0}: sonraki seviye {1} deneyim seviyesi tutuyor, sende {2} var."
+  unknown: "<red>{0} adında bir yükseltme yok. <gray>size, build-time veya open-time kullan."
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>({3} seviye, /vportal upgrades)"
+  line-max: "<gray>{0}: <white>{1}</white> (en yüksek seviye)"
+placeholder:
+  energy: "Oyuncunun portal enerjisi; enerji kapalıyken boş"
+  energy_max: "En yüksek portal enerjisi"
+  energy_percent: "Yüzde olarak portal enerjisi"
+  energy_full_in: "Enerjinin dolmasına kalan süre; doluyken boş"
+  energy_enabled: "true veya false: portal enerjisi açık"
+  homes_count: "Oyuncunun evleri; ev geçitleri kapalıyken boş"
+  homes_max: "Oyuncunun sahip olabileceği ev sayısı"
+  warps_count: "Sunucudaki warplar; warp geçitleri kapalıyken boş"
+  portals_owned: "Oyuncunun kendi portalları; elle kurulan portallar kapalıyken boş"
+  portals_total: "Tüm elle kurulan portallar"
+  portal_open: "true veya false: adı verilen portal şu an açık"
+rankings:
+  travels:
+    label: "Portal yolculukları"
+    description: "Portallar ve yolculuk geçitleriyle yolculuklar"
+  built:
+    label: "Kurulan portallar"
+    description: "Oyuncunun sahip olduğu portallar"
+travel:
+  tab-random: "Rastgele"
+  random-button: "{name}: {min}–{max} blok"
+  random-hint: "Rastgele güvenli bir yere zemin geçidi açar"
+  entry: "Ev ve warp"
+  entry-desc: "Evlerin ve warplar: geçit aç, belirle veya sil"
+  title: "Evler ve warplar"
+  homes: "Evler ({count}/{max})"
+  warps: "Warplar ({count})"
+  set-home: "Evi buraya belirle"
+  set-home-hint: "Bir ad yaz; ev, şu an durduğun yerdir"
+  set-warp: "Warpı buraya belirle"
+  set-warp-hint: "Bir ad yaz; warp, şu an durduğun yerdir"
+  name-hint: "ad"
+  no-homes: "Henüz ev yok"
+  no-warps: "Henüz warp yok"
+  home-hint: "Bu eve bir geçit aç"
+  warp-hint: "Bu warpa bir geçit aç"
+  delete: "{name} sil"
+  delete-home-title: "Ev silinsin mi?"
+  delete-home-text: "{name} evi silinecek."
+  delete-warp-title: "Warp silinsin mi?"
+  delete-warp-text: "{name} warpı herkes için silinecek."
+  portals: "Portallar"
+  close: "Kapat"
+  prompt-home-title: "Yeni ev"
+  prompt-home: "Evin adı (harf, rakam, - ve _):"
+  prompt-warp-title: "Yeni warp"
+  prompt-warp: "Warpın adı (harf, rakam, - ve _):"
+  prompt-failed: "<gray>Adı {command} ile yaz."
+  chest-title: "Evler ve warplar ({page}/{pages})"
+  home-item: "<green>{name} evi"
+  warp-item: "<aqua>{name} warpı"
+  travel-lore:
+    - "<yellow>Sol tık: geçit aç"
+  travel-delete-lore:
+    - "<yellow>Sol tık: geçit aç"
+    - "<gray>İki kez sağ tık: sil"
+  delete-only-lore:
+    - "<gray>Bu warpı kullanamazsın"
+    - "<gray>İki kez sağ tık: sil"
+  armed-lore:
+    - "<red>{name} silmek için tekrar sağ tıkla"
+    - "<gray>Başka herhangi bir tık onu korur"
+  empty: "<gray>Henüz ev veya warp yok"
+  set-home-item: "<green>Evi buraya belirle"
+  set-home-lore:
+    - "<gray>Evlerin: {count}/{max}"
+    - "<yellow>Tıkla ve bir ad gir"
+  set-warp-item: "<aqua>Warpı buraya belirle"
+  set-warp-lore:
+    - "<gray>Warp kullanabilen herkes için"
+    - "<yellow>Tıkla ve bir ad gir"
+  portals-item: "<yellow>Portallar"
+  spawn-section: "Spawn"
+  spawn: "Spawn"
+  spawn-hint: "Spawn noktasına bir geçit aç"
+  set-spawn: "Spawn belirle"
+  set-spawn-title: "Spawn belirlensin mi?"
+  set-spawn-text: "Spawn şimdi durduğun yer olacak."
+  spawn-item: "<gold>Spawn"
+  spawn-lore:
+    - "<yellow>Tık: spawn noktasına geçit aç"
+  set-spawn-item: "<gold>Spawn'ı buraya belirle"
+  set-spawn-lore:
+    - "<gray>Bu sunucudaki herkes için"
+    - "<yellow>Tık: spawn durduğun yer olur"
+  set-first: "İlk spawn"
+  set-first-hint: "Yeni oyuncular tam durduğun yerde başlar"
+  upgrades: "Geçit yükseltmeleri (seviyelerin: {levels})"
+  upgrade-size: "Geçit boyutu: {now} → {next} ({cost} seviye)"
+  upgrade-size-max: "Geçit boyutu: {now} (en yüksek seviye)"
+  upgrade-size-hint: "Daha büyük geçit: hayvanlara ve aynı anda birkaç kişiye yer"
+  upgrade-size-lore:
+    - "<gray>Daha büyük geçit: hayvanlara ve aynı anda birkaç kişiye yer"
+    - "<yellow>Tık: sonraki seviyeyi satın al"
+  upgrade-build-time: "Oluşma süresi: {now} sn → {next} sn ({cost} seviye)"
+  upgrade-build-time-max: "Oluşma süresi: {now} sn (en yüksek seviye)"
+  upgrade-build-time-hint: "Geçit daha hızlı oluşur"
+  upgrade-build-time-lore:
+    - "<gray>Geçit daha hızlı oluşur"
+    - "<yellow>Tık: sonraki seviyeyi satın al"
+  upgrade-open-time: "Açık kalma süresi: {now} sn → {next} sn ({cost} seviye)"
+  upgrade-open-time-max: "Açık kalma süresi: {now} sn (en yüksek seviye)"
+  upgrade-open-time-hint: "Geçit daha uzun açık kalır"
+  upgrade-open-time-lore:
+    - "<gray>Geçit daha uzun açık kalır"
+    - "<yellow>Tık: sonraki seviyeyi satın al"
+  upgrade-title: "Bu yükseltme satın alınsın mı?"
+  upgrade-text: "{cost} deneyim seviyesi tutar."
+  upgrades-item: "<green>Geçit yükseltmeleri"
+  upgrades-lore:
+    - "<gray>Seviyelerin: {levels}"
+    - "<yellow>Tık: boyut, oluşma süresi, açık kalma süresi"
+  upgrades-title: "Geçit yükseltmeleri"
+  tab-homes: "Evler {count}/{max}"
+  tab-warps: "Warplar {count}"
+  tab-upgrades: "Yükseltme"
+  your-levels: "Seviyelerin: {levels}"
+  go-spawn: "Spawn'a git"
+  new-home: "Yeni ev"
+  new-warp: "Yeni warp"
+  upgrades-levels: "<green>Deneyim seviyelerin: {levels}"
+  upgrades-back: "<yellow>Geri"
+  set-first-title: "İlk giriş spawn noktası belirlensin mi?"
+  set-first-text: "Yeni oyuncular şimdi durduğun yerde başlayacak."
+  clear-first: "İlkini temizle"
+  clear-first-title: "İlk giriş spawn noktası temizlensin mi?"
+  clear-first-text: "Yeni oyuncular yine spawn noktasında başlayacak."
+  first-item: "<green>İlk giriş spawn noktası"
+  first-lore:
+    - "<gray>Yeni oyuncuların başladığı yer"
+    - "<yellow>Sol tık: buraya belirle"
+  first-lore-set:
+    - "<gray>Ayarlandı: yeni oyuncular orada başlar"
+    - "<yellow>Sol tık: buraya belirle"
+    - "<gray>Sağ tık: temizle"
+  menu-item: "<green>Evler ve warplar"
+  menu-item-lore:
+    - "<gray>Bir eve veya warpa geçit aç"
+
+qol:
+  delete-trip: "Yolculuğu sil"
+  hub: "/vmenu'ye dön"
+  trips: "Yolculuklar"
+  rename: "Portalı yeniden adlandır"
+  trusted: "Güvenilir oyuncular"
+  add: "Oyuncu ekle"
+  revoke: "{name} erişimini geri al"
+  new-trip: "Yeni yolculuk"
+  cancel: "Yolculuğu iptal et"
+  start: "Yolculuğu başlat"
+  save: "Rotayı kaydet"
+  stops: "Durakları sırayla seç"
+  width: "Genişlik · {value}"
+  height: "Yükseklik · {value}"
+  changed: "Hedef değişti. Tekrar gözden geçir."
+  homes: "Evler"
+  warps: "Warplar"
+  filter: "Ada göre filtrele"
+extras:
+  cli-done: "<green>{name} portalı için kaydedildi."
+  cli-usage: "<yellow>/vportal extras AD [dest add|remove PORTAL | mode random|rotate | cmd add console|player COMMAND | cmd remove NUMBER | cmd clear]"
+  destinations: "Daha fazla hedef"
+  commands: "Giriş komutları"
+  mode: "Seçim: {mode}"
+  mode-random: "rastgele"
+  mode-rotate: "sırayla"
+  view-hint: "<gray>{1} yerden birine açılır, {0} seçilir. Görüntü {2} noktasını gösterir."
+  needs-link: "Önce portalı bağla: ek hedefler bağlantısına eklenir"
+  add-destination: "Hedef ekle"
+  link: "Bağlantı: {name} (her zaman hedeflerden biri)"
+  remove-destination: "{name} kaldır"
+  destinations-title: "{name} hedefleri"
+  add-console: "Konsol komutu ekle"
+  add-player: "Oyuncu komutu ekle"
+  add-console-question: "Konsol için komut, eğik çizgi olmadan. Süslü parantez alanları: player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "Oyuncunun kendi izinleriyle kendisinin çalıştırdığı komut, eğik çizgi olmadan"
+  command-empty: "<red>Boş komut: hiçbir şey eklenmedi."
+  remove-command: "Kaldır: {command}"
+  commands-title: "{name} komutları"
+  commands-permission: "<red>Giriş komutlarını yalnızca vystormportals.commands iznine sahip oyuncular ayarlayabilir."
+rtp:
+  failed: "<red>Yer arama başarısız oldu; sunucu günlüğüne bak."
+  searching: "<gray>Güvenli bir yer aranıyor ({0})…"
+  unknown-class: "<red>Bilinmeyen mesafe {0}. Seç: {1}"
+  cooldown: "<yellow>Sonraki rastgele yolculuktan önce {0} sn bekle ({1})."
+  none-found: "<red>Güvenli yer bulunamadı ({0}). Tekrar dene."
+  busy: "<gray>Hâlâ yer aranıyor…"
+
+duration:
+  minutes: "{minutes}dk {seconds}sn"
+  seconds: "{seconds}sn"

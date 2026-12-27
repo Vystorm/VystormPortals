@@ -184,7 +184,7 @@ elements:
 
 `rankings.enabled: false` removes both rankings as soon as the settings are reloaded and stops counting; the counts already kept stay. `/vadmin placeholders rankings portals` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.66.0 or newer.
 
-Use `/vportal help` for portal creation, linking, trust, preview, menu and maintenance commands. Settings live in `config.yml`; portal definitions in `portals.yml`. Localized text is supplied in English, German, French, Italian, Brazilian Portuguese, Russian and Simplified Chinese. Core provides language selection, command aliases and safe fallback dialogs.
+Use `/vportal help` for portal creation, linking, trust, preview, menu and maintenance commands. Settings live in `config.yml`; portal definitions in `portals.yml`. Localized text is supplied in English, German, French, Spanish, Italian, Brazilian Portuguese, Russian, Simplified Chinese, Dutch, Polish, Indonesian, Japanese, Korean, Turkish, Vietnamese and Greek. Core provides language selection, command aliases and safe fallback dialogs.
 
 ## Build
 

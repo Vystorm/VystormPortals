@@ -1,0 +1,15 @@
+title: 'Portale'
+pages:
+  - title: 'Zbuduj portal'
+    gif: "tutorial/build.gif"
+    text: |
+      Stań tam, gdzie ma być portal, i utwórz go przez /vportal (lub /portal). Połącz dwa swoje portale, a zobaczysz przez nie drugą stronę.
+  - title: 'Dostęp i zaufanie'
+    gif: "tutorial/access.gif"
+    text: |
+      Otwórz portal dla wszystkich albo zostaw go prywatnym i zaufaj wybranym graczom. Portale Netheru i Endu też pokazują drugą stronę.
+      Wpisz /vportal help, aby zobaczyć wszystkie komendy.
+  - title: 'Bramy domu i warpów'
+    gif: "tutorial/gates.gif"
+    text: |
+      Ustaw dom przez /sethome i otwórz tam bramę przez /home. Portal wielkości drzwi pojawia się w ścianie przed tobą (lub na otwartej przestrzeni) i pokazuje cel – wejdź w niego w ciągu 10 sekund. /warp NAME otwiera bramę do warpa serwera, za którą mogą podążyć znajomi. Przy włączonej energii portali dłuższe podróże kosztują więcej, a energia z czasem się odnawia (/vportal energy).

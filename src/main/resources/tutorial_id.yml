@@ -1,0 +1,15 @@
+title: 'Portal'
+pages:
+  - title: 'Bangun portal'
+    gif: "tutorial/build.gif"
+    text: |
+      Berdirilah di tempat portal akan dibuat lalu buat dari /vportal (atau /portal). Tautkan dua portalmu dan kamu bisa melihat sisi seberangnya.
+  - title: 'Akses dan kepercayaan'
+    gif: "tutorial/access.gif"
+    text: |
+      Buka portal untuk semua orang atau biarkan pribadi dan percayai pemain tertentu. Portal Nether dan End juga menampilkan sisi seberang.
+      Ketik /vportal help untuk melihat semua perintah.
+  - title: 'Gerbang rumah dan warp'
+    gif: "tutorial/gates.gif"
+    text: |
+      Atur rumah dengan /sethome lalu buka gerbang di sana dengan /home. Portal seukuran pintu terbentuk di dinding di depanmu (atau di tempat terbuka) dan menampilkan tujuan – masuklah dalam 10 detik. /warp NAME membuka gerbang ke warp server yang bisa diikuti teman. Dengan energi portal aktif, perjalanan yang lebih jauh butuh lebih banyak energi dan energi terisi kembali seiring waktu (/vportal energy).

@@ -8,7 +8,15 @@
     "it": "I portali sono pronti. Alcune scelte definiscono i viaggi sul tuo server.",
     "pt_br": "Os portais estão prontos. Algumas escolhas definem as viagens no seu servidor.",
     "ru": "Порталы готовы. Несколько решений определят, как работают путешествия.",
-    "zh_cn": "传送门已可使用。几个选项决定服务器上的传送体验。"
+    "zh_cn": "传送门已可使用。几个选项决定服务器上的传送体验。",
+    "nl": "Portalen zijn klaar voor gebruik. Een paar keuzes bepalen hoe reizen op je server aanvoelt.",
+    "pl": "Portale są gotowe do użycia. Kilka decyzji określa, jak działają podróże na twoim serwerze.",
+    "id": "Portal siap digunakan. Beberapa pilihan menentukan bagaimana perjalanan terasa di servermu.",
+    "ja": "ポータルはすぐ使えます。いくつかの選択でサーバーの移動の感覚が決まります。",
+    "ko": "포탈을 바로 사용할 수 있습니다. 몇 가지 선택으로 서버의 이동 방식이 정해집니다.",
+    "tr": "Portallar kullanıma hazır. Birkaç seçim, sunucunda yolculuğun nasıl hissettireceğini belirler.",
+    "vi": "Cổng đã sẵn sàng để dùng. Vài lựa chọn quyết định cách di chuyển trên máy chủ của bạn.",
+    "el": "Οι πύλες είναι έτοιμες για χρήση. Μερικές επιλογές καθορίζουν πώς είναι τα ταξίδια στον διακομιστή σου."
   },
   "questions": [
     {
@@ -21,7 +29,15 @@
         "it": "Viaggiare nei portali del Nether senza la solita attesa?",
         "pt_br": "Viajar pelos portais do Nether sem a espera normal?",
         "ru": "Перемещаться через порталы Нижнего мира без ожидания?",
-        "zh_cn": "穿过下界传送门时取消等待？"
+        "zh_cn": "穿过下界传送门时取消等待？",
+        "nl": "Door Nether-portalen reizen zonder de gebruikelijke wachttijd?",
+        "pl": "Podróżować przez portale Netheru bez zwykłego czekania?",
+        "id": "Bepergian lewat portal Nether tanpa menunggu seperti biasa?",
+        "ja": "ネザーポータルを通常の待ち時間なしで通る？",
+        "ko": "평소의 대기 시간 없이 네더 차원문으로 이동할까요?",
+        "tr": "Nether portallarından olağan bekleme olmadan geçilsin mi?",
+        "vi": "Đi qua cổng Nether mà không phải chờ như thường lệ?",
+        "el": "Ταξίδι μέσω πυλών του Nether χωρίς τη συνηθισμένη αναμονή;"
       },
       "type": "choice",
       "recommended": "on",
@@ -36,7 +52,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:instant-travel": true
@@ -52,7 +76,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:instant-travel": false
@@ -70,7 +102,15 @@
         "it": "Preparare nuove destinazioni per le anteprime?",
         "pt_br": "Preparar novos destinos para prévias?",
         "ru": "Подготавливать новые места для предпросмотра?",
-        "zh_cn": "为预览准备新的下界和末地目的地？"
+        "zh_cn": "为预览准备新的下界和末地目的地？",
+        "nl": "Nieuwe Nether- en End-bestemmingen voorbereiden voor voorbeeldweergaven?",
+        "pl": "Przygotować nowe cele w Netherze i Endzie na potrzeby podglądów?",
+        "id": "Siapkan tujuan Nether dan End baru untuk pratinjau?",
+        "ja": "プレビュー用に新しいネザーとジ・エンドの行き先を準備する？",
+        "ko": "미리보기를 위해 새 네더와 디 엔드 목적지를 준비할까요?",
+        "tr": "Önizlemeler için yeni Nether ve End hedefleri hazırlansın mı?",
+        "vi": "Chuẩn bị điểm đến Nether và End mới cho bản xem trước?",
+        "el": "Προετοιμασία νέων προορισμών Nether και End για προεπισκοπήσεις;"
       },
       "type": "choice",
       "recommended": "off",
@@ -85,7 +125,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:nether-portals.prepare-counterpart": true,
@@ -103,7 +151,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:nether-portals.prepare-counterpart": false,
@@ -123,7 +179,15 @@
         "it": "Cosa può attraversare i portali pubblici oltre ai giocatori?",
         "pt_br": "O que pode atravessar portais públicos além de jogadores?",
         "ru": "Что, кроме игроков, проходит через публичные порталы?",
-        "zh_cn": "除玩家外，什么可以穿过公共传送门？"
+        "zh_cn": "除玩家外，什么可以穿过公共传送门？",
+        "nl": "Wat mag naast spelers door openbare portalen?",
+        "pl": "Co oprócz graczy może przechodzić przez publiczne portale?",
+        "id": "Apa saja yang boleh melewati portal publik selain pemain?",
+        "ja": "プレイヤー以外に公開ポータルを通れるものは？",
+        "ko": "플레이어 외에 공개 포탈을 지나갈 수 있는 것은?",
+        "tr": "Oyunculardan başka ne herkese açık portallardan geçebilsin?",
+        "vi": "Ngoài người chơi, thứ gì được đi qua cổng công khai?",
+        "el": "Τι επιτρέπεται να περνά από δημόσιες πύλες εκτός από παίκτες;"
       },
       "type": "choice",
       "recommended": "all",
@@ -138,7 +202,15 @@
             "it": "Oggetti, proiettili, mob e veicoli",
             "pt_br": "Itens, projéteis, criaturas e veículos",
             "ru": "Предметы, снаряды, мобы и транспорт",
-            "zh_cn": "物品、弹射物、生物和载具"
+            "zh_cn": "物品、弹射物、生物和载具",
+            "nl": "Voorwerpen, projectielen, mobs en voertuigen",
+            "pl": "Przedmioty, pociski, moby i pojazdy",
+            "id": "Item, proyektil, mob, dan kendaraan",
+            "ja": "アイテム、飛び道具、モブ、乗り物",
+            "ko": "아이템, 발사체, 몹, 탈것",
+            "tr": "Eşyalar, mermiler, yaratıklar ve araçlar",
+            "vi": "Vật phẩm, đạn, sinh vật và phương tiện",
+            "el": "Αντικείμενα, βλήματα, όντα και οχήματα"
           },
           "set": {
             "config.yml:entity-travel.enabled": true,
@@ -159,7 +231,15 @@
             "it": "Solo oggetti e veicoli",
             "pt_br": "Só itens e veículos",
             "ru": "Только предметы и транспорт",
-            "zh_cn": "仅物品和载具"
+            "zh_cn": "仅物品和载具",
+            "nl": "Alleen voorwerpen en voertuigen",
+            "pl": "Tylko przedmioty i pojazdy",
+            "id": "Hanya item dan kendaraan",
+            "ja": "アイテムと乗り物のみ",
+            "ko": "아이템과 탈것만",
+            "tr": "Yalnızca eşyalar ve araçlar",
+            "vi": "Chỉ vật phẩm và phương tiện",
+            "el": "Μόνο αντικείμενα και οχήματα"
           },
           "set": {
             "config.yml:entity-travel.enabled": true,
@@ -180,7 +260,15 @@
             "it": "Solo giocatori",
             "pt_br": "Só jogadores",
             "ru": "Только игроки",
-            "zh_cn": "仅玩家"
+            "zh_cn": "仅玩家",
+            "nl": "Alleen spelers",
+            "pl": "Tylko gracze",
+            "id": "Hanya pemain",
+            "ja": "プレイヤーのみ",
+            "ko": "플레이어만",
+            "tr": "Yalnızca oyuncular",
+            "vi": "Chỉ người chơi",
+            "el": "Μόνο παίκτες"
           },
           "set": {
             "config.yml:entity-travel.enabled": false
@@ -198,7 +286,15 @@
         "it": "I proprietari possono condividere portali privati con singoli giocatori?",
         "pt_br": "Donos podem compartilhar portais privados com jogadores específicos?",
         "ru": "Могут ли владельцы открывать личные порталы отдельным игрокам?",
-        "zh_cn": "所有者可以与个别玩家共享私人传送门吗？"
+        "zh_cn": "所有者可以与个别玩家共享私人传送门吗？",
+        "nl": "Mogen eigenaars privéportalen met afzonderlijke spelers delen?",
+        "pl": "Czy właściciele mogą udostępniać prywatne portale wybranym graczom?",
+        "id": "Bolehkah pemilik membagikan portal pribadi ke pemain tertentu?",
+        "ja": "所有者は個人用ポータルを特定のプレイヤーと共有できる？",
+        "ko": "소유자가 비공개 포탈을 특정 플레이어와 공유할 수 있게 할까요?",
+        "tr": "Sahipler özel portalları tek tek oyuncularla paylaşabilsin mi?",
+        "vi": "Chủ sở hữu có thể chia sẻ cổng riêng với từng người chơi không?",
+        "el": "Μπορούν οι ιδιοκτήτες να μοιράζονται ιδιωτικές πύλες με συγκεκριμένους παίκτες;"
       },
       "type": "choice",
       "recommended": "on",
@@ -213,7 +309,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:trust.enabled": true
@@ -229,7 +333,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:trust.enabled": false
@@ -247,7 +359,15 @@
         "it": "Mostrare l’elenco dei portali nel menu?",
         "pt_br": "Mostrar a lista de portais no menu?",
         "ru": "Показывать список порталов в меню?",
-        "zh_cn": "在菜单中显示传送门列表？"
+        "zh_cn": "在菜单中显示传送门列表？",
+        "nl": "De portaallijst in het menu tonen?",
+        "pl": "Pokazywać listę portali w menu?",
+        "id": "Tampilkan daftar portal di menu?",
+        "ja": "メニューにポータル一覧を表示する？",
+        "ko": "메뉴에 포탈 목록을 표시할까요?",
+        "tr": "Portal listesi menüde gösterilsin mi?",
+        "vi": "Hiển thị danh sách cổng trong menu?",
+        "el": "Εμφάνιση της λίστας πυλών στο μενού;"
       },
       "type": "choice",
       "recommended": "on",
@@ -262,7 +382,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:menu.enabled": true
@@ -278,7 +406,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:menu.enabled": false
@@ -296,7 +432,15 @@
         "it": "Consentire i portali a orario (orari per portale)?",
         "pt_br": "Permitir portais com horário (horário por portal)?",
         "ru": "Разрешить порталы по расписанию (часы работы для каждого портала)?",
-        "zh_cn": "允许定时传送门（每个传送门的开放时间）？"
+        "zh_cn": "允许定时传送门（每个传送门的开放时间）？",
+        "nl": "Portalen met openingstijden toestaan (per portaal)?",
+        "pl": "Zezwolić na portale czasowe (godziny otwarcia dla każdego portalu)?",
+        "id": "Izinkan portal berjadwal (jam buka per portal)?",
+        "ja": "時間指定ポータルを許可する（ポータルごとの開放時間）？",
+        "ko": "시간제 포탈을 허용할까요? (포탈별 개방 시간)",
+        "tr": "Zamanlı portallara izin verilsin mi (portal başına açılış saatleri)?",
+        "vi": "Cho phép cổng theo giờ (giờ mở cửa cho từng cổng)?",
+        "el": "Να επιτρέπονται πύλες με ωράριο (ώρες λειτουργίας ανά πύλη);"
       },
       "type": "choice",
       "recommended": "on",
@@ -311,7 +455,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:opening-hours.enabled": true
@@ -327,7 +479,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:opening-hours.enabled": false
@@ -345,7 +505,15 @@
         "it": "Usare solo lo spawn disattivando portali, case, warp, anteprime e viaggi istantanei nel Nether?",
         "pt_br": "Usar só o spawn e desativar portais, casas, warps, prévias e viagem instantânea no Nether?",
         "ru": "Оставить только спавн, отключив порталы, дома, варпы, предпросмотр и мгновенный переход в Нижний мир?",
-        "zh_cn": "仅使用出生点旅行，并关闭自定义传送门、家、地标、原生预览和下界瞬移？"
+        "zh_cn": "仅使用出生点旅行，并关闭自定义传送门、家、地标、原生预览和下界瞬移？",
+        "nl": "Alleen spawnreizen gebruiken? Schakelt handmatige portalen, huizen, warps, native voorbeeldweergaven en directe Nether-reizen uit.",
+        "pl": "Używać tylko podróży na spawn? Wyłącza ręczne portale, domy, warpy, natywne podglądy i natychmiastową podróż przez Nether.",
+        "id": "Gunakan perjalanan spawn saja? Menonaktifkan portal manual, rumah, warp, pratinjau bawaan, dan perjalanan Nether instan.",
+        "ja": "スポーン移動のみにする？ 手動ポータル、ホーム、ワープ、標準プレビュー、即時ネザー移動を無効にします。",
+        "ko": "스폰 이동만 사용할까요? 수동 포탈, 집, 워프, 기본 미리보기, 즉시 네더 이동이 꺼집니다.",
+        "tr": "Yalnızca spawn yolculuğu kullanılsın mı? Elle kurulan portallar, evler, warplar, yerel önizlemeler ve anında Nether yolculuğu kapatılır.",
+        "vi": "Chỉ dùng di chuyển về spawn? Tắt cổng thủ công, nhà, warp, bản xem trước gốc và di chuyển Nether tức thì.",
+        "el": "Μόνο ταξίδι στο spawn; Απενεργοποιεί τις χειροκίνητες πύλες, τα σπίτια, τα warps, τις εγγενείς προεπισκοπήσεις και το άμεσο ταξίδι στο Nether."
       },
       "type": "choice",
       "recommended": "off",
@@ -360,7 +528,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜짐",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:manual-portals.enabled": false,
@@ -384,7 +560,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "꺼짐",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:import.enabled": true,
@@ -406,7 +590,15 @@
           "it": "Viaggio istantaneo nel Nether",
           "pt_br": "Viagem instantânea ao Nether",
           "ru": "Мгновенное путешествие в Незер",
-          "zh_cn": "即时下界传送"
+          "zh_cn": "即时下界传送",
+          "nl": "Directe Nether-reis",
+          "pl": "Natychmiastowa podróż przez Nether",
+          "id": "Perjalanan Nether instan",
+          "ja": "即時ネザー移動",
+          "ko": "즉시 네더 이동",
+          "tr": "Anında Nether yolculuğu",
+          "vi": "Di chuyển Nether tức thì",
+          "el": "Άμεσο ταξίδι στο Nether"
         },
         "description": {
           "en": "Nether portals take you through without the usual wait (game rule on all worlds) and portal warmups are skipped.",
@@ -416,7 +608,15 @@
           "it": "I portali del Nether fanno passare senza la solita attesa (regola di gioco in tutti i mondi) e i tempi di attivazione dei portali vengono saltati.",
           "pt_br": "Portais do Nether levam você sem a espera habitual (regra de jogo em todos os mundos) e os tempos de aquecimento dos portais são pulados.",
           "ru": "Порталы в Незер переносят без обычного ожидания (игровое правило во всех мирах), а прогрев порталов пропускается.",
-          "zh_cn": "下界传送门无需常规等待即可传送（所有世界的游戏规则），并跳过传送门预热时间。"
+          "zh_cn": "下界传送门无需常规等待即可传送（所有世界的游戏规则），并跳过传送门预热时间。",
+          "nl": "Nether-portalen brengen je zonder de gebruikelijke wachttijd door (spelregel in alle werelden) en portaalwachttijden worden overgeslagen.",
+          "pl": "Portale Netheru przenoszą cię bez zwykłego czekania (reguła gry we wszystkich światach), a opóźnienia portali są pomijane.",
+          "id": "Portal Nether membawamu lewat tanpa menunggu seperti biasa (aturan game di semua dunia) dan waktu pemanasan portal dilewati.",
+          "ja": "ネザーポータルは通常の待ち時間なしで通れます（全ワールドのゲームルール）。ポータルの待機も省略されます。",
+          "ko": "네더 차원문이 평소의 대기 없이 바로 이동시키며(모든 월드의 게임 규칙) 포탈 대기 시간은 건너뜁니다.",
+          "tr": "Nether portalları olağan bekleme olmadan seni geçirir (tüm dünyalarda oyun kuralı) ve portal bekleme süreleri atlanır.",
+          "vi": "Cổng Nether đưa bạn đi mà không phải chờ như thường lệ (luật chơi ở mọi thế giới) và thời gian chờ của cổng bị bỏ qua.",
+          "el": "Οι πύλες του Nether σε περνούν χωρίς τη συνηθισμένη αναμονή (κανόνας παιχνιδιού σε όλους τους κόσμους) και οι αναμονές των πυλών παραλείπονται."
         },
         "recommended": true,
         "switches": [
@@ -433,7 +633,15 @@
           "it": "Portali del Nether",
           "pt_br": "Portais do Nether",
           "ru": "Порталы в Незер",
-          "zh_cn": "下界传送门"
+          "zh_cn": "下界传送门",
+          "nl": "Nether-portalen",
+          "pl": "Portale Netheru",
+          "id": "Portal Nether",
+          "ja": "ネザーポータル",
+          "ko": "네더 차원문",
+          "tr": "Nether portalları",
+          "vi": "Cổng Nether",
+          "el": "Πύλες του Nether"
         },
         "description": {
           "en": "Lit Nether portals show the other side and get a prepared counterpart of the same size.",
@@ -443,7 +651,15 @@
           "it": "I portali del Nether accesi mostrano l’altro lato e ricevono una controparte preparata della stessa dimensione.",
           "pt_br": "Portais do Nether acesos mostram o outro lado e recebem uma contraparte preparada do mesmo tamanho.",
           "ru": "Зажжённые порталы в Незер показывают другую сторону и получают подготовленный парный портал того же размера.",
-          "zh_cn": "点燃的下界传送门会显示另一侧，并获得一个预先准备、大小相同的对应传送门。"
+          "zh_cn": "点燃的下界传送门会显示另一侧，并获得一个预先准备、大小相同的对应传送门。",
+          "nl": "Ontstoken Nether-portalen tonen de andere kant en krijgen een voorbereid tegenstuk van dezelfde grootte.",
+          "pl": "Zapalone portale Netheru pokazują drugą stronę i dostają przygotowany odpowiednik tego samego rozmiaru.",
+          "id": "Portal Nether yang menyala menampilkan sisi seberang dan mendapat pasangan siap pakai dengan ukuran sama.",
+          "ja": "点火したネザーポータルは反対側を映し、同じ大きさの対になるポータルが用意されます。",
+          "ko": "점화된 네더 차원문은 반대편을 보여 주고 같은 크기의 짝 포탈이 준비됩니다.",
+          "tr": "Yakılan Nether portalları öbür tarafı gösterir ve aynı boyutta hazır bir karşılık alır.",
+          "vi": "Cổng Nether đã thắp hiển thị phía bên kia và có cổng đối ứng cùng kích thước được chuẩn bị sẵn.",
+          "el": "Οι αναμμένες πύλες του Nether δείχνουν την άλλη πλευρά και αποκτούν έτοιμο αντίστοιχο ίδιου μεγέθους."
         },
         "recommended": true,
         "switches": [
@@ -462,7 +678,15 @@
           "it": "Portali dell’End",
           "pt_br": "Portais do End",
           "ru": "Порталы Энда",
-          "zh_cn": "末地传送门"
+          "zh_cn": "末地传送门",
+          "nl": "End-portalen",
+          "pl": "Portale Endu",
+          "id": "Portal End",
+          "ja": "エンドポータル",
+          "ko": "엔드 차원문",
+          "tr": "End portalları",
+          "vi": "Cổng End",
+          "el": "Πύλες του End"
         },
         "description": {
           "en": "End portals prepare the arrival platform and load the destination ahead.",
@@ -472,7 +696,15 @@
           "it": "I portali dell’End preparano la piattaforma d’arrivo e caricano prima la destinazione.",
           "pt_br": "Portais do End preparam a plataforma de chegada e carregam o destino antes.",
           "ru": "Порталы Энда готовят платформу прибытия и заранее загружают место назначения.",
-          "zh_cn": "末地传送门会准备到达平台并预先加载目的地。"
+          "zh_cn": "末地传送门会准备到达平台并预先加载目的地。",
+          "nl": "End-portalen bereiden het aankomstplatform voor en laden de bestemming vooraf.",
+          "pl": "Portale Endu przygotowują platformę przybycia i wczytują cel z wyprzedzeniem.",
+          "id": "Portal End menyiapkan platform kedatangan dan memuat tujuan lebih awal.",
+          "ja": "エンドポータルは到着用の足場を用意し、行き先を先に読み込みます。",
+          "ko": "엔드 차원문은 도착 플랫폼을 준비하고 목적지를 미리 불러옵니다.",
+          "tr": "End portalları varış platformunu hazırlar ve hedefi önceden yükler.",
+          "vi": "Cổng End chuẩn bị bệ đến và tải trước điểm đến.",
+          "el": "Οι πύλες του End προετοιμάζουν την πλατφόρμα άφιξης και φορτώνουν τον προορισμό εκ των προτέρων."
         },
         "recommended": true,
         "switches": [
@@ -491,7 +723,15 @@
           "it": "Portali costruiti",
           "pt_br": "Portais construídos",
           "ru": "Построенные порталы",
-          "zh_cn": "自建传送门"
+          "zh_cn": "自建传送门",
+          "nl": "Gebouwde portalen",
+          "pl": "Zbudowane portale",
+          "id": "Portal buatan",
+          "ja": "建てたポータル",
+          "ko": "직접 만든 포탈",
+          "tr": "Kurulan portallar",
+          "vi": "Cổng tự xây",
+          "el": "Χτισμένες πύλες"
         },
         "description": {
           "en": "Linked portals players build: manual, floor and ceiling, and door portals, with multi-stop trips and opening hours.",
@@ -501,7 +741,15 @@
           "it": "Portali collegati costruiti dai giocatori: manuali, a pavimento e a soffitto e porte-portale, con viaggi a più tappe e orari di apertura.",
           "pt_br": "Portais ligados que os jogadores constroem: manuais, de chão e teto e portas-portal, com viagens de várias paradas e horários de abertura.",
           "ru": "Связанные порталы, которые строят игроки: ручные, напольные и потолочные, порталы-двери, с поездками через несколько остановок и часами работы.",
-          "zh_cn": "玩家建造的连接传送门：手动、地面与天花板传送门以及门传送门，支持多站行程和开放时间。"
+          "zh_cn": "玩家建造的连接传送门：手动、地面与天花板传送门以及门传送门，支持多站行程和开放时间。",
+          "nl": "Gekoppelde portalen die spelers bouwen: handmatige, vloer- en plafond- en deurportalen, met reizen met meerdere stops en openingstijden.",
+          "pl": "Połączone portale budowane przez graczy: ręczne, podłogowe i sufitowe oraz drzwiowe, z podróżami z wieloma przystankami i godzinami otwarcia.",
+          "id": "Portal terhubung buatan pemain: manual, lantai dan langit-langit, serta pintu, dengan perjalanan multi-perhentian dan jam buka.",
+          "ja": "プレイヤーが作る連結ポータル。手動、床・天井、ドア型に対応し、複数地点の旅と開放時間も使えます。",
+          "ko": "플레이어가 만드는 연결 포탈: 수동, 바닥·천장, 문 포탈이며 여러 정거장 여행과 개방 시간을 지원합니다.",
+          "tr": "Oyuncuların kurduğu bağlı portallar: elle kurulan, zemin ve tavan ile kapı portalları; çok duraklı yolculuklar ve açılış saatleriyle.",
+          "vi": "Cổng liên kết do người chơi xây: thủ công, sàn và trần, cổng cửa, với hành trình nhiều điểm dừng và giờ mở cửa.",
+          "el": "Συνδεδεμένες πύλες που χτίζουν οι παίκτες: χειροκίνητες, δαπέδου και οροφής, και πύλες πόρτας, με ταξίδια πολλών στάσεων και ώρες λειτουργίας."
         },
         "recommended": true,
         "switches": [
@@ -522,7 +770,15 @@
           "it": "Mob e oggetti attraverso i portali",
           "pt_br": "Mobs e itens pelos portais",
           "ru": "Мобы и предметы через порталы",
-          "zh_cn": "生物与物品穿越传送门"
+          "zh_cn": "生物与物品穿越传送门",
+          "nl": "Mobs en voorwerpen door portalen",
+          "pl": "Moby i przedmioty w portalach",
+          "id": "Mob dan item lewat portal",
+          "ja": "ポータルを通るモブとアイテム",
+          "ko": "포탈을 지나는 몹과 아이템",
+          "tr": "Portallardan geçen yaratıklar ve eşyalar",
+          "vi": "Sinh vật và vật phẩm qua cổng",
+          "el": "Όντα και αντικείμενα μέσω πυλών"
         },
         "description": {
           "en": "Items, TNT, projectiles, mobs and empty vehicles fly through public built portals and keep their momentum.",
@@ -532,7 +788,15 @@
           "it": "Oggetti, TNT, proiettili, mob e veicoli vuoti attraversano i portali costruiti pubblici e mantengono lo slancio.",
           "pt_br": "Itens, TNT, projéteis, mobs e veículos vazios atravessam portais construídos públicos e mantêm o impulso.",
           "ru": "Предметы, динамит, снаряды, мобы и пустые транспортные средства пролетают через общедоступные построенные порталы, сохраняя скорость.",
-          "zh_cn": "物品、TNT、弹射物、生物和空载具会穿过公共的自建传送门并保持动量。"
+          "zh_cn": "物品、TNT、弹射物、生物和空载具会穿过公共的自建传送门并保持动量。",
+          "nl": "Voorwerpen, TNT, projectielen, mobs en lege voertuigen vliegen door openbare gebouwde portalen en behouden hun snelheid.",
+          "pl": "Przedmioty, TNT, pociski, moby i puste pojazdy przelatują przez publiczne zbudowane portale i zachowują pęd.",
+          "id": "Item, TNT, proyektil, mob, dan kendaraan kosong melewati portal buatan publik dan tetap mempertahankan momentumnya.",
+          "ja": "アイテム、TNT、飛び道具、モブ、空の乗り物は公開ポータルを勢いを保ったまま通り抜けます。",
+          "ko": "아이템, TNT, 발사체, 몹, 빈 탈것이 공개 포탈을 통과하며 속도를 유지합니다.",
+          "tr": "Eşyalar, TNT, mermiler, yaratıklar ve boş araçlar herkese açık kurulu portallardan hızını koruyarak geçer.",
+          "vi": "Vật phẩm, TNT, đạn, sinh vật và phương tiện trống bay qua cổng công khai và giữ nguyên đà.",
+          "el": "Αντικείμενα, TNT, βλήματα, όντα και άδεια οχήματα περνούν από δημόσιες χτισμένες πύλες και διατηρούν την ορμή τους."
         },
         "recommended": true,
         "switches": [
@@ -555,7 +819,15 @@
           "it": "Portali per casa e warp",
           "pt_br": "Portões de casa e warp",
           "ru": "Врата домов и варпов",
-          "zh_cn": "家与传送点之门"
+          "zh_cn": "家与传送点之门",
+          "nl": "Thuis- en warppoorten",
+          "pl": "Bramy domu i warpów",
+          "id": "Gerbang rumah dan warp",
+          "ja": "ホーム・ワープゲート",
+          "ko": "집·워프 게이트",
+          "tr": "Ev ve warp geçitleri",
+          "vi": "Cổng nhà và warp",
+          "el": "Πύλες σπιτιού και warp"
         },
         "description": {
           "en": "/home and /warp open a short-lived travel gate to walk through, with return gates, upgrades and optional portal energy.",
@@ -565,7 +837,15 @@
           "it": "/home e /warp aprono un portale di viaggio temporaneo da attraversare, con portali di ritorno, potenziamenti ed energia del portale opzionale.",
           "pt_br": "/home e /warp abrem um portão de viagem temporário para atravessar, com portões de volta, melhorias e energia de portal opcional.",
           "ru": "/home и /warp открывают недолговечные врата, через которые нужно пройти, с обратными вратами, улучшениями и необязательной энергией порталов.",
-          "zh_cn": "/home 和 /warp 会打开一个短暂的旅行之门供玩家穿过，带返回之门、升级和可选的传送门能量。"
+          "zh_cn": "/home 和 /warp 会打开一个短暂的旅行之门供玩家穿过，带返回之门、升级和可选的传送门能量。",
+          "nl": "/home en /warp openen een kortstondige reispoort om doorheen te lopen, met terugpoorten, upgrades en optionele portaalenergie.",
+          "pl": "/home i /warp otwierają krótkotrwałą bramę podróży, przez którą można przejść, z bramami powrotnymi, ulepszeniami i opcjonalną energią portali.",
+          "id": "/home dan /warp membuka gerbang perjalanan singkat untuk dilewati, lengkap dengan gerbang kembali, peningkatan, dan energi portal opsional.",
+          "ja": "/home と /warp は歩いて通れる短時間のゲートを開きます。帰り用ゲート、強化、任意のポータルエネルギーに対応。",
+          "ko": "/home과 /warp는 걸어서 통과하는 짧은 이동 게이트를 열며, 복귀 게이트, 강화, 선택형 포탈 에너지를 지원합니다.",
+          "tr": "/home ve /warp, içinden yürünen kısa ömürlü bir yolculuk geçidi açar; dönüş geçitleri, yükseltmeler ve isteğe bağlı portal enerjisi vardır.",
+          "vi": "/home và /warp mở một cổng di chuyển tồn tại ngắn để bước qua, kèm cổng quay lại, nâng cấp và năng lượng cổng tùy chọn.",
+          "el": "Τα /home και /warp ανοίγουν μια βραχύβια πύλη ταξιδιού για να περάσεις, με πύλες επιστροφής, αναβαθμίσεις και προαιρετική ενέργεια πυλών."
         },
         "recommended": true,
         "switches": [
@@ -591,7 +871,15 @@
           "it": "Portale dello spawn",
           "pt_br": "Portão do spawn",
           "ru": "Врата спавна",
-          "zh_cn": "出生点之门"
+          "zh_cn": "出生点之门",
+          "nl": "Spawnpoort",
+          "pl": "Brama spawnu",
+          "id": "Gerbang spawn",
+          "ja": "スポーンゲート",
+          "ko": "스폰 게이트",
+          "tr": "Spawn geçidi",
+          "vi": "Cổng spawn",
+          "el": "Πύλη spawn"
         },
         "description": {
           "en": "/spawn opens a travel gate to the spawn; optionally players are sent to the spawn on join or respawn.",
@@ -601,7 +889,15 @@
           "it": "/spawn apre un portale di viaggio verso lo spawn; a scelta i giocatori vi vengono mandati all’accesso o alla rinascita.",
           "pt_br": "/spawn abre um portão de viagem para o spawn; opcionalmente os jogadores vão para o spawn ao entrar ou renascer.",
           "ru": "/spawn открывает врата к точке спавна; по желанию игроки попадают туда при входе или возрождении.",
-          "zh_cn": "/spawn 会打开通往出生点的旅行之门；可选在加入或重生时将玩家送往出生点。"
+          "zh_cn": "/spawn 会打开通往出生点的旅行之门；可选在加入或重生时将玩家送往出生点。",
+          "nl": "/spawn opent een reispoort naar de spawn; optioneel worden spelers bij het inloggen of respawnen naar de spawn gestuurd.",
+          "pl": "/spawn otwiera bramę podróży na spawn; opcjonalnie gracze trafiają na spawn po wejściu na serwer lub odrodzeniu.",
+          "id": "/spawn membuka gerbang perjalanan ke spawn; opsional, pemain dikirim ke spawn saat masuk atau bangkit kembali.",
+          "ja": "/spawn はスポーンへのゲートを開きます。任意で、参加時やリスポーン時にスポーンへ送ります。",
+          "ko": "/spawn은 스폰으로 가는 이동 게이트를 엽니다. 선택적으로 접속하거나 되살아날 때 스폰으로 보냅니다.",
+          "tr": "/spawn, spawn noktasına bir yolculuk geçidi açar; isteğe bağlı olarak oyuncular girişte veya yeniden doğarken spawn noktasına gönderilir.",
+          "vi": "/spawn mở cổng di chuyển tới spawn; có thể đưa người chơi về spawn khi vào game hoặc hồi sinh.",
+          "el": "Το /spawn ανοίγει πύλη ταξιδιού προς το spawn· προαιρετικά οι παίκτες στέλνονται στο spawn κατά την είσοδο ή την αναγέννηση."
         },
         "recommended": true,
         "switches": [
@@ -626,7 +922,15 @@
           "it": "Solo portali del Nether",
           "pt_br": "Apenas portais do Nether",
           "ru": "Только порталы в Незер",
-          "zh_cn": "仅下界传送门"
+          "zh_cn": "仅下界传送门",
+          "nl": "Alleen Nether-portalen",
+          "pl": "Tylko portale Netheru",
+          "id": "Hanya portal Nether",
+          "ja": "ネザーポータルのみ",
+          "ko": "네더 차원문만",
+          "tr": "Yalnızca Nether portalları",
+          "vi": "Chỉ cổng Nether",
+          "el": "Μόνο πύλες του Nether"
         },
         "groups": [
           "instant",
@@ -643,7 +947,15 @@
           "it": "Solo i portali vanilla (Nether ed End)",
           "pt_br": "Apenas os portais vanilla (Nether e End)",
           "ru": "Только ванильные порталы (Незер и Энд)",
-          "zh_cn": "仅原版传送门（下界和末地）"
+          "zh_cn": "仅原版传送门（下界和末地）",
+          "nl": "Alleen de vanilla portalen (Nether en End)",
+          "pl": "Tylko portale z podstawowej gry (Nether i End)",
+          "id": "Hanya portal vanilla (Nether dan End)",
+          "ja": "バニラのポータルのみ（ネザーとジ・エンド）",
+          "ko": "바닐라 차원문만 (네더와 엔드)",
+          "tr": "Yalnızca vanilla portallar (Nether ve End)",
+          "vi": "Chỉ cổng vanilla (Nether và End)",
+          "el": "Μόνο οι πύλες του vanilla (Nether και End)"
         },
         "groups": [
           "instant",

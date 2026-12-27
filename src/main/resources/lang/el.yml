@@ -1,0 +1,947 @@
+area-flag:
+  portals-use: "Ταξίδι με πύλες"
+  portals-use-desc: "Η άρνηση αυτής της σημαίας εμποδίζει τους παίκτες να ταξιδεύουν με χειροκίνητες πύλες σε αυτή την περιοχή."
+  portals-create: "Δημιουργία και σύνδεση πυλών"
+  portals-create-desc: "Η άρνηση αυτής της σημαίας εμποδίζει τους παίκτες να δημιουργούν ή να συνδέουν πύλες σε αυτή την περιοχή."
+  entity-travel: "Ταξίδι οντοτήτων"
+  entity-travel-desc: "Η άρνηση αυτής της σημαίας εμποδίζει αντικείμενα, όντα, βλήματα και οχήματα να περνούν από πύλες σε αυτή την περιοχή."
+  travel-gates: "Πύλες ταξιδιού"
+  travel-gates-desc: "Η άρνηση αυτής της σημαίας εμποδίζει τους παίκτες να τηλεμεταφέρονται μέσω πυλών ταξιδιού σε αυτή την περιοχή."
+  teleport-commands: "Εντολές τηλεμεταφοράς"
+  teleport-commands-desc: "Η άρνηση αυτής της σημαίας εμποδίζει τους παίκτες να ξεκινούν /home, /warp ή /spawn σε αυτή την περιοχή."
+
+errors:
+  unknown-portal: "Άγνωστη πύλη: {0} <gray>Δες το /vportal list."
+  not-owner: "Αυτή η πύλη δεν σου ανήκει."
+  name-exists: "Αυτό το όνομα υπάρχει ήδη."
+  dimensions: "Το πλάτος και το ύψος πρέπει να είναι από 2 έως 8."
+  aperture: "Το άνοιγμα της πύλης πρέπει να είναι ελεύθερο και φορτωμένο."
+  not-linked: "Η πύλη {0} δεν είναι συνδεδεμένη."
+  self-link: "Μια πύλη δεν μπορεί να συνδεθεί με τον εαυτό της."
+  invalid-name: "Χρησιμοποίησε 1–40 πεζά γράμματα, ψηφία, κάτω παύλες ή παύλες για το όνομα της πύλης."
+  same-name: "Η πύλη {0} έχει ήδη αυτό το όνομα."
+  owner-access: "Ο ιδιοκτήτης μπορεί πάντα να χρησιμοποιεί την {0}."
+  already-trusted: "Αυτός ο παίκτης είναι ήδη έμπιστος στην {0}."
+  trust-limit: "Επιτρέπονται το πολύ {0} έμπιστοι παίκτες ανά πύλη."
+  not-trusted: "Αυτός ο παίκτης δεν είναι έμπιστος στην {0}."
+  unknown-player: "Άγνωστος παίκτης: {0} <gray>Έλεγξε την ορθογραφία – ο παίκτης πρέπει να έχει μπει ξανά σε αυτόν τον διακομιστή."
+  whole-number: "Πληκτρολόγησε έναν ακέραιο αντί για {0}."
+  warmup: "Η αναμονή πρέπει να είναι από 0 έως 200 ticks."
+  portal-limit: "Επιτρέπονται το πολύ 256 πύλες."
+  door-none: "Κοίτα μια πόρτα (το πολύ 5 μπλοκ)."
+  door-taken: "Αυτή η πόρτα είναι ήδη η πύλη {0}."
+  flat-taken: "Αυτή η τρύπα είναι ήδη η πύλη {0}."
+  protected: "Δεν επιτρέπεται να χτίσεις εδώ."
+area-blocked: "Ο κανόνας περιοχής {0} εμποδίζει την αναχώρηση από εδώ."
+warmup-moved: "Η αναμονή ακυρώθηκε. Μπες ξανά στην πύλη και μείνε ακίνητος."
+view-busy: "Η προεπισκόπηση πύλης είναι απασχολημένη. Αναμονή για σειρά."
+view-hint: "Αυτό το μπλοκ είναι εικόνα πύλης. Βγες από την εικόνα για να φτάσεις στο πραγματικό μπλοκ."
+trip-stop-hours: "Η στάση {0} είναι κλειστή. Έλεγξε τις ώρες λειτουργίας της."
+trip-stop-world: "Φόρτωσε τον κόσμο της στάσης {0} πριν ταξιδέψεις."
+trip-stop-frame: "Έλεγξε την πόρτα ή το πλαίσιο στη στάση {0}."
+trip-stop-unavailable: "Έλεγξε τη στάση {0} και την πρόσβασή σου σε αυτήν."
+trip-paused: "Σε παύση στο {0}. Γύρνα εδώ και τρέξε /vportal trip resume."
+trip-repeat: "Η στάση {0} εμφανίζεται δύο φορές."
+trip-limit: "Συμπληρώθηκε το όριο ταξιδιών ({0})."
+trip-name: "Χρησιμοποίησε 1–24 γράμματα a–z, ψηφία, κάτω παύλες ή παύλες για το όνομα του ταξιδιού."
+trip-list: "<yellow>Οι διαδρομές σου: {0}"
+trip-saved: "<yellow>Η διαδρομή {0} αποθηκεύτηκε."
+trip-deleted: "<yellow>Η διαδρομή {0} διαγράφηκε."
+trip-missing: "<yellow>Δεν υπάρχει προσωπική διαδρομή με αυτό το όνομα."
+trip-unavailable: "<yellow>Μια πύλη άλλαξε, είναι σε παύση ή δεν είναι πια προσβάσιμη. Το ταξίδι σταμάτησε."
+trip-preview: "<yellow>{0} → {1}"
+trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}); αναμονή {6}δ"
+trip-confirm: "<yellow>Κοντά στην πρώτη πύλη, χρησιμοποίησε /vportal trip confirm μέσα σε 30δ. Απομακρύνσου ή χρησιμοποίησε /vportal trip cancel για ακύρωση."
+trip-expired: "<yellow>Η προεπισκόπηση έληξε. Δες ξανά τη διαδρομή με /vportal trip start NAME."
+trip-busy: "<yellow>Ένα ταξίδι είναι ήδη ενεργό ή συμπληρώθηκε το όριο ταξιδιών του διακομιστή."
+trip-origin: "<yellow>Στάσου σε απόσταση έως τέσσερα μπλοκ από το {0}, χωρίς επιβάτες ή όχημα."
+trip-started: "<yellow>Το ταξίδι {0} ξεκίνησε. Μείνε ακίνητος ανάμεσα στις στάσεις."
+trip-cancelled: "<yellow>Το ταξίδι ακυρώθηκε. Μένεις στην τρέχουσα θέση σου."
+trip-timeout: "<yellow>Το ταξίδι έληξε· δεν θα γίνει άλλη τηλεμεταφορά."
+trip-unsafe: "<yellow>Η επόμενη έξοδος δεν είναι ασφαλής. Το ταξίδι σταμάτησε στην τρέχουσα θέση σου."
+trip-arrived: "<yellow>Έφτασες στο {0} ({1}/{2}). → {3} δ"
+trip-complete: "<yellow>Το ταξίδι {0} ολοκληρώθηκε. ({1})"
+trip-usage: "<yellow>/vportal trip save ΟΝΟΜΑ A B [C...] | list | show ΟΝΟΜΑ | start ΟΝΟΜΑ | confirm | cancel | delete ΟΝΟΜΑ"
+nearby-title: "<gold>Προσβάσιμες πύλες σε απόσταση 256 μπλοκ (οι 10 πλησιέστερες):"
+nearby-empty: "<gray>Δεν υπάρχουν προσβάσιμες πύλες σε απόσταση 256 μπλοκ."
+nearby-entry: "<gray>{0}: {1} μπλοκ → {2}"
+route-unavailable: "Η πύλη {0} δεν έχει προσβάσιμη σύνδεση."
+route-paused: "<gold>Αυτή η διαδρομή είναι σε παύση για συντήρηση."
+status-paused: "<gold>Η πύλη {0} είναι σε παύση."
+status-open: "<green>Η πύλη {0} είναι ανοιχτή (πρέπει να είναι ανοιχτό και το άλλο άκρο)."
+denied: "<red>Δεν έχεις άδεια για αυτό."
+player-only: "<red>Εκτέλεσε αυτή την εντολή μέσα στο παιχνίδι."
+list: "<gray>Πύλες: <white>{0}"
+created: "<green>Η πύλη {0} δημιουργήθηκε. Σύνδεσέ την με /vportal link NAME TARGET."
+linked: "<green>Οι {0} και {1} συνδέθηκαν πλέον και προς τις δύο κατευθύνσεις."
+deleted: "<green>Η πύλη {0} αφαιρέθηκε."
+updated: "<green>Η πύλη {0} ενημερώθηκε."
+invalid: "<red>Μη έγκυρη είσοδος: {0} <gray>Πάτα Tab για να δεις τις έγκυρες τιμές."
+failed: "<red>Η αποθήκευση απέτυχε. Διατηρείται η προηγούμενη κατάσταση· δες το αρχείο καταγραφής του διακομιστή."
+warming: "<gold>Η πύλη ανοίγει σε {0} δευτερόλεπτα. Απομακρύνσου για ακύρωση."
+unavailable: "<red>Ο κόσμος προορισμού δεν είναι φορτωμένος."
+unsafe: "<red>Η έξοδος δεν είναι φορτωμένη ή δεν είναι ασφαλές να σταθείς εκεί."
+cancelled: "<red>Ένα άλλο plugin ακύρωσε την τηλεμεταφορά."
+usage: "<gray>/vportal menu | create NAME [WIDTH HEIGHT] | link NAME TARGET | unlink NAME | delete NAME | access NAME public/private | warmup NAME TICKS | trust NAME [PLAYER] | untrust NAME PLAYER | rename NAME NEW_NAME | info NAME | list | pause PORTAL | resume PORTAL"
+unlinked: "<green>Η πύλη {0} δεν είναι πια συνδεδεμένη."
+renamed: "<green>Η πύλη {0} λέγεται τώρα {1}."
+info: "<gray>Πύλη <white>{0}</white> στον κόσμο {1} στο {2}, μέγεθος {3}, πρόσβαση {4}, αναμονή {5} ticks, συνδεδεμένη με <white>{6}</white>, ιδιοκτήτης {7}"
+menu-disabled: "<red>Το μενού πυλών είναι απενεργοποιημένο σε αυτόν τον διακομιστή."
+trust-disabled: "<red>Οι έμπιστοι παίκτες είναι απενεργοποιημένοι σε αυτόν τον διακομιστή."
+trusted: "<green>Ο {1} μπορεί πλέον να χρησιμοποιεί την πύλη {0}, ακόμη κι όταν είναι ιδιωτική."
+untrusted: "<green>Ο {1} δεν μπορεί πια να χρησιμοποιεί την πύλη {0}."
+trusted-list: "<gray>Έμπιστοι στην {0}: <white>{1}"
+trusted-notify: "<aqua>Ο {0} σου έδωσε πρόσβαση στην πύλη {1}."
+untrusted-notify: "<gray>Ο {0} ανακάλεσε την πρόσβασή σου στην πύλη {1}."
+flat-created: "<green>Η επίπεδη πύλη {0} δημιουργήθηκε ({1}). Σύνδεσέ την με /vportal link NAME TARGET."
+flat-lit: "<light_purple>Η επίπεδη πύλη {0} άναψε. <gray>Άναψε ένα δεύτερο επίπεδο πλαίσιο μέσα σε δέκα λεπτά για να τις συνδέσεις ή χρησιμοποίησε /vportal link {0} TARGET."
+flat-linked: "<light_purple>Η επίπεδη πύλη {0} άναψε και συνδέθηκε με την {1}."
+flat-limit: "<red>Έχεις ήδη {0} επίπεδες πύλες. Αφαίρεσε μία με /vportal delete NAME."
+door-created: "<green>Η πύλη πόρτας {0} δημιουργήθηκε. <gray>Σημείωσε μια δεύτερη πόρτα με /vportal door μέσα σε δέκα λεπτά για να τις συνδέσεις ή χρησιμοποίησε /vportal link {0} TARGET."
+door-linked: "<green>Η πύλη πόρτας {0} δημιουργήθηκε και συνδέθηκε με την {1}. <gray>Άνοιξε την πόρτα και πέρασε."
+menu:
+  style: "✦ Στυλ"
+  style-lore: "Σωματίδια πλαισίου, ήχος και εφέ άφιξης αυτής της πύλης"
+  paused: "σε παύση"
+  open: "ανοιχτή"
+  pause: "<gold>Παύση πύλης"
+  resume: "<green>Συνέχιση πύλης"
+  pause-lore:
+    - "<gray>Σταματά το ταξίδι και τις εικόνες και προς τις δύο κατευθύνσεις."
+    - "<gray>Οι συνδέσεις και οι λίστες πρόσβασης μένουν. Κλικ για εναλλαγή."
+  entry: "Πύλες"
+  entry-desc: "Οι πύλες σου και κάθε πύλη που μπορείς να χρησιμοποιήσεις"
+  title: "Πύλες ({page}/{pages})"
+  detail-title: "Πύλη {name}"
+  link-title: "Σύνδεση με ... ({page}/{pages})"
+  portal: "<aqua>{name}"
+  portal-lore:
+    - "<gray>Κατάσταση: <white>{status}"
+    - "<gray>Κόσμος: <white>{world}</white> στο <white>{position}"
+    - "<gray>Μέγεθος {size}, {access}, αναμονή {warmup} ticks"
+    - "<gray>Συνδεδεμένη με: <white>{target}"
+    - "<gray>Ιδιοκτήτης: <white>{owner}"
+    - "<yellow>Κλικ για λεπτομέρειες"
+  detail-lore:
+    - "<gray>Κατάσταση: <white>{status}"
+    - "<gray>Κόσμος: <white>{world}</white> στο <white>{position}"
+    - "<gray>Μέγεθος {size}, {access}, αναμονή {warmup} ticks"
+    - "<gray>Συνδεδεμένη με: <white>{target}"
+    - "<gray>Ιδιοκτήτης: <white>{owner}"
+  link-target-lore:
+    - "<gray>Κατάσταση: <white>{status}"
+    - "<gray>Κόσμος: <white>{world}</white> στο <white>{position}"
+    - "<gray>Συνδεδεμένη τώρα με: <white>{target}"
+    - "<yellow>Κλικ για σύνδεση και προς τις δύο κατευθύνσεις"
+  public: "δημόσια"
+  private: "ιδιωτική"
+  previous: "<yellow>Προηγούμενη σελίδα"
+  next: "<yellow>Επόμενη σελίδα"
+  close: "<red>Κλείσιμο"
+  back: "<yellow>Πίσω"
+  empty: "<gray>Δεν υπάρχουν ακόμη πύλες"
+  empty-lore:
+    - "<gray>Δεν υπάρχει ακόμη πύλη που να μπορείς να χρησιμοποιήσεις."
+  create: "<green>Δημιουργία πύλης εδώ"
+  create-lore:
+    - "<gray>Πύλη 3x3 εκεί που στέκεσαι, στραμμένη προς το βλέμμα σου."
+    - "<yellow>Κλικ και πληκτρολόγησε όνομα"
+  door: "Σύνδεση πόρτας"
+  door-hint: "Κοίτα πρώτα μια πόρτα· η επόμενη πόρτα που θα σημειώσεις συνδέεται μαζί της"
+  door-item: "<yellow>Σύνδεση της πόρτας που κοιτάς"
+  door-lore:
+    - "<gray>Η επόμενη πόρτα που θα σημειώσεις μέσα σε δέκα λεπτά"
+    - "<gray>συνδέεται μαζί της"
+  create-title: "Νέα πύλη"
+  create-question: "Όνομα της νέας πύλης (γράμματα, ψηφία, - και _):"
+  create-fallback: "<gray>Δημιούργησε πύλη με /vportal create NAME [WIDTH HEIGHT]."
+  access-public: "<green>Πρόσβαση: δημόσια"
+  access-private: "<gray>Πρόσβαση: ιδιωτική"
+  access-lore:
+    - "<gray>Τις δημόσιες πύλες μπορεί να τις χρησιμοποιεί ο καθένας"
+    - "<gray>με άδεια· ταξιδεύουν και αντικείμενα και όντα."
+    - "<yellow>Κλικ για εναλλαγή"
+  link: "<aqua>Σύνδεση"
+  link-lore:
+    - "<gray>Τώρα συνδεδεμένη με: <white>{target}"
+    - "<yellow>Κλικ για να διαλέξεις την άλλη πύλη"
+  unlink: "<gold>Αποσύνδεση"
+  unlink-lore:
+    - "<gray>Αποσυνδέει από την <white>{target}</white>."
+    - "<gray>Και οι δύο πύλες μένουν."
+  warmup: "<yellow>Αναμονή: {ticks} ticks ({seconds} δ)"
+  warmup-lore:
+    - "<gray>Αριστερό κλικ +10, δεξί κλικ -10"
+    - "<gray>Shift: +50 / -50 (0 έως 200 ticks)"
+  delete: "<red>Διαγραφή πύλης"
+  delete-lore:
+    - "<gray>Αφαιρεί την πύλη και τις συνδέσεις της."
+    - "<red>Shift-κλικ για έλεγχο της διαγραφής"
+  delete-hint: "<red>Shift-κλικ για έλεγχο της διαγραφής του {name}."
+  locate: "<aqua>Δείξε μου πού είναι"
+  locate-lore:
+    - "<gray>Σχεδιάζει το περίγραμμα της πύλης και σου λέει"
+    - "<gray>πόσο μακριά είναι."
+  locate-near: "<aqua>{name}</aqua> <gray>βρίσκεται στο <white>{position}</white>, {distance} μπλοκ μακριά. Ψάξε το περίγραμμα."
+  locate-far: "<aqua>{name}</aqua> <gray>βρίσκεται στον κόσμο <white>{world}</white> στο <white>{position}</white>."
+trust-menu:
+  entry: "<aqua>Πρόσβαση στις πύλες για {player}"
+  entry-lore:
+    - "<gray>Ο {player} μπορεί να χρησιμοποιεί {count} από τις {total} πύλες σου."
+    - "<yellow>Κλικ για επιλογή"
+  title: "Πρόσβαση στις πύλες: {player}"
+  trusted: "<green>{name}"
+  trusted-lore:
+    - "<gray>Ο {player} μπορεί να χρησιμοποιεί αυτή την πύλη ({access})."
+    - "<yellow>Κλικ για ανάκληση πρόσβασης"
+  not-trusted: "<gray>{name}"
+  not-trusted-lore:
+    - "<gray>Ο {player} δεν μπορεί να τη χρησιμοποιεί όσο είναι ιδιωτική ({access})."
+    - "<yellow>Κλικ για παραχώρηση πρόσβασης"
+
+# Το /vportal μέσω Vystorm Core: περιγραφή, βοήθεια και συμπλήρωση με Tab ανά παίκτη. Τα "aliases" στο commands.vportal είναι
+# πρόσθετες βασικές εντολές (σε όλο τον διακομιστή, ο διαχειριστής επιλέγει τις γλώσσες: ρύθμιση Core commands.localized-aliases)· τα "name"
+# και "aliases" μιας υποεντολής γίνονται δεκτά σε κάθε γλώσσα, τα αγγλικά λειτουργούν πάντα.
+commands:
+  vportal:
+    description: "Άνοιξε τις Πύλες με /vportal ή /vportals. Χρησιμοποίησε /vportal list για τη λίστα στη συνομιλία."
+    aliases: []
+    values:
+      public: "δημόσια"
+      private: "ιδιωτική"
+    sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "Περισσότεροι προορισμοί και εντολές εισόδου μιας πύλης (κονσόλα, διαχειριστές)"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
+      list:
+        name: list
+        aliases: []
+        description: "Πύλες που μπορείς να χρησιμοποιήσεις και οι προορισμοί τους"
+      trip:
+        name: trip
+        aliases: []
+        description: "Αποθήκευση, προεπισκόπηση και παρακολούθηση διαδρομής με πολλές πύλες"
+        args:
+          action: "ACTION"
+      nearby:
+        name: nearby
+        aliases: []
+        description: "Βρες τις πλησιέστερες προσβάσιμες πύλες στον κόσμο σου"
+      menu:
+        name: menu
+        aliases: []
+        description: "Άνοιγμα του μενού πυλών"
+      info:
+        name: info
+        aliases: []
+        description: "Θέση, μέγεθος, πρόσβαση, αναμονή, προορισμός και ιδιοκτήτης μιας πύλης"
+        args:
+          name: PORTAL
+      create:
+        name: create
+        aliases: []
+        description: "Δημιουργία πύλης εκεί που στέκεσαι, στραμμένης προς εσένα (2-8 μπλοκ, προεπιλογή 3x3)"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+      link:
+        name: link
+        aliases: []
+        description: "Σύνδεση δύο πυλών σου προς τις δύο κατευθύνσεις"
+        args:
+          name: PORTAL
+          target: TARGET
+      unlink:
+        name: unlink
+        aliases: []
+        description: "Αφαίρεση της σύνδεσης μιας πύλης"
+        args:
+          name: PORTAL
+      delete:
+        name: delete
+        aliases: []
+        description: "Διαγραφή μιας πύλης"
+        args:
+          name: PORTAL
+      access:
+        name: access
+        aliases: []
+        description: "Άνοιγμα πύλης σε όλους ή μόνο σε εσένα και στους έμπιστους παίκτες"
+        args:
+          name: PORTAL
+      warmup:
+        name: warmup
+        aliases: []
+        description: "Τα ticks που περιμένει ένας παίκτης στην πύλη πριν ταξιδέψει"
+        args:
+          name: PORTAL
+          ticks: TICKS
+      trust:
+        name: trust
+        aliases: []
+        description: "Επίτρεψε σε έναν παίκτη να χρησιμοποιεί ιδιωτική πύλη· χωρίς παίκτη: εμφάνιση της λίστας"
+        args:
+          name: PORTAL
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Ανάκληση της πρόσβασης ενός παίκτη σε ιδιωτική πύλη"
+        args:
+          name: PORTAL
+          player: PLAYER
+      rename:
+        name: rename
+        aliases: []
+        description: "Νέο όνομα για μια πύλη· η σύνδεσή της ακολουθεί"
+        args:
+          name: PORTAL
+          newname: NEW_NAME
+
+      pause:
+        name: pause
+        aliases: []
+        description: "Παύση μιας πύλης για συντήρηση χωρίς αφαίρεση της σύνδεσής της"
+        args:
+          name: PORTAL
+
+      resume:
+        name: resume
+        aliases: []
+        description: "Επανεκκίνηση μιας πύλης σε παύση"
+        args:
+          name: PORTAL
+
+      home:
+        name: home
+        aliases: []
+        description: "Άνοιγμα πύλης προς ένα από τα σπίτια σου"
+        args:
+          home: "HOME"
+
+      sethome:
+        name: sethome
+        aliases: []
+        description: "Ορισμός σπιτιού εκεί που στέκεσαι"
+        args:
+          home: "HOME"
+
+      delhome:
+        name: delhome
+        aliases: []
+        description: "Διαγραφή σπιτιού"
+        args:
+          home: "HOME"
+
+      homes:
+        name: homes
+        aliases: []
+        description: "Άνοιγμα του μενού σπιτιών και warps (ή λίστα των σπιτιών σου)"
+
+      warp:
+        name: warp
+        aliases: []
+        description: "Άνοιγμα πύλης προς ένα warp"
+        args:
+          warp: "WARP"
+
+      setwarp:
+        name: setwarp
+        aliases: []
+        description: "Ορισμός warp εκεί που στέκεσαι (διαχειριστές)"
+        args:
+          warp: "WARP"
+
+      delwarp:
+        name: delwarp
+        aliases: []
+        description: "Διαγραφή warp (διαχειριστές)"
+        args:
+          warp: "WARP"
+
+      warps:
+        name: warps
+        aliases: []
+        description: "Άνοιγμα του μενού σπιτιών και warps (ή λίστα των warps)"
+
+      energy:
+        name: energy
+        aliases: []
+        description: "Εμφάνιση της ενέργειας πυλών σου"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Αναβαθμίσεις πυλών: εμφάνιση ή αγορά του επόμενου επιπέδου μεγέθους, χρόνου κατασκευής ή χρόνου ανοίγματος"
+        args:
+          track: "TRACK"
+      import:
+        name: import
+        aliases: []
+        description: "Αντιγραφή σπιτιών και warps από το HuskHomes (διαχειριστές)"
+        args:
+          source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "Άνοιγμα πύλης προς το spawn"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "Ορισμός του spawn εκεί που στέκεσαι (διαχειριστές)"
+        args:
+          point: "first"
+          action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Άνοιγμα πύλης προς ένα τυχαίο ασφαλές σημείο"
+        args:
+          class: "CLASS"
+      door:
+        name: door
+        aliases: []
+        description: "Μετατροπή της πόρτας που κοιτάς σε πύλη· η επόμενη πόρτα που θα σημειώσεις συνδέεται μαζί της"
+        args:
+          name: NAME
+  home:
+    description: "Άνοιγμα πύλης προς ένα από τα σπίτια σου"
+    aliases: []
+    args:
+      home: "HOME"
+  sethome:
+    description: "Ορισμός σπιτιού εκεί που στέκεσαι"
+    aliases: []
+    args:
+      home: "HOME"
+  delhome:
+    description: "Διαγραφή σπιτιού"
+    aliases: []
+    args:
+      home: "HOME"
+  homes:
+    description: "Άνοιγμα του μενού σπιτιών και warps (ή λίστα των σπιτιών σου)"
+    aliases: []
+  warp:
+    description: "Άνοιγμα πύλης προς ένα warp"
+    aliases: []
+    args:
+      warp: "WARP"
+  setwarp:
+    description: "Ορισμός warp εκεί που στέκεσαι (διαχειριστές)"
+    aliases: []
+    args:
+      warp: "WARP"
+  delwarp:
+    description: "Διαγραφή warp (διαχειριστές)"
+    aliases: []
+    args:
+      warp: "WARP"
+  warps:
+    description: "Άνοιγμα του μενού σπιτιών και warps (ή λίστα των warps)"
+    aliases: []
+  spawn:
+    description: "Άνοιγμα πύλης προς το spawn"
+    aliases: []
+  setspawn:
+    description: "Ορισμός του spawn εκεί που στέκεσαι (διαχειριστές)"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
+  rtp:
+    description: "Άνοιγμα πύλης προς ένα τυχαίο ασφαλές σημείο"
+    aliases: []
+    args:
+      class: "CLASS"
+style:
+  title: "Στυλ: {name}"
+  particle: "Σωματίδια πλαισίου: {value}"
+  sound: "Ήχος περιβάλλοντος: {value}"
+  arrival: "Εφέ άφιξης: {value}"
+  cycle-lore: "Αριστερό κλικ: επόμενο · Δεξί κλικ: προηγούμενο"
+  preview: "Προεπισκόπηση"
+  preview-lore: "Δείχνει το στυλ μόνο σε εσένα"
+  preview-far: "Στάσου στον κόσμο της πύλης για προεπισκόπηση."
+  save-failed: "Το στυλ δεν μπόρεσε να αποθηκευτεί."
+  choice:
+    none: "Κανένα"
+    end_rod: "Λευκές σπίθες"
+    portal: "Ομίχλη πύλης"
+    enchant: "Ρούνοι"
+    soul_fire_flame: "Φλόγες ψυχών"
+    glow: "Λάμψη"
+    cherry_leaves: "Πέταλα κερασιάς"
+    snowflake: "Νιφάδες χιονιού"
+    flame: "Φλόγες"
+    dragon_breath: "Ανάσα δράκου"
+    happy_villager: "Πράσινα αστέρια"
+    beacon: "Βόμβος φάρου"
+    amethyst: "Ήχος αμέθυστου"
+    conduit: "Παλμός αγωγού"
+    bell: "Αντίλαλος καμπάνας"
+    flash: "Λάμψη"
+    swirl: "Δίνη"
+    sparkle: "Σπινθηρισμός"
+
+hours:
+  menu: "Ώρες λειτουργίας"
+  menu-lore: "{hours}"
+  title: "Ώρες λειτουργίας: {name}"
+  always: "Πάντα ανοιχτή"
+  no-days: "καμία ημέρα"
+  day-on: "{day}: ανοιχτή"
+  day-off: "{day}: κλειστή"
+  day-lore: "Κλικ για εναλλαγή αυτής της ημέρας"
+  open: "Ανοίγει στις {time}"
+  close: "Κλείνει στις {time}"
+  time-lore: "Αριστερό +1 ώρα · Δεξί −1 ώρα · Shift ±15 λεπτά"
+  timed: "Με ωράριο: {hours}"
+  always-item: "Πάντα ανοιχτή"
+  toggle-lore: "Κλικ για εναλλαγή μεταξύ πάντα ανοιχτής και ωραρίου λειτουργίας"
+  save-failed: "<red>Οι ώρες λειτουργίας δεν μπόρεσαν να αποθηκευτούν."
+  closed: "<gold>🕒 Η {name} είναι κλειστή αυτή τη στιγμή. Ανοίγει σε {time}."
+  bar-open: "<green>🕒 Η {name} είναι ανοιχτή · κλείνει σε {time}"
+  bar-closed: "<gold>🕒 Η {name} είναι κλειστή · ανοίγει σε {time}"
+  bar-paused: "Η {name} είναι σε παύση."
+  bar-always: "<green>🕒 Η {name} είναι ανοιχτή"
+  bar-never: "<gray>🕒 Η {name} δεν έχει ημέρες λειτουργίας"
+  day:
+    "1": "Δευ"
+    "2": "Τρι"
+    "3": "Τετ"
+    "4": "Πέμ"
+    "5": "Παρ"
+    "6": "Σαβ"
+    "7": "Κυρ"
+
+panel:
+  page: "Σελίδα {page} από {pages}"
+  nearby: "Κοντά"
+  nearby-desc: "Εμφανίζει τις πλησιέστερες πύλες που μπορείς να χρησιμοποιήσεις σε αυτόν τον κόσμο, με την απόστασή τους"
+  create: "Νέα πύλη"
+  create-desc: "Πύλη 3x3 εκεί που στέκεσαι, στραμμένη προς το βλέμμα σου· το όνομα το πληκτρολογείς στη συνέχεια"
+  tab-edit: "Διαχείριση"
+  tab-hours: "Ώρες"
+  hours-open: "Ανοίγει"
+  hours-close: "Κλείνει"
+  setting:
+    title: "Ρυθμίσεις"
+    public: "Δημόσια πρόσβαση"
+    public-desc: "Όποιος έχει άδεια μπορεί να την χρησιμοποιεί· ταξιδεύουν και αντικείμενα και όντα"
+    paused: "Σε παύση"
+    paused-desc: "Σταματά το ταξίδι και τις εικόνες προς τις δύο κατευθύνσεις· οι συνδέσεις και οι λίστες πρόσβασης μένουν"
+    warmup: "Αναμονή σε ticks"
+    warmup-desc: "Χρόνος στην πύλη πριν το ταξίδι· 20 ticks είναι 1 δευτερόλεπτο (0 έως 200)"
+    style: "Στυλ"
+    particle: "Σωματίδια πλαισίου"
+    particle-desc: "Σωματίδια κατά μήκος του πλαισίου αυτής της πύλης"
+    sound: "Ήχος περιβάλλοντος"
+    sound-desc: "Ήχος που ακούν οι παίκτες κοντά σε αυτή την πύλη"
+    arrival: "Εφέ άφιξης"
+    arrival-desc: "Εφέ όταν κάποιος φτάνει μέσω αυτής της πύλης"
+    always-desc: "Ανενεργό: η πύλη ανοίγει μόνο τις ημέρες και τις ώρες παρακάτω"
+    day-desc: "Η πύλη ανοίγει αυτή την ημέρα"
+    day-1: "Δευτέρα"
+    day-2: "Τρίτη"
+    day-3: "Τετάρτη"
+    day-4: "Πέμπτη"
+    day-5: "Παρασκευή"
+    day-6: "Σάββατο"
+    day-7: "Κυριακή"
+  details: "Λεπτομέρειες"
+  world: "Κόσμος"
+  position: "Θέση"
+  size: "Μέγεθος"
+  owner: "Ιδιοκτήτης"
+  access: "Πρόσβαση"
+  delete-confirm: "Διαγραφή της {name} και αφαίρεση των συνδέσεών της;"
+  link-confirm: "Σύνδεση της {name} με την {target}; Οι υπάρχουσες συνδέσεις θα αντικατασταθούν."
+  unlink-confirm: "Αφαίρεση της σύνδεσης της {name}; Και οι δύο πύλες θα μείνουν."
+  minutes: "Λεπτά μετά τα μεσάνυχτα (0–1439)."
+  trust-help: "Επίτρεψε στον {player} να χρησιμοποιεί αυτή την πύλη όσο είναι ιδιωτική. Η δημόσια πρόσβαση δεν αλλάζει."
+  trust-title: "Πρόσβαση στην πύλη"
+  change-failed: "Η αλλαγή δεν μπόρεσε να εφαρμοστεί. Δες το μήνυμα στη συνομιλία."
+gate:
+  unsafe-save: "Στάσου σε ασφαλές δάπεδο με ελεύθερο χώρο από πάνω σου και δοκίμασε ξανά."
+  entity-used: "Ο {0} χρησιμοποίησε αυτή την πύλη. Η ενέργεια {1} δεν θα επιστραφεί."
+  one-way: "Πύλη μίας κατεύθυνσης. Δεν υπάρχει πύλη επιστροφής στον προορισμό."
+  no-recharge: "Αυτή η πύλη χρειάζεται {0} ενέργεια. Έχεις {1}. Η επαναφόρτιση είναι απενεργοποιημένη."
+  opened-private: "Το warp {0} είναι ανοιχτό για σένα για {1} δ."
+  disabled: "<red>Οι πύλες ταξιδιού είναι απενεργοποιημένες."
+  import-started: "<gray>Ανάγνωση σπιτιών και warps από το HuskHomes …"
+  import-failed: "<red>Η εισαγωγή από το HuskHomes απέτυχε: {0}"
+  import-done: "<green>Εισαγωγή HuskHomes: προστέθηκαν {0} σπίτια και {1} warps. <gray>Υπήρχαν ήδη: {2}, κόσμος μη φορτωμένος: {3}."
+  no-homes: "<gray>Δεν έχεις ακόμη σπίτια. Όρισε ένα με /sethome [NAME]."
+  unknown-home: "<red>Δεν υπάρχει σπίτι με όνομα {0}. <gray>Δες το /homes."
+  invalid-name: "<red>Χρησιμοποίησε 1–32 πεζά γράμματα, ψηφία, κάτω παύλες ή παύλες."
+  home-limit: "<red>Μπορείς να έχεις το πολύ {0} σπίτια. Διέγραψε ένα με /delhome NAME."
+  home-set: "<green>Το σπίτι {0} ορίστηκε εδώ."
+  home-deleted: "<yellow>Το σπίτι {0} διαγράφηκε."
+  homes: "<gray>Τα σπίτια σου ({1}/{2}): <white>{0}"
+  unknown-warp: "<red>Δεν υπάρχει warp με όνομα {0}. <gray>Δες το /warps."
+  warp-set: "<green>Το warp {0} ορίστηκε εδώ."
+  warp-deleted: "<yellow>Το warp {0} διαγράφηκε."
+  no-warps: "<gray>Δεν υπάρχουν ακόμη warps."
+  warps: "<gray>Warps: <white>{0}"
+  energy-off: "<gray>Η ενέργεια πυλών είναι απενεργοποιημένη σε αυτόν τον διακομιστή."
+  energy: "<light_purple>Ενέργεια πυλών: <white>{0}/{1}</white> <gray>(γεμάτη σε {2})"
+  energy-title: "Ενέργεια πυλών"
+  energy-used: "<light_purple>Ενέργεια πυλών -{0}: <white>{1}/{2}"
+  no-energy: "<red>Δεν επαρκεί η ενέργεια πυλών: αυτή η πύλη χρειάζεται {0}, έχεις {1}. <gray>Έτοιμη σε {2}."
+  refunded: "<gray>Η πύλη δεν χρησιμοποιήθηκε: επιστράφηκαν {0} ενέργεια πυλών."
+  vehicle: "<red>Κατέβα πρώτα από το όχημά σου."
+  cooldown: "<red>Περίμενε {0} δ πριν ανοίξεις άλλη πύλη."
+  no-room: "<red>Δεν υπάρχει χώρος για πύλη: στάσου μπροστά σε τοίχο ή σε ελεύθερο χώρο πλάτους 1 μπλοκ και ύψους 2, ή κοίτα ένα ελεύθερο δάπεδο."
+  opened-home: "<light_purple>Η πύλη σπιτιού ({0}) είναι ανοιχτή για {1} δ. Μπες μέσα!"
+  opened-warp: "<light_purple>Η πύλη προς το warp {0} είναι ανοιχτή για {1} δ. Μπες μέσα – οι άλλοι μπορούν να ακολουθήσουν."
+  closing: "<light_purple>Η πύλη κλείνει σε {0} δ"
+  forming: "<light_purple>Η πύλη ({0}) σχηματίζεται: {1} δ."
+  forming-bar: "<light_purple>Η πύλη σχηματίζεται σε {0} δ"
+  opened-spawn: "<light_purple>Η πύλη προς το spawn είναι ανοιχτή για {1} δ. Μπες μέσα!"
+  opened-random: "<light_purple>Η πύλη προς ένα τυχαίο μέρος ({0}) είναι ανοιχτή για {1} δ. Πάτα πάνω της!"
+  spawn-set: "<green>Το spawn του διακομιστή είναι πλέον εδώ ({0})."
+  spawn-set-world: "<green>Το spawn του κόσμου {0} είναι πλέον εδώ."
+  first-spawn-set: "<green>Οι νέοι παίκτες ξεκινούν πλέον εδώ ({0}). <gray>Χρησιμοποιείται όσο το spawn.on-first-join είναι ενεργό."
+  first-spawn-set-world: "<green>Οι νέοι παίκτες στον κόσμο {0} ξεκινούν πλέον εδώ. <gray>Χρησιμοποιείται όσο το spawn.on-first-join είναι ενεργό."
+  first-spawn-cleared: "<yellow>Το spawn πρώτης σύνδεσης αφαιρέθηκε: οι νέοι παίκτες πηγαίνουν στο spawn."
+  first-spawn-none: "<gray>Δεν έχει οριστεί spawn πρώτης σύνδεσης."
+  moved: "<yellow>Το αποθηκευμένο σημείο σου ήταν αποκλεισμένο· έφτασες {0} μπλοκ ψηλότερα."
+  setspawn-usage: "<gray>Χρήση: /setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>Το /home σε πηγαίνει πλέον στο σπίτι {0}."
+effects-particles-on: "<green>Τα σωματίδια των πυλών εμφανίζονται ξανά σε εσένα."
+effects-particles-off: "<yellow>Τα σωματίδια των πυλών είναι κρυμμένα για εσένα."
+effects-sound-on: "<green>Ακούς ξανά τους ήχους των πυλών."
+effects-sound-off: "<yellow>Οι ήχοι των πυλών είναι σε σίγαση για εσένα."
+feature-off: "<red>Αυτή η λειτουργία είναι απενεργοποιημένη σε αυτόν τον διακομιστή."
+feature-needs: "<red>Αυτό απαιτεί το «{0}» ({1}), που είναι απενεργοποιημένο σε αυτόν τον διακομιστή."
+feature-names:
+  random-teleport: "Τυχαία τηλεμεταφορά"
+  random-teleport-short-commands: "Σύντομη εντολή /rtp"
+  random-teleport-take-others-along: "Οι άλλοι ακολουθούν μέσω τυχαίων πυλών"
+  random-teleport-return: "Πύλη επιστροφής από τυχαία μέρη"
+  random-teleport-preview-marker: "Δείκτης προσγείωσης στο μοντέλο"
+  more-destinations: "Περισσότεροι προορισμοί"
+  entry-commands: "Εντολές εισόδου"
+  entity-travel-riders: "Ταξιδεύουν και οι αναβάτες"
+  native-instant-travel: "Παράλειψη της εγγενούς καθυστέρησης του Nether"
+  entity-travel-tnt-and-falling-blocks: "Να περνούν TNT και μπλοκ που πέφτουν από δημόσιες πύλες"
+  entity-travel-private-hunters: "Να περνούν όντα που καταδιώκουν από ιδιωτικές διαδρομές"
+  travel-gates-bring-from-home: "Επιστροφή τοπικών οντοτήτων από το σπίτι"
+  opening-hours-continuous-countdown: "Συνεχής εμφάνιση των ωρών λειτουργίας"
+  manual-portals: "Δικές σου πύλες"
+  trips: "Ταξίδια πολλών στάσεων"
+  designer: "Σχεδιαστής πυλών"
+  maintenance: "Λειτουργία συντήρησης"
+  travel-gates-homes: "Πύλες σπιτιού"
+  travel-gates-warps: "Πύλες warp"
+  import: "Εισαγωγή από HuskHomes"
+  use-world-links: "Συνδέσεις κόσμων"
+  tutorial: "Οδηγός"
+  end-portals: "Εικόνες πυλών του Εντ"
+  nether-portals: "Εικόνες πυλών του Nether"
+  entity-travel: "Ταξίδι οντοτήτων"
+  menu: "Μενού πυλών"
+  trust: "Έμπιστοι παίκτες"
+  opening-hours: "Ώρες λειτουργίας"
+  travel-gates: "Πύλες ταξιδιού"
+  travel-gates-energy: "Ενέργεια πυλών"
+  instant-travel: "Άμεσο ταξίδι"
+  end-portals-gateways: "Εικόνες πυλών μεταφοράς Εντ"
+  end-portals-return-view: "Εικόνα επιστροφής από το End"
+  entity-travel-objects: "Ταξίδι αντικειμένων και αντικειμένων κόσμου"
+  entity-travel-projectiles: "Ταξίδι βλημάτων"
+  entity-travel-mobs: "Ταξίδι όντων"
+  entity-travel-vehicles: "Ταξίδι οχημάτων"
+  trust-player-menu: "Πρόσβαση στις πύλες στο μενού παίκτη"
+  travel-gates-short-commands: "Σύντομες εντολές /home και /warp"
+  travel-gates-warps-take-others-along: "Παίρνε και άλλους μαζί στα warps"
+  nether-portals-prepare-counterpart: "Προετοιμασία αντίστοιχου στο Nether"
+  nether-portals-match-size: "Ταίριασμα μεγέθους πύλης Νέδερ"
+  end-portals-prepare-arrival-platform: "Προετοιμασία πλατφόρμας άφιξης στο End"
+  end-portals-generate-destination-chunks: "Δημιουργία chunks προορισμού στο End"
+  travel-gates-warps-permission-per-warp: "Ξεχωριστή άδεια ανά warp"
+  rankings: "Κατατάξεις"
+  spawn: "Spawn"
+  flat-portals: "Επίπεδες πύλες"
+  doors: "Πύλες πόρτας"
+  spawn-short-commands: "Σύντομες εντολές /spawn και /setspawn"
+  spawn-use-gate: "Spawn μέσω πύλης"
+  spawn-energy: "Η πύλη spawn κοστίζει ενέργεια"
+  spawn-take-others-along: "Η πύλη spawn παίρνει και άλλους μαζί"
+  spawn-on-first-join: "Spawn στην πρώτη σύνδεση"
+  spawn-on-join: "Spawn σε κάθε σύνδεση"
+  spawn-on-respawn: "Spawn στην αναγέννηση"
+  doors-view: "Εικόνα μέσα από συνδεδεμένες πόρτες"
+  travel-gates-upgrades: "Αναβαθμίσεις πυλών"
+  travel-gates-return: "Επιστροφή με τα πόδια μέσω πυλών"
+  travel-gates-floor-gates: "Πύλες στο δάπεδο"
+  travel-gates-entities: "Όντα και αντικείμενα περνούν από πύλες"
+features:
+  random-teleport: "/rtp: πύλη δαπέδου προς τυχαίο ασφαλές μέρος, με μοντέλο του"
+  random-teleport-short-commands: "Σύντομη εντολή /rtp· απαιτεί επανεκκίνηση"
+  random-teleport-take-others-along: "Άλλοι με /rtp μπορούν να ακολουθήσουν από την ίδια πύλη"
+  random-teleport-return: "Μια πύλη επιστροφής στέκεται στον προορισμό όσο η πύλη είναι ανοιχτή"
+  random-teleport-preview-marker: "Ένας κόκκινος στύλος σημαδεύει το σημείο προσγείωσης στο μοντέλο"
+  more-destinations: "Μια πύλη μπορεί να έχει κι άλλους προορισμούς εκτός από τη σύνδεσή της, που επιλέγονται τυχαία ή με τη σειρά"
+  entry-commands: "Εντολές που εκτελούνται όταν κάποιος περνά από μια πύλη (ορίζονται από διαχειριστές)"
+  entity-travel-riders: "Μια βάρκα, ένα βαγονέτο, ένα άλογο ή ένα γουρούνι που καβαλά ο παίκτης περνά μαζί με όλους πάνω του"
+  native-instant-travel: "Παράλειψη της εγγενούς καθυστέρησης του Nether"
+  entity-travel-tnt-and-falling-blocks: "Να περνούν TNT και μπλοκ που πέφτουν από δημόσιες πύλες"
+  entity-travel-private-hunters: "Να περνούν όντα που καταδιώκουν από ιδιωτικές διαδρομές"
+  travel-gates-bring-from-home: "Επιστροφή τοπικών οντοτήτων από το σπίτι"
+  opening-hours-continuous-countdown: "Συνεχής εμφάνιση των ωρών λειτουργίας"
+  manual-portals: "Δικές σου πύλες: εικόνες, ταξίδι και οι εντολές πυλών /vportal"
+  trips: "Ταξίδια πολλών στάσεων μέσω αρκετών πυλών"
+  designer: "Σχεδιαστής πυλών: σωματίδια, ήχος και εφέ άφιξης"
+  maintenance: "Λειτουργία συντήρησης ανά πύλη (παύση και συνέχιση)"
+  travel-gates-homes: "Πύλες σπιτιού: /home, /sethome, /delhome, /homes"
+  travel-gates-warps: "Πύλες warp: /warp, /warps, /setwarp, /delwarp"
+  import: "Εισαγωγή σπιτιών και warps από το HuskHomes"
+  use-world-links: "Χρήση των συνδέσεων κόσμων των plugins πολλαπλών κόσμων για τις εγγενείς πύλες"
+  tutorial: "Οδηγός στο κύριο μενού του Core· απαιτεί επανεκκίνηση"
+  end-portals: "Οι πύλες του End δείχνουν την περιοχή άφιξης"
+  nether-portals: "Οι πύλες του Nether δείχνουν την άλλη πλευρά"
+  entity-travel: "Αντικείμενα, όντα και οχήματα περνούν από δημόσιες πύλες"
+  menu: "Μενού πυλών (/vportal menu και το κύριο μενού του Core)"
+  trust: "Έμπιστοι παίκτες για ιδιωτικές πύλες"
+  opening-hours: "Ώρες λειτουργίας ανά πύλη"
+  travel-gates: "Πύλες ταξιδιού για σπίτια και warps"
+  travel-gates-energy: "Ενέργεια πυλών που κοστίζουν οι πύλες"
+  instant-travel: "Άμεσο ταξίδι χωρίς την αναμονή του Nether"
+  end-portals-gateways: "Οι πύλες εξόδου του End δείχνουν παράθυρο προς την έξοδό τους"
+  end-portals-return-view: "Εικόνα επιστροφής από το End"
+  entity-travel-objects: "Αντικείμενα, XP, TNT και μπλοκ που πέφτουν ταξιδεύουν"
+  entity-travel-projectiles: "Βέλη, χιονόμπαλες και μαργαριτάρια ender ταξιδεύουν"
+  entity-travel-mobs: "Τα όντα ταξιδεύουν μέσω πυλών"
+  entity-travel-vehicles: "Άδεια βαγονέτα και βάρκες ταξιδεύουν"
+  trust-player-menu: "Καταχώριση πρόσβασης στις πύλες στο μενού παίκτη του Core"
+  travel-gates-short-commands: "Σύντομες εντολές /home και /warp· απαιτεί επανεκκίνηση"
+  travel-gates-warps-take-others-along: "Οι πύλες warp παίρνουν και άλλους παίκτες μαζί"
+  nether-portals-prepare-counterpart: "Προετοιμασία του αντίστοιχου μιας πύλης Νέδερ"
+  nether-portals-match-size: "Προετοιμασία αντίστοιχου στο Nether με το ίδιο μέγεθος ανοίγματος και προσανατολισμό"
+  end-portals-prepare-arrival-platform: "Προετοιμασία της πλατφόρμας άφιξης στο End"
+  end-portals-generate-destination-chunks: "Δημιουργία των chunks προορισμού των πυλών του Εντ"
+  travel-gates-warps-permission-per-warp: "Κάθε warp χρειάζεται τη δική του άδεια"
+  rankings: "Κατατάξεις ταξιδιών με πύλες και χτισμένων πυλών, για το Vystorm Boards (Core 0.67.0 ή νεότερο)"
+  spawn: "/spawn και /setspawn: μια πύλη προς το spawn του διακομιστή"
+  flat-portals: "Πύλες που βρίσκονται σε δάπεδο ή οροφή, αναμμένες και από επίπεδο πλαίσιο οψιδιανού"
+  doors: "Δύο πραγματικές πόρτες συνδεδεμένες ως ζεύγος πυλών"
+  spawn-short-commands: "Σύντομες εντολές /spawn και /setspawn· απαιτεί επανεκκίνηση"
+  spawn-use-gate: "Το /spawn ανοίγει πύλη· ανενεργό: άμεσο ταξίδι"
+  spawn-energy: "Η πύλη spawn κοστίζει ενέργεια πυλών όπως ένα warp"
+  spawn-take-others-along: "Η πύλη spawn παίρνει και άλλους παίκτες μαζί"
+  spawn-on-first-join: "Οι νέοι παίκτες ξεκινούν στο spawn"
+  spawn-on-join: "Κάθε παίκτης στέλνεται στο spawn κατά τη σύνδεση"
+  spawn-on-respawn: "Οι παίκτες χωρίς κρεβάτι ή άγκυρα αναγεννιούνται στο spawn"
+  doors-view: "Μια ανοιχτή συνδεδεμένη πόρτα δείχνει την άλλη πλευρά"
+  travel-gates-upgrades: "Οι παίκτες βελτιώνουν τις πύλες τους με επίπεδα εμπειρίας: μέγεθος, χρόνος σχηματισμού, χρόνος ανοίγματος"
+  travel-gates-return: "Μια πύλη έχει δεύτερη πύλη στον προορισμό για επιστροφή με τα πόδια"
+  travel-gates-floor-gates: "Αν κοιτάξεις κάτω, ανοίγει η πύλη στο δάπεδο μπροστά σου"
+  travel-gates-entities: "Όντα, ζώα και αντικείμενα περνούν από ανοιχτές πύλες· τα όντα που κυνηγούν ακολουθούν"
+upgrade:
+  track-size: "Μέγεθος πύλης"
+  track-build-time: "Χρόνος σχηματισμού"
+  track-open-time: "Χρόνος ανοίγματος"
+  bought: "<green>Η {0} βελτιώθηκε: τώρα {1}. <gray>({2} επίπεδα)"
+  maxed: "<gray>Η {0} είναι στο ανώτατο επίπεδο."
+  too-few: "<red>{0}: το επόμενο επίπεδο κοστίζει {1} επίπεδα εμπειρίας, έχεις {2}."
+  unknown: "<red>Δεν υπάρχει αναβάθμιση με όνομα {0}. <gray>Χρησιμοποίησε size, build-time ή open-time."
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>({3} επίπεδα, /vportal upgrades)"
+  line-max: "<gray>{0}: <white>{1}</white> (ανώτατο επίπεδο)"
+placeholder:
+  energy: "Η ενέργεια πυλών του παίκτη· κενή όταν η ενέργεια είναι ανενεργή"
+  energy_max: "Ανώτατη ενέργεια πυλών"
+  energy_percent: "Ενέργεια πυλών σε ποσοστό"
+  energy_full_in: "Χρόνος μέχρι να γεμίσει η ενέργεια· κενός όταν είναι γεμάτη"
+  energy_enabled: "true ή false: η ενέργεια πυλών είναι ενεργή"
+  homes_count: "Σπίτια του παίκτη· κενό όταν οι πύλες σπιτιού είναι ανενεργές"
+  homes_max: "Σπίτια που μπορεί να έχει ο παίκτης"
+  warps_count: "Warps στον διακομιστή· κενό όταν οι πύλες warp είναι ανενεργές"
+  portals_owned: "Δικές πύλες του παίκτη· κενό όταν οι χειροκίνητες πύλες είναι ανενεργές"
+  portals_total: "Όλες οι χειροκίνητες πύλες"
+  portal_open: "true ή false: η πύλη που ονομάστηκε είναι τώρα ανοιχτή"
+rankings:
+  travels:
+    label: "Ταξίδια με πύλες"
+    description: "Ταξίδια μέσω πυλών και πυλών ταξιδιού"
+  built:
+    label: "Χτισμένες πύλες"
+    description: "Πύλες που ανήκουν στον παίκτη"
+travel:
+  tab-random: "Τυχαίο"
+  random-button: "{name}: {min}–{max} μπλοκ"
+  random-hint: "Ανοίγει πύλη δαπέδου προς τυχαίο ασφαλές μέρος"
+  entry: "Σπίτια/warps"
+  entry-desc: "Τα σπίτια και τα warps σου: άνοιγμα πύλης, ορισμός ή διαγραφή"
+  title: "Σπίτια και warps"
+  homes: "Σπίτια ({count}/{max})"
+  warps: "Warps ({count})"
+  set-home: "Ορισμός σπιτιού εδώ"
+  set-home-hint: "Πληκτρολόγησε όνομα· το σπίτι είναι το σημείο όπου στέκεσαι τώρα"
+  set-warp: "Ορισμός warp εδώ"
+  set-warp-hint: "Πληκτρολόγησε όνομα· το warp είναι το σημείο όπου στέκεσαι τώρα"
+  name-hint: "όνομα"
+  no-homes: "Δεν υπάρχουν ακόμη σπίτια"
+  no-warps: "Δεν υπάρχουν ακόμη warps"
+  home-hint: "Άνοιγμα πύλης προς αυτό το σπίτι"
+  warp-hint: "Άνοιγμα πύλης προς αυτό το warp"
+  delete: "Διαγραφή του {name}"
+  delete-home-title: "Διαγραφή σπιτιού;"
+  delete-home-text: "Το σπίτι {name} θα διαγραφεί."
+  delete-warp-title: "Διαγραφή warp;"
+  delete-warp-text: "Το warp {name} θα διαγραφεί για όλους."
+  portals: "Πύλες"
+  close: "Κλείσιμο"
+  prompt-home-title: "Νέο σπίτι"
+  prompt-home: "Όνομα του σπιτιού (γράμματα, ψηφία, - και _):"
+  prompt-warp-title: "Νέο warp"
+  prompt-warp: "Όνομα του warp (γράμματα, ψηφία, - και _):"
+  prompt-failed: "<gray>Πληκτρολόγησε το όνομα με {command}."
+  chest-title: "Σπίτια και warps ({page}/{pages})"
+  home-item: "<green>Σπίτι {name}"
+  warp-item: "<aqua>Warp {name}"
+  travel-lore:
+    - "<yellow>Αριστερό κλικ: άνοιγμα πύλης"
+  travel-delete-lore:
+    - "<yellow>Αριστερό κλικ: άνοιγμα πύλης"
+    - "<gray>Δεξί κλικ δύο φορές: διαγραφή"
+  delete-only-lore:
+    - "<gray>Δεν επιτρέπεται να χρησιμοποιήσεις αυτό το warp"
+    - "<gray>Δεξί κλικ δύο φορές: διαγραφή"
+  armed-lore:
+    - "<red>Δεξί κλικ ξανά για διαγραφή του {name}"
+    - "<gray>Οποιοδήποτε άλλο κλικ το κρατά"
+  empty: "<gray>Δεν υπάρχουν ακόμη σπίτια ή warps"
+  set-home-item: "<green>Ορισμός σπιτιού εδώ"
+  set-home-lore:
+    - "<gray>Τα σπίτια σου: {count}/{max}"
+    - "<yellow>Κλικ και πληκτρολόγησε όνομα"
+  set-warp-item: "<aqua>Ορισμός warp εδώ"
+  set-warp-lore:
+    - "<gray>Για όσους μπορούν να χρησιμοποιούν warps"
+    - "<yellow>Κλικ και πληκτρολόγησε όνομα"
+  portals-item: "<yellow>Πύλες"
+  spawn-section: "Spawn"
+  spawn: "Spawn"
+  spawn-hint: "Άνοιγμα πύλης προς το spawn"
+  set-spawn: "Ορισμός spawn"
+  set-spawn-title: "Ορισμός του spawn;"
+  set-spawn-text: "Το spawn θα είναι εκεί που στέκεσαι τώρα."
+  spawn-item: "<gold>Spawn"
+  spawn-lore:
+    - "<yellow>Κλικ: άνοιγμα πύλης προς το spawn"
+  set-spawn-item: "<gold>Ορισμός spawn εδώ"
+  set-spawn-lore:
+    - "<gray>Για όλους σε αυτόν τον διακομιστή"
+    - "<yellow>Κλικ: το spawn είναι εκεί που στέκεσαι"
+  set-first: "Πρώτο spawn"
+  set-first-hint: "Οι νέοι παίκτες ξεκινούν ακριβώς εκεί που στέκεσαι"
+  upgrades: "Αναβαθμίσεις πυλών (τα επίπεδά σου: {levels})"
+  upgrade-size: "Μέγεθος πύλης: {now} → {next} ({cost} επίπεδα)"
+  upgrade-size-max: "Μέγεθος πύλης: {now} (ανώτατο επίπεδο)"
+  upgrade-size-hint: "Μεγαλύτερη πύλη: χώρος για ζώα και για πολλούς ταυτόχρονα"
+  upgrade-size-lore:
+    - "<gray>Μεγαλύτερη πύλη: χώρος για ζώα και για πολλούς ταυτόχρονα"
+    - "<yellow>Κλικ: αγορά του επόμενου επιπέδου"
+  upgrade-build-time: "Χρόνος σχηματισμού: {now} δ → {next} δ ({cost} επίπεδα)"
+  upgrade-build-time-max: "Χρόνος σχηματισμού: {now} δ (ανώτατο επίπεδο)"
+  upgrade-build-time-hint: "Η πύλη σχηματίζεται πιο γρήγορα"
+  upgrade-build-time-lore:
+    - "<gray>Η πύλη σχηματίζεται πιο γρήγορα"
+    - "<yellow>Κλικ: αγορά του επόμενου επιπέδου"
+  upgrade-open-time: "Χρόνος ανοίγματος: {now} δ → {next} δ ({cost} επίπεδα)"
+  upgrade-open-time-max: "Χρόνος ανοίγματος: {now} δ (ανώτατο επίπεδο)"
+  upgrade-open-time-hint: "Η πύλη μένει ανοιχτή περισσότερο"
+  upgrade-open-time-lore:
+    - "<gray>Η πύλη μένει ανοιχτή περισσότερο"
+    - "<yellow>Κλικ: αγορά του επόμενου επιπέδου"
+  upgrade-title: "Αγορά αυτής της αναβάθμισης;"
+  upgrade-text: "Κοστίζει {cost} επίπεδα εμπειρίας."
+  upgrades-item: "<green>Αναβαθμίσεις πυλών"
+  upgrades-lore:
+    - "<gray>Τα επίπεδά σου: {levels}"
+    - "<yellow>Κλικ: μέγεθος, χρόνος σχηματισμού, χρόνος ανοίγματος"
+  upgrades-title: "Αναβαθμίσεις πυλών"
+  tab-homes: "Σπίτια {count}/{max}"
+  tab-warps: "Warps {count}"
+  tab-upgrades: "Βελτιώσεις"
+  your-levels: "Τα επίπεδά σου: {levels}"
+  go-spawn: "Προς το spawn"
+  new-home: "Νέο σπίτι"
+  new-warp: "Νέο warp"
+  upgrades-levels: "<green>Τα επίπεδα εμπειρίας σου: {levels}"
+  upgrades-back: "<yellow>Πίσω"
+  set-first-title: "Ορισμός του spawn πρώτης σύνδεσης;"
+  set-first-text: "Οι νέοι παίκτες θα ξεκινούν εκεί που στέκεσαι τώρα."
+  clear-first: "Εκκαθάριση πρώτου"
+  clear-first-title: "Εκκαθάριση του spawn πρώτης σύνδεσης;"
+  clear-first-text: "Οι νέοι παίκτες θα ξεκινούν ξανά στο spawn."
+  first-item: "<green>Spawn πρώτης σύνδεσης"
+  first-lore:
+    - "<gray>Εκεί που ξεκινούν οι νέοι παίκτες"
+    - "<yellow>Αριστερό κλικ: ορισμός εδώ"
+  first-lore-set:
+    - "<gray>Ορίστηκε: οι νέοι παίκτες ξεκινούν εκεί"
+    - "<yellow>Αριστερό κλικ: ορισμός εδώ"
+    - "<gray>Δεξί κλικ: εκκαθάριση"
+  menu-item: "<green>Σπίτια και warps"
+  menu-item-lore:
+    - "<gray>Άνοιγμα πύλης προς σπίτι ή warp"
+
+qol:
+  delete-trip: "Διαγραφή ταξιδιού"
+  hub: "Πίσω στο /vmenu"
+  trips: "Ταξίδια"
+  rename: "Μετονομασία πύλης"
+  trusted: "Έμπιστοι παίκτες"
+  add: "Προσθήκη παίκτη"
+  revoke: "Ανάκληση πρόσβασης για τον {name}"
+  new-trip: "Νέο ταξίδι"
+  cancel: "Ακύρωση ταξιδιού"
+  start: "Έναρξη ταξιδιού"
+  save: "Αποθήκευση διαδρομής"
+  stops: "Διάλεξε τις στάσεις με τη σειρά"
+  width: "Πλάτος · {value}"
+  height: "Ύψος · {value}"
+  changed: "Ο προορισμός άλλαξε. Έλεγξέ τον ξανά."
+  homes: "Σπίτια"
+  warps: "Warps"
+  filter: "Φίλτρο ονόματος"
+extras:
+  cli-done: "<green>Αποθηκεύτηκε για την πύλη {name}."
+  cli-usage: "<yellow>/vportal extras ΟΝΟΜΑ [dest add|remove PORTAL | mode random|rotate | cmd add console|player COMMAND | cmd remove NUMBER | cmd clear]"
+  destinations: "Περισσότεροι προορισμοί"
+  commands: "Εντολές εισόδου"
+  mode: "Επιλογή: {mode}"
+  mode-random: "τυχαία"
+  mode-rotate: "με τη σειρά"
+  view-hint: "<gray>Οδηγεί σε ένα από {1} μέρη, που επιλέγεται {0}. Η εικόνα δείχνει {2}."
+  needs-link: "Σύνδεσε πρώτα την πύλη: οι επιπλέον προορισμοί προστίθενται στη σύνδεσή της"
+  add-destination: "Προσθήκη προορισμού"
+  link: "Σύνδεση: {name} (πάντα ένας από αυτούς)"
+  remove-destination: "Αφαίρεση του {name}"
+  destinations-title: "Προορισμοί της {name}"
+  add-console: "Προσθήκη εντολής κονσόλας"
+  add-player: "Προσθήκη εντολής παίκτη"
+  add-console-question: "Εντολή για την κονσόλα, χωρίς κάθετο. Πεδία σε αγκύλες: player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "Εντολή που εκτελεί ο ίδιος ο παίκτης, με τις δικές του άδειες, χωρίς κάθετο"
+  command-empty: "<red>Κενή εντολή: δεν προστέθηκε τίποτα."
+  remove-command: "Αφαίρεση: {command}"
+  commands-title: "Εντολές της {name}"
+  commands-permission: "<red>Μόνο παίκτες με vystormportals.commands μπορούν να ορίσουν εντολές εισόδου."
+rtp:
+  failed: "<red>Η αναζήτηση μέρους απέτυχε· δες το αρχείο καταγραφής του διακομιστή."
+  searching: "<gray>Αναζήτηση ασφαλούς μέρους ({0})…"
+  unknown-class: "<red>Άγνωστη απόσταση {0}. Διάλεξε: {1}"
+  cooldown: "<yellow>Περίμενε {0} δ πριν το επόμενο τυχαίο ταξίδι ({1})."
+  none-found: "<red>Δεν βρέθηκε ασφαλές μέρος ({0}). Δοκίμασε ξανά."
+  busy: "<gray>Ψάχνω ακόμη για μέρος…"
+
+duration:
+  minutes: "{minutes}λ {seconds}δ"
+  seconds: "{seconds}δ"

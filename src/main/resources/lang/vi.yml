@@ -1,0 +1,947 @@
+area-flag:
+  portals-use: "Di chuyển bằng cổng"
+  portals-use-desc: "Từ chối cờ này sẽ ngăn người chơi đi qua cổng thủ công trong khu vực này."
+  portals-create: "Tạo và liên kết cổng"
+  portals-create-desc: "Từ chối cờ này sẽ ngăn người chơi tạo hoặc liên kết cổng trong khu vực này."
+  entity-travel: "Di chuyển của thực thể"
+  entity-travel-desc: "Từ chối cờ này sẽ ngăn vật phẩm, sinh vật, đạn và phương tiện đi qua cổng trong khu vực này."
+  travel-gates: "Cổng di chuyển"
+  travel-gates-desc: "Từ chối cờ này sẽ ngăn người chơi dịch chuyển qua cổng di chuyển trong khu vực này."
+  teleport-commands: "Lệnh dịch chuyển"
+  teleport-commands-desc: "Từ chối cờ này sẽ ngăn người chơi dùng /home, /warp hoặc /spawn trong khu vực này."
+
+errors:
+  unknown-portal: "Cổng không xác định: {0} <gray>Xem /vportal list."
+  not-owner: "Cổng này không thuộc về bạn."
+  name-exists: "Tên đó đã tồn tại."
+  dimensions: "Chiều rộng và chiều cao phải từ 2 đến 8."
+  aperture: "Lối vào cổng phải trống và đã được tải."
+  not-linked: "Cổng {0} chưa được liên kết."
+  self-link: "Một cổng không thể liên kết với chính nó."
+  invalid-name: "Dùng 1–40 chữ thường, chữ số, dấu gạch dưới hoặc gạch ngang cho tên cổng."
+  same-name: "Cổng {0} đã có tên đó."
+  owner-access: "Chủ sở hữu luôn có thể dùng {0}."
+  already-trusted: "Người chơi này đã được tin cậy trên {0}."
+  trust-limit: "Mỗi cổng cho phép tối đa {0} người chơi được tin cậy."
+  not-trusted: "Người chơi này không được tin cậy trên {0}."
+  unknown-player: "Người chơi không xác định: {0} <gray>Kiểm tra chính tả – người chơi phải từng vào máy chủ này."
+  whole-number: "Hãy nhập một số nguyên thay vì {0}."
+  warmup: "Thời gian chờ phải từ 0 đến 200 tick."
+  portal-limit: "Tối đa 256 cổng được cho phép."
+  door-none: "Hãy nhìn vào một cánh cửa (tối đa 5 khối)."
+  door-taken: "Cánh cửa đó đã là cổng {0}."
+  flat-taken: "Lỗ đó đã là cổng {0}."
+  protected: "Bạn không được xây ở đây."
+area-blocked: "Quy tắc khu vực {0} ngăn việc rời đi từ đây."
+warmup-moved: "Đã hủy thời gian chờ. Bước vào cổng lần nữa và đứng yên."
+view-busy: "Bản xem trước cổng đang bận. Đang chờ đến lượt."
+view-hint: "Khối này là hình ảnh của cổng. Bước ra ngoài hình ảnh để chạm vào khối thật."
+trip-stop-hours: "Điểm dừng {0} đang đóng. Kiểm tra giờ mở cửa."
+trip-stop-world: "Hãy tải thế giới của điểm dừng {0} trước khi di chuyển."
+trip-stop-frame: "Kiểm tra cửa hoặc khung ở điểm dừng {0}."
+trip-stop-unavailable: "Kiểm tra điểm dừng {0} và quyền truy cập của bạn."
+trip-paused: "Đã tạm dừng tại {0}. Quay lại đây và chạy /vportal trip resume."
+trip-repeat: "Điểm dừng {0} xuất hiện hai lần."
+trip-limit: "Đã đạt giới hạn hành trình ({0})."
+trip-name: "Dùng 1–24 chữ cái a–z, chữ số, dấu gạch dưới hoặc gạch ngang cho tên hành trình."
+trip-list: "<yellow>Lộ trình của bạn: {0}"
+trip-saved: "<yellow>Đã lưu lộ trình {0}."
+trip-deleted: "<yellow>Đã xóa lộ trình {0}."
+trip-missing: "<yellow>Không có lộ trình cá nhân với tên đó."
+trip-unavailable: "<yellow>Một cổng đã thay đổi, bị tạm dừng hoặc không còn truy cập được. Hành trình đã dừng."
+trip-preview: "<yellow>{0} → {1}"
+trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}); chờ {6}s"
+trip-confirm: "<yellow>Ở gần cổng đầu tiên, dùng /vportal trip confirm trong 30s. Đi xa hoặc dùng /vportal trip cancel để hủy."
+trip-expired: "<yellow>Bản xem trước đã hết hạn. Xem trước lại lộ trình bằng /vportal trip start NAME."
+trip-busy: "<yellow>Đã có một hành trình đang chạy hoặc máy chủ đạt giới hạn hành trình."
+trip-origin: "<yellow>Đứng trong phạm vi bốn khối quanh {0}, không có hành khách hay phương tiện."
+trip-started: "<yellow>Hành trình {0} đã bắt đầu. Hãy đứng yên giữa các điểm dừng."
+trip-cancelled: "<yellow>Đã hủy hành trình. Bạn ở lại vị trí hiện tại."
+trip-timeout: "<yellow>Hành trình hết thời gian; sẽ không dịch chuyển thêm."
+trip-unsafe: "<yellow>Lối ra tiếp theo không an toàn. Hành trình đã dừng tại vị trí hiện tại."
+trip-arrived: "<yellow>Đã đến {0} ({1}/{2}). → {3} s"
+trip-complete: "<yellow>Hành trình {0} hoàn tất. ({1})"
+trip-usage: "<yellow>/vportal trip save TÊN A B [C...] | list | show TÊN | start TÊN | confirm | cancel | delete TÊN"
+nearby-title: "<gold>Cổng có thể truy cập trong 256 khối (gần nhất 10):"
+nearby-empty: "<gray>Không có cổng nào có thể truy cập trong 256 khối."
+nearby-entry: "<gray>{0}: {1} khối → {2}"
+route-unavailable: "Cổng {0} không có kết nối nào truy cập được."
+route-paused: "<gold>Tuyến này đang tạm dừng để bảo trì."
+status-paused: "<gold>Cổng {0} đang tạm dừng."
+status-open: "<green>Cổng {0} đang mở (đầu bên kia cũng phải mở)."
+denied: "<red>Bạn không có quyền làm điều này."
+player-only: "<red>Hãy chạy lệnh này trong game."
+list: "<gray>Cổng: <white>{0}"
+created: "<green>Đã tạo cổng {0}. Nối nó bằng /vportal link NAME TARGET."
+linked: "<green>{0} và {1} giờ đã liên kết hai chiều."
+deleted: "<green>Đã xóa cổng {0}."
+updated: "<green>Đã cập nhật cổng {0}."
+invalid: "<red>Dữ liệu không hợp lệ: {0} <gray>Nhấn Tab để xem giá trị hợp lệ."
+failed: "<red>Lưu thất bại. Trạng thái trước đó được giữ nguyên; xem nhật ký máy chủ."
+warming: "<gold>Cổng sẽ mở sau {0} giây. Đi xa để hủy."
+unavailable: "<red>Thế giới đích chưa được tải."
+unsafe: "<red>Lối ra chưa được tải hoặc không an toàn để đứng."
+cancelled: "<red>Một plugin khác đã hủy việc dịch chuyển."
+usage: "<gray>/vportal menu | create NAME [WIDTH HEIGHT] | link NAME TARGET | unlink NAME | delete NAME | access NAME public/private | warmup NAME TICKS | trust NAME [PLAYER] | untrust NAME PLAYER | rename NAME NEW_NAME | info NAME | list | pause PORTAL | resume PORTAL"
+unlinked: "<green>Cổng {0} không còn liên kết nữa."
+renamed: "<green>Cổng {0} giờ có tên là {1}."
+info: "<gray>Cổng <white>{0}</white> trong {1} tại {2}, kích thước {3}, truy cập {4}, chờ {5} tick, liên kết với <white>{6}</white>, chủ sở hữu {7}"
+menu-disabled: "<red>Menu cổng đã bị tắt trên máy chủ này."
+trust-disabled: "<red>Người chơi tin cậy đã bị tắt trên máy chủ này."
+trusted: "<green>{1} giờ có thể dùng cổng {0}, kể cả khi nó ở chế độ riêng tư."
+untrusted: "<green>{1} không còn được dùng cổng {0}."
+trusted-list: "<gray>Được tin cậy trên {0}: <white>{1}"
+trusted-notify: "<aqua>{0} đã cấp cho bạn quyền dùng cổng {1}."
+untrusted-notify: "<gray>{0} đã thu hồi quyền dùng cổng {1} của bạn."
+flat-created: "<green>Đã tạo cổng phẳng {0} ({1}). Nối nó bằng /vportal link NAME TARGET."
+flat-lit: "<light_purple>Cổng phẳng {0} đã được thắp. <gray>Thắp khung phẳng thứ hai trong mười phút để nối chúng, hoặc dùng /vportal link {0} TARGET."
+flat-linked: "<light_purple>Cổng phẳng {0} đã được thắp và liên kết với {1}."
+flat-limit: "<red>Bạn đã có {0} cổng phẳng. Xóa một cổng bằng /vportal delete NAME."
+door-created: "<green>Đã tạo cổng cửa {0}. <gray>Đánh dấu cánh cửa thứ hai bằng /vportal door trong mười phút để nối chúng, hoặc dùng /vportal link {0} TARGET."
+door-linked: "<green>Đã tạo cổng cửa {0} và liên kết với {1}. <gray>Mở cửa và bước qua."
+menu:
+  style: "✦ Kiểu dáng"
+  style-lore: "Hạt khung, âm thanh và hiệu ứng đến của cổng này"
+  paused: "tạm dừng"
+  open: "mở"
+  pause: "<gold>Tạm dừng cổng"
+  resume: "<green>Tiếp tục cổng"
+  pause-lore:
+    - "<gray>Dừng di chuyển và hình ảnh theo cả hai chiều."
+    - "<gray>Liên kết và danh sách truy cập vẫn giữ. Nhấn để chuyển."
+  entry: "Cổng"
+  entry-desc: "Cổng của bạn và mọi cổng bạn được dùng"
+  title: "Cổng ({page}/{pages})"
+  detail-title: "Cổng {name}"
+  link-title: "Liên kết với ... ({page}/{pages})"
+  portal: "<aqua>{name}"
+  portal-lore:
+    - "<gray>Trạng thái: <white>{status}"
+    - "<gray>Thế giới: <white>{world}</white> tại <white>{position}"
+    - "<gray>Kích thước {size}, {access}, chờ {warmup} tick"
+    - "<gray>Liên kết với: <white>{target}"
+    - "<gray>Chủ sở hữu: <white>{owner}"
+    - "<yellow>Nhấn để xem chi tiết"
+  detail-lore:
+    - "<gray>Trạng thái: <white>{status}"
+    - "<gray>Thế giới: <white>{world}</white> tại <white>{position}"
+    - "<gray>Kích thước {size}, {access}, chờ {warmup} tick"
+    - "<gray>Liên kết với: <white>{target}"
+    - "<gray>Chủ sở hữu: <white>{owner}"
+  link-target-lore:
+    - "<gray>Trạng thái: <white>{status}"
+    - "<gray>Thế giới: <white>{world}</white> tại <white>{position}"
+    - "<gray>Hiện liên kết với: <white>{target}"
+    - "<yellow>Nhấn để liên kết hai chiều"
+  public: "công khai"
+  private: "riêng tư"
+  previous: "<yellow>Trang trước"
+  next: "<yellow>Trang sau"
+  close: "<red>Đóng"
+  back: "<yellow>Quay lại"
+  empty: "<gray>Chưa có cổng nào"
+  empty-lore:
+    - "<gray>Bạn chưa có cổng nào để dùng."
+  create: "<green>Tạo cổng tại đây"
+  create-lore:
+    - "<gray>Cổng 3x3 tại chỗ bạn đứng, hướng theo tầm nhìn."
+    - "<yellow>Nhấn rồi nhập tên"
+  door: "Liên kết cửa"
+  door-hint: "Hãy nhìn vào một cánh cửa trước; cánh cửa tiếp theo bạn đánh dấu sẽ được liên kết với nó"
+  door-item: "<yellow>Liên kết cánh cửa bạn đang nhìn"
+  door-lore:
+    - "<gray>Cánh cửa tiếp theo bạn đánh dấu trong mười phút"
+    - "<gray>sẽ được liên kết với nó"
+  create-title: "Cổng mới"
+  create-question: "Tên cổng mới (chữ cái, chữ số, - và _):"
+  create-fallback: "<gray>Tạo cổng bằng /vportal create NAME [WIDTH HEIGHT]."
+  access-public: "<green>Truy cập: công khai"
+  access-private: "<gray>Truy cập: riêng tư"
+  access-lore:
+    - "<gray>Ai cũng dùng được cổng công khai"
+    - "<gray>nếu có quyền; vật phẩm và sinh vật cũng đi qua."
+    - "<yellow>Nhấn để chuyển"
+  link: "<aqua>Liên kết"
+  link-lore:
+    - "<gray>Hiện liên kết với: <white>{target}"
+    - "<yellow>Nhấn để chọn cổng còn lại"
+  unlink: "<gold>Hủy liên kết"
+  unlink-lore:
+    - "<gray>Ngắt kết nối với <white>{target}</white>."
+    - "<gray>Cả hai cổng vẫn còn."
+  warmup: "<yellow>Chờ: {ticks} tick ({seconds} s)"
+  warmup-lore:
+    - "<gray>Chuột trái +10, chuột phải -10"
+    - "<gray>Shift: +50 / -50 (0 đến 200 tick)"
+  delete: "<red>Xóa cổng"
+  delete-lore:
+    - "<gray>Xóa cổng và các liên kết của nó."
+    - "<red>Shift-nhấn để xem lại việc xóa"
+  delete-hint: "<red>Shift-nhấn để xem lại việc xóa {name}."
+  locate: "<aqua>Chỉ cho tôi chỗ"
+  locate-lore:
+    - "<gray>Vẽ viền của cổng và cho bạn biết"
+    - "<gray>nó cách bao xa."
+  locate-near: "<aqua>{name}</aqua> <gray>ở <white>{position}</white>, cách {distance} khối. Hãy tìm đường viền."
+  locate-far: "<aqua>{name}</aqua> <gray>ở thế giới <white>{world}</white> tại <white>{position}</white>."
+trust-menu:
+  entry: "<aqua>Quyền dùng cổng của {player}"
+  entry-lore:
+    - "<gray>{player} được dùng {count} trong {total} cổng của bạn."
+    - "<yellow>Nhấn để chọn"
+  title: "Quyền dùng cổng: {player}"
+  trusted: "<green>{name}"
+  trusted-lore:
+    - "<gray>{player} được dùng cổng này ({access})."
+    - "<yellow>Nhấn để thu hồi quyền"
+  not-trusted: "<gray>{name}"
+  not-trusted-lore:
+    - "<gray>{player} không được dùng khi nó còn riêng tư ({access})."
+    - "<yellow>Nhấn để cấp quyền"
+
+# /vportal qua Vystorm Core: mô tả, trợ giúp và gợi ý Tab theo từng người chơi. "aliases" trong commands.vportal là
+# các lệnh gốc bổ sung (toàn máy chủ, quản trị viên chọn ngôn ngữ: cấu hình Core commands.localized-aliases); "name"
+# và "aliases" của lệnh con được chấp nhận ở mọi ngôn ngữ, tiếng Anh luôn dùng được.
+commands:
+  vportal:
+    description: "Mở Cổng bằng /vportal hoặc /vportals. Dùng /vportal list để xem danh sách trong chat."
+    aliases: []
+    values:
+      public: "công khai"
+      private: "riêng tư"
+    sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "Thêm điểm đến và lệnh khi vào của một cổng (console, quản trị viên)"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
+      list:
+        name: list
+        aliases: []
+        description: "Các cổng bạn được dùng và điểm đến của chúng"
+      trip:
+        name: trip
+        aliases: []
+        description: "Lưu, xem trước và đi theo lộ trình nhiều cổng"
+        args:
+          action: "ACTION"
+      nearby:
+        name: nearby
+        aliases: []
+        description: "Tìm các cổng truy cập được gần nhất trong thế giới của bạn"
+      menu:
+        name: menu
+        aliases: []
+        description: "Mở menu cổng"
+      info:
+        name: info
+        aliases: []
+        description: "Vị trí, kích thước, truy cập, thời gian chờ, đích và chủ sở hữu của một cổng"
+        args:
+          name: PORTAL
+      create:
+        name: create
+        aliases: []
+        description: "Tạo cổng tại chỗ bạn đứng, hướng về phía bạn (2-8 khối, mặc định 3x3)"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+      link:
+        name: link
+        aliases: []
+        description: "Liên kết hai cổng của bạn theo cả hai chiều"
+        args:
+          name: PORTAL
+          target: TARGET
+      unlink:
+        name: unlink
+        aliases: []
+        description: "Gỡ liên kết của một cổng"
+        args:
+          name: PORTAL
+      delete:
+        name: delete
+        aliases: []
+        description: "Xóa một cổng"
+        args:
+          name: PORTAL
+      access:
+        name: access
+        aliases: []
+        description: "Mở cổng cho mọi người hoặc chỉ cho bạn và người chơi tin cậy"
+        args:
+          name: PORTAL
+      warmup:
+        name: warmup
+        aliases: []
+        description: "Số tick người chơi chờ trong cổng trước khi di chuyển"
+        args:
+          name: PORTAL
+          ticks: TICKS
+      trust:
+        name: trust
+        aliases: []
+        description: "Cho phép người chơi dùng cổng riêng tư; không có người chơi: hiện danh sách"
+        args:
+          name: PORTAL
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Thu hồi quyền dùng cổng riêng tư của một người chơi"
+        args:
+          name: PORTAL
+          player: PLAYER
+      rename:
+        name: rename
+        aliases: []
+        description: "Đặt tên mới cho cổng; liên kết được giữ"
+        args:
+          name: PORTAL
+          newname: NEW_NAME
+
+      pause:
+        name: pause
+        aliases: []
+        description: "Tạm dừng cổng để bảo trì mà không gỡ liên kết"
+        args:
+          name: PORTAL
+
+      resume:
+        name: resume
+        aliases: []
+        description: "Mở lại cổng đã tạm dừng"
+        args:
+          name: PORTAL
+
+      home:
+        name: home
+        aliases: []
+        description: "Mở cổng tới một trong các nhà của bạn"
+        args:
+          home: "HOME"
+
+      sethome:
+        name: sethome
+        aliases: []
+        description: "Đặt nhà tại chỗ bạn đứng"
+        args:
+          home: "HOME"
+
+      delhome:
+        name: delhome
+        aliases: []
+        description: "Xóa một nhà"
+        args:
+          home: "HOME"
+
+      homes:
+        name: homes
+        aliases: []
+        description: "Mở menu nhà và warp (hoặc liệt kê nhà của bạn)"
+
+      warp:
+        name: warp
+        aliases: []
+        description: "Mở cổng tới một warp"
+        args:
+          warp: "WARP"
+
+      setwarp:
+        name: setwarp
+        aliases: []
+        description: "Đặt warp tại chỗ bạn đứng (quản trị viên)"
+        args:
+          warp: "WARP"
+
+      delwarp:
+        name: delwarp
+        aliases: []
+        description: "Xóa một warp (quản trị viên)"
+        args:
+          warp: "WARP"
+
+      warps:
+        name: warps
+        aliases: []
+        description: "Mở menu nhà và warp (hoặc liệt kê các warp)"
+
+      energy:
+        name: energy
+        aliases: []
+        description: "Hiển thị năng lượng cổng của bạn"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Nâng cấp cổng: xem chúng, hoặc mua cấp tiếp theo về kích thước, thời gian xây hay thời gian mở"
+        args:
+          track: "TRACK"
+      import:
+        name: import
+        aliases: []
+        description: "Sao chép nhà và warp từ HuskHomes (quản trị viên)"
+        args:
+          source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "Mở cổng tới spawn"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "Đặt spawn tại chỗ bạn đứng (quản trị viên)"
+        args:
+          point: "first"
+          action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Mở cổng tới một nơi an toàn ngẫu nhiên"
+        args:
+          class: "CLASS"
+      door:
+        name: door
+        aliases: []
+        description: "Biến cánh cửa bạn đang nhìn thành cổng; cánh cửa tiếp theo bạn đánh dấu sẽ liên kết với nó"
+        args:
+          name: NAME
+  home:
+    description: "Mở cổng tới một trong các nhà của bạn"
+    aliases: []
+    args:
+      home: "HOME"
+  sethome:
+    description: "Đặt nhà tại chỗ bạn đứng"
+    aliases: []
+    args:
+      home: "HOME"
+  delhome:
+    description: "Xóa một nhà"
+    aliases: []
+    args:
+      home: "HOME"
+  homes:
+    description: "Mở menu nhà và warp (hoặc liệt kê nhà của bạn)"
+    aliases: []
+  warp:
+    description: "Mở cổng tới một warp"
+    aliases: []
+    args:
+      warp: "WARP"
+  setwarp:
+    description: "Đặt warp tại chỗ bạn đứng (quản trị viên)"
+    aliases: []
+    args:
+      warp: "WARP"
+  delwarp:
+    description: "Xóa một warp (quản trị viên)"
+    aliases: []
+    args:
+      warp: "WARP"
+  warps:
+    description: "Mở menu nhà và warp (hoặc liệt kê các warp)"
+    aliases: []
+  spawn:
+    description: "Mở cổng tới spawn"
+    aliases: []
+  setspawn:
+    description: "Đặt spawn tại chỗ bạn đứng (quản trị viên)"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
+  rtp:
+    description: "Mở cổng tới một nơi an toàn ngẫu nhiên"
+    aliases: []
+    args:
+      class: "CLASS"
+style:
+  title: "Kiểu dáng: {name}"
+  particle: "Hạt khung: {value}"
+  sound: "Âm thanh nền: {value}"
+  arrival: "Hiệu ứng đến: {value}"
+  cycle-lore: "Chuột trái: tiếp · Chuột phải: trước"
+  preview: "Xem trước"
+  preview-lore: "Chỉ hiển thị kiểu dáng cho riêng bạn"
+  preview-far: "Hãy đứng trong thế giới của cổng để xem trước."
+  save-failed: "Không thể lưu kiểu dáng."
+  choice:
+    none: "Không có"
+    end_rod: "Tia lửa trắng"
+    portal: "Sương cổng"
+    enchant: "Rune"
+    soul_fire_flame: "Lửa linh hồn"
+    glow: "Ánh sáng"
+    cherry_leaves: "Cánh hoa anh đào"
+    snowflake: "Bông tuyết"
+    flame: "Ngọn lửa"
+    dragon_breath: "Hơi thở rồng"
+    happy_villager: "Ngôi sao xanh"
+    beacon: "Tiếng ngân hải đăng"
+    amethyst: "Tiếng chuông thạch anh tím"
+    conduit: "Nhịp ống dẫn"
+    bell: "Tiếng vang chuông"
+    flash: "Chớp sáng"
+    swirl: "Xoáy"
+    sparkle: "Lấp lánh"
+
+hours:
+  menu: "Giờ mở cửa"
+  menu-lore: "{hours}"
+  title: "Giờ mở cửa: {name}"
+  always: "Luôn mở"
+  no-days: "không có ngày"
+  day-on: "{day}: mở"
+  day-off: "{day}: đóng"
+  day-lore: "Nhấn để chuyển ngày này"
+  open: "Mở lúc {time}"
+  close: "Đóng lúc {time}"
+  time-lore: "Trái +1 giờ · Phải −1 giờ · Shift ±15 phút"
+  timed: "Theo giờ: {hours}"
+  always-item: "Luôn mở"
+  toggle-lore: "Nhấn để chuyển giữa luôn mở và giờ mở cửa"
+  save-failed: "<red>Không thể lưu giờ mở cửa."
+  closed: "<gold>🕒 {name} đang đóng. Sẽ mở sau {time}."
+  bar-open: "<green>🕒 {name} đang mở · đóng sau {time}"
+  bar-closed: "<gold>🕒 {name} đang đóng · mở sau {time}"
+  bar-paused: "{name} đang tạm dừng."
+  bar-always: "<green>🕒 {name} đang mở"
+  bar-never: "<gray>🕒 {name} không có ngày mở cửa"
+  day:
+    "1": "T2"
+    "2": "T3"
+    "3": "T4"
+    "4": "T5"
+    "5": "T6"
+    "6": "T7"
+    "7": "CN"
+
+panel:
+  page: "Trang {page}/{pages}"
+  nearby: "Gần đây"
+  nearby-desc: "Liệt kê các cổng gần nhất bạn được dùng trong thế giới này, kèm khoảng cách"
+  create: "Cổng mới"
+  create-desc: "Cổng 3x3 tại chỗ bạn đứng, hướng theo tầm nhìn; sau đó bạn nhập tên"
+  tab-edit: "Quản lý"
+  tab-hours: "Giờ"
+  hours-open: "Mở"
+  hours-close: "Đóng"
+  setting:
+    title: "Cài đặt"
+    public: "Truy cập công khai"
+    public-desc: "Ai có quyền cũng dùng được; vật phẩm và sinh vật cũng đi qua"
+    paused: "Tạm dừng"
+    paused-desc: "Dừng di chuyển và hình ảnh theo cả hai chiều; liên kết và danh sách truy cập vẫn giữ"
+    warmup: "Thời gian chờ (tick)"
+    warmup-desc: "Thời gian ở trong cổng trước khi di chuyển; 20 tick bằng 1 giây (0 đến 200)"
+    style: "Kiểu dáng"
+    particle: "Hạt khung"
+    particle-desc: "Hạt dọc theo khung của cổng này"
+    sound: "Âm thanh nền"
+    sound-desc: "Âm thanh người chơi nghe thấy gần cổng này"
+    arrival: "Hiệu ứng đến"
+    arrival-desc: "Hiệu ứng khi ai đó đến qua cổng này"
+    always-desc: "Tắt: cổng chỉ mở vào các ngày và khung giờ bên dưới"
+    day-desc: "Cổng mở vào ngày này"
+    day-1: "Thứ Hai"
+    day-2: "Thứ Ba"
+    day-3: "Thứ Tư"
+    day-4: "Thứ Năm"
+    day-5: "Thứ Sáu"
+    day-6: "Thứ Bảy"
+    day-7: "Chủ Nhật"
+  details: "Chi tiết"
+  world: "Thế giới"
+  position: "Vị trí"
+  size: "Kích thước"
+  owner: "Chủ sở hữu"
+  access: "Truy cập"
+  delete-confirm: "Xóa {name} và gỡ các liên kết của nó?"
+  link-confirm: "Liên kết {name} với {target}? Các liên kết hiện có sẽ bị thay thế."
+  unlink-confirm: "Gỡ liên kết của {name}? Cả hai cổng vẫn còn."
+  minutes: "Số phút sau nửa đêm (0–1439)."
+  trust-help: "Cho phép {player} dùng cổng này khi nó ở chế độ riêng tư. Truy cập công khai không đổi."
+  trust-title: "Quyền dùng cổng"
+  change-failed: "Không thể áp dụng thay đổi. Xem tin nhắn trong chat."
+gate:
+  unsafe-save: "Hãy đứng trên nền an toàn có khoảng trống phía trên rồi thử lại."
+  entity-used: "{0} đã dùng cổng này. Năng lượng {1} sẽ không được hoàn lại."
+  one-way: "Cổng một chiều. Không có cổng quay lại ở điểm đến."
+  no-recharge: "Cổng này cần {0} năng lượng. Bạn có {1}. Sạc lại đã bị tắt."
+  opened-private: "Warp {0} mở cho bạn trong {1} s."
+  disabled: "<red>Cổng di chuyển đã bị tắt."
+  import-started: "<gray>Đang đọc nhà và warp từ HuskHomes …"
+  import-failed: "<red>Nhập từ HuskHomes thất bại: {0}"
+  import-done: "<green>Nhập từ HuskHomes: đã thêm {0} nhà và {1} warp. <gray>Đã có sẵn: {2}, thế giới chưa tải: {3}."
+  no-homes: "<gray>Bạn chưa có nhà nào. Đặt một nhà bằng /sethome [NAME]."
+  unknown-home: "<red>Không có nhà nào tên {0}. <gray>Xem /homes."
+  invalid-name: "<red>Dùng 1–32 chữ thường, chữ số, dấu gạch dưới hoặc gạch ngang."
+  home-limit: "<red>Bạn chỉ có thể có tối đa {0} nhà. Xóa một nhà bằng /delhome NAME."
+  home-set: "<green>Đã đặt nhà {0} tại đây."
+  home-deleted: "<yellow>Đã xóa nhà {0}."
+  homes: "<gray>Nhà của bạn ({1}/{2}): <white>{0}"
+  unknown-warp: "<red>Không có warp nào tên {0}. <gray>Xem /warps."
+  warp-set: "<green>Đã đặt warp {0} tại đây."
+  warp-deleted: "<yellow>Đã xóa warp {0}."
+  no-warps: "<gray>Chưa có warp nào."
+  warps: "<gray>Warp: <white>{0}"
+  energy-off: "<gray>Năng lượng cổng đã bị tắt trên máy chủ này."
+  energy: "<light_purple>Năng lượng cổng: <white>{0}/{1}</white> <gray>(đầy sau {2})"
+  energy-title: "Năng lượng cổng"
+  energy-used: "<light_purple>Năng lượng cổng -{0}: <white>{1}/{2}"
+  no-energy: "<red>Không đủ năng lượng cổng: cổng này cần {0}, bạn có {1}. <gray>Sẵn sàng sau {2}."
+  refunded: "<gray>Cổng chưa được dùng: đã hoàn lại {0} năng lượng cổng."
+  vehicle: "<red>Hãy xuống phương tiện trước."
+  cooldown: "<red>Chờ {0} s trước khi mở cổng khác."
+  no-room: "<red>Không đủ chỗ cho cổng: hãy đứng trước một bức tường hoặc khoảng trống rộng 1 khối, cao 2 khối, hoặc nhìn xuống sàn trống."
+  opened-home: "<light_purple>Cổng nhà ({0}) mở trong {1} s. Bước vào!"
+  opened-warp: "<light_purple>Cổng tới warp {0} mở trong {1} s. Bước vào – người khác có thể đi theo."
+  closing: "<light_purple>Cổng đóng sau {0} s"
+  forming: "<light_purple>Cổng ({0}) đang hình thành: {1} s."
+  forming-bar: "<light_purple>Cổng hình thành sau {0} s"
+  opened-spawn: "<light_purple>Cổng tới spawn mở trong {1} s. Bước vào!"
+  opened-random: "<light_purple>Cổng tới một nơi ngẫu nhiên ({0}) mở trong {1} s. Bước lên nó!"
+  spawn-set: "<green>Spawn của máy chủ giờ ở đây ({0})."
+  spawn-set-world: "<green>Spawn của thế giới {0} giờ ở đây."
+  first-spawn-set: "<green>Người chơi mới giờ bắt đầu ở đây ({0}). <gray>Được dùng khi spawn.on-first-join bật."
+  first-spawn-set-world: "<green>Người chơi mới ở thế giới {0} giờ bắt đầu ở đây. <gray>Được dùng khi spawn.on-first-join bật."
+  first-spawn-cleared: "<yellow>Đã xóa spawn lần đầu vào: người chơi mới sẽ về spawn."
+  first-spawn-none: "<gray>Chưa đặt spawn lần đầu vào."
+  moved: "<yellow>Nơi đã lưu của bạn bị chặn; bạn đến cao hơn {0} khối."
+  setspawn-usage: "<gray>Cách dùng: /setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home giờ đưa bạn tới nhà {0}."
+effects-particles-on: "<green>Hạt cổng được hiển thị lại cho bạn."
+effects-particles-off: "<yellow>Hạt cổng đã bị ẩn với bạn."
+effects-sound-on: "<green>Bạn nghe lại được âm thanh cổng."
+effects-sound-off: "<yellow>Âm thanh cổng đã bị tắt tiếng với bạn."
+feature-off: "<red>Tính năng này đã bị tắt trên máy chủ này."
+feature-needs: "<red>Việc này cần “{0}” ({1}), đang bị tắt trên máy chủ này."
+feature-names:
+  random-teleport: "Dịch chuyển ngẫu nhiên"
+  random-teleport-short-commands: "Lệnh ngắn /rtp"
+  random-teleport-take-others-along: "Người khác đi theo qua cổng ngẫu nhiên"
+  random-teleport-return: "Cổng quay lại từ nơi ngẫu nhiên"
+  random-teleport-preview-marker: "Dấu hạ cánh trong mô hình"
+  more-destinations: "Thêm điểm đến"
+  entry-commands: "Lệnh khi vào"
+  entity-travel-riders: "Người cưỡi cùng di chuyển"
+  native-instant-travel: "Bỏ qua độ trễ Nether gốc"
+  entity-travel-tnt-and-falling-blocks: "Cho TNT và khối đang rơi đi qua cổng công khai"
+  entity-travel-private-hunters: "Cho sinh vật truy đuổi đi qua tuyến riêng tư"
+  travel-gates-bring-from-home: "Đưa thực thể địa phương về từ nhà"
+  opening-hours-continuous-countdown: "Hiển thị giờ mở cửa liên tục"
+  manual-portals: "Cổng riêng"
+  trips: "Hành trình nhiều điểm dừng"
+  designer: "Trình thiết kế cổng"
+  maintenance: "Chế độ bảo trì"
+  travel-gates-homes: "Cổng nhà"
+  travel-gates-warps: "Cổng warp"
+  import: "Nhập từ HuskHomes"
+  use-world-links: "Liên kết thế giới"
+  tutorial: "Hướng dẫn"
+  end-portals: "Hình ảnh cổng End"
+  nether-portals: "Hình ảnh cổng Nether"
+  entity-travel: "Di chuyển của thực thể"
+  menu: "Menu cổng"
+  trust: "Người chơi tin cậy"
+  opening-hours: "Giờ mở cửa"
+  travel-gates: "Cổng di chuyển"
+  travel-gates-energy: "Năng lượng cổng"
+  instant-travel: "Di chuyển tức thì"
+  end-portals-gateways: "Hình ảnh cổng nối End"
+  end-portals-return-view: "Hình ảnh nhìn lại từ End"
+  entity-travel-objects: "Vật phẩm và đối tượng di chuyển"
+  entity-travel-projectiles: "Đạn di chuyển"
+  entity-travel-mobs: "Sinh vật di chuyển"
+  entity-travel-vehicles: "Phương tiện di chuyển"
+  trust-player-menu: "Quyền dùng cổng trong menu người chơi"
+  travel-gates-short-commands: "Lệnh ngắn /home và /warp"
+  travel-gates-warps-take-others-along: "Đưa người khác đi cùng qua warp"
+  nether-portals-prepare-counterpart: "Chuẩn bị cổng đối ứng ở Nether"
+  nether-portals-match-size: "Khớp kích thước cổng Nether"
+  end-portals-prepare-arrival-platform: "Chuẩn bị bệ đến của End"
+  end-portals-generate-destination-chunks: "Tạo chunk đích của End"
+  travel-gates-warps-permission-per-warp: "Quyền riêng cho mỗi warp"
+  rankings: "Bảng xếp hạng"
+  spawn: "Spawn"
+  flat-portals: "Cổng phẳng"
+  doors: "Cổng cửa"
+  spawn-short-commands: "Lệnh ngắn /spawn và /setspawn"
+  spawn-use-gate: "Về spawn qua cổng"
+  spawn-energy: "Cổng spawn tốn năng lượng"
+  spawn-take-others-along: "Cổng spawn đưa người khác đi cùng"
+  spawn-on-first-join: "Spawn khi vào lần đầu"
+  spawn-on-join: "Spawn mỗi lần vào"
+  spawn-on-respawn: "Spawn khi hồi sinh"
+  doors-view: "Nhìn qua cửa đã liên kết"
+  travel-gates-upgrades: "Nâng cấp cổng"
+  travel-gates-return: "Đi bộ quay lại qua cổng"
+  travel-gates-floor-gates: "Cổng trên sàn"
+  travel-gates-entities: "Sinh vật và vật phẩm đi qua cổng"
+features:
+  random-teleport: "/rtp: cổng sàn tới một nơi an toàn ngẫu nhiên, kèm mô hình của nó"
+  random-teleport-short-commands: "Lệnh ngắn /rtp; cần khởi động lại"
+  random-teleport-take-others-along: "Người khác dùng /rtp có thể đi theo qua cùng cổng"
+  random-teleport-return: "Cổng quay lại đứng ở điểm đến khi cổng còn mở"
+  random-teleport-preview-marker: "Một cột đỏ đánh dấu điểm hạ cánh trong mô hình"
+  more-destinations: "Một cổng có thể có thêm điểm đến ngoài liên kết, chọn ngẫu nhiên hoặc lần lượt"
+  entry-commands: "Lệnh chạy khi ai đó đi qua cổng (do quản trị viên đặt)"
+  entity-travel-riders: "Thuyền, xe mỏ, ngựa hoặc lợn người chơi cưỡi đi qua cùng mọi người trên đó"
+  native-instant-travel: "Bỏ qua độ trễ Nether gốc"
+  entity-travel-tnt-and-falling-blocks: "Cho TNT và khối đang rơi đi qua cổng công khai"
+  entity-travel-private-hunters: "Cho sinh vật truy đuổi đi qua tuyến riêng tư"
+  travel-gates-bring-from-home: "Đưa thực thể địa phương về từ nhà"
+  opening-hours-continuous-countdown: "Hiển thị giờ mở cửa liên tục"
+  manual-portals: "Cổng riêng: hình ảnh, di chuyển và các lệnh cổng /vportal"
+  trips: "Hành trình nhiều điểm dừng qua nhiều cổng"
+  designer: "Trình thiết kế cổng: hạt, âm thanh và hiệu ứng đến"
+  maintenance: "Chế độ bảo trì cho từng cổng (tạm dừng và tiếp tục)"
+  travel-gates-homes: "Cổng nhà: /home, /sethome, /delhome, /homes"
+  travel-gates-warps: "Cổng warp: /warp, /warps, /setwarp, /delwarp"
+  import: "Nhập nhà và warp từ HuskHomes"
+  use-world-links: "Dùng liên kết thế giới của plugin đa thế giới cho cổng gốc"
+  tutorial: "Hướng dẫn trong menu chính của Core; cần khởi động lại"
+  end-portals: "Cổng End hiển thị khu vực đến"
+  nether-portals: "Cổng Nether hiển thị phía bên kia"
+  entity-travel: "Vật phẩm, sinh vật và phương tiện đi qua cổng công khai"
+  menu: "Menu cổng (/vportal menu và menu chính của Core)"
+  trust: "Người chơi tin cậy cho cổng riêng tư"
+  opening-hours: "Giờ mở cửa cho từng cổng"
+  travel-gates: "Cổng di chuyển cho nhà và warp"
+  travel-gates-energy: "Năng lượng cổng mà các cổng tiêu tốn"
+  instant-travel: "Di chuyển tức thì không phải chờ Nether"
+  end-portals-gateways: "Cổng nối End hiển thị khung cửa tới lối ra"
+  end-portals-return-view: "Hình ảnh nhìn lại từ End"
+  entity-travel-objects: "Vật phẩm, XP, TNT và khối đang rơi di chuyển"
+  entity-travel-projectiles: "Mũi tên, cầu tuyết và ngọc ender di chuyển"
+  entity-travel-mobs: "Sinh vật di chuyển qua cổng"
+  entity-travel-vehicles: "Xe mỏ trống và thuyền di chuyển"
+  trust-player-menu: "Mục quyền dùng cổng trong menu người chơi của Core"
+  travel-gates-short-commands: "Lệnh ngắn /home và /warp; cần khởi động lại"
+  travel-gates-warps-take-others-along: "Cổng warp đưa người chơi khác đi cùng"
+  nether-portals-prepare-counterpart: "Chuẩn bị cổng đối ứng của cổng Nether"
+  nether-portals-match-size: "Chuẩn bị cổng đối ứng Nether cùng kích thước và hướng"
+  end-portals-prepare-arrival-platform: "Chuẩn bị bệ đến ở End"
+  end-portals-generate-destination-chunks: "Tạo chunk đích của cổng End"
+  travel-gates-warps-permission-per-warp: "Mỗi warp cần quyền riêng"
+  rankings: "Xếp hạng hành trình qua cổng và cổng đã xây, cho Vystorm Boards (Core 0.67.0 trở lên)"
+  spawn: "/spawn và /setspawn: cổng tới spawn của máy chủ"
+  flat-portals: "Cổng nằm trên sàn hoặc trần, cũng có thể thắp từ khung hắc diện thạch phẳng"
+  doors: "Hai cánh cửa thật được liên kết thành một cặp cổng"
+  spawn-short-commands: "Lệnh ngắn /spawn và /setspawn; cần khởi động lại"
+  spawn-use-gate: "/spawn mở cổng; tắt: di chuyển ngay"
+  spawn-energy: "Cổng spawn tốn năng lượng cổng như warp"
+  spawn-take-others-along: "Cổng spawn đưa người chơi khác đi cùng"
+  spawn-on-first-join: "Người chơi mới bắt đầu ở spawn"
+  spawn-on-join: "Mọi người chơi được đưa về spawn khi vào"
+  spawn-on-respawn: "Người chơi không có giường hay mỏ neo hồi sinh ở spawn"
+  doors-view: "Cửa liên kết đang mở hiển thị phía bên kia"
+  travel-gates-upgrades: "Người chơi nâng cấp cổng bằng cấp kinh nghiệm: kích thước, thời gian hình thành, thời gian mở"
+  travel-gates-return: "Cổng có cổng thứ hai ở điểm đến để đi bộ quay lại"
+  travel-gates-floor-gates: "Nhìn xuống sẽ mở cổng trên sàn phía trước"
+  travel-gates-entities: "Sinh vật, động vật và vật phẩm đi qua cổng đang mở; sinh vật săn mồi đi theo"
+upgrade:
+  track-size: "Kích thước cổng"
+  track-build-time: "Thời gian hình thành"
+  track-open-time: "Thời gian mở"
+  bought: "<green>Đã nâng cấp {0}: giờ là {1}. <gray>({2} cấp)"
+  maxed: "<gray>{0} đã ở cấp cao nhất."
+  too-few: "<red>{0}: cấp tiếp theo tốn {1} cấp kinh nghiệm, bạn có {2}."
+  unknown: "<red>Không có nâng cấp nào tên {0}. <gray>Dùng size, build-time hoặc open-time."
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>({3} cấp, /vportal upgrades)"
+  line-max: "<gray>{0}: <white>{1}</white> (cấp cao nhất)"
+placeholder:
+  energy: "Năng lượng cổng của người chơi; trống khi năng lượng tắt"
+  energy_max: "Năng lượng cổng cao nhất"
+  energy_percent: "Năng lượng cổng theo phần trăm"
+  energy_full_in: "Thời gian đến khi đầy năng lượng; trống khi đã đầy"
+  energy_enabled: "true hoặc false: năng lượng cổng đang bật"
+  homes_count: "Số nhà của người chơi; trống khi cổng nhà tắt"
+  homes_max: "Số nhà người chơi được có"
+  warps_count: "Số warp trên máy chủ; trống khi cổng warp tắt"
+  portals_owned: "Cổng riêng của người chơi; trống khi cổng thủ công tắt"
+  portals_total: "Tất cả cổng thủ công"
+  portal_open: "true hoặc false: cổng được nêu đang mở"
+rankings:
+  travels:
+    label: "Hành trình qua cổng"
+    description: "Hành trình qua cổng và cổng di chuyển"
+  built:
+    label: "Cổng đã xây"
+    description: "Cổng người chơi sở hữu"
+travel:
+  tab-random: "Ngẫu nhiên"
+  random-button: "{name}: {min}–{max} khối"
+  random-hint: "Mở cổng sàn tới một nơi an toàn ngẫu nhiên"
+  entry: "Nhà & warp"
+  entry-desc: "Nhà và warp của bạn: mở cổng, đặt hoặc xóa"
+  title: "Nhà và warp"
+  homes: "Nhà ({count}/{max})"
+  warps: "Warp ({count})"
+  set-home: "Đặt nhà tại đây"
+  set-home-hint: "Nhập tên; nhà là nơi bạn đang đứng"
+  set-warp: "Đặt warp tại đây"
+  set-warp-hint: "Nhập tên; warp là nơi bạn đang đứng"
+  name-hint: "tên"
+  no-homes: "Chưa có nhà nào"
+  no-warps: "Chưa có warp nào"
+  home-hint: "Mở cổng tới nhà này"
+  warp-hint: "Mở cổng tới warp này"
+  delete: "Xóa {name}"
+  delete-home-title: "Xóa nhà?"
+  delete-home-text: "Nhà {name} sẽ bị xóa."
+  delete-warp-title: "Xóa warp?"
+  delete-warp-text: "Warp {name} sẽ bị xóa với mọi người."
+  portals: "Cổng"
+  close: "Đóng"
+  prompt-home-title: "Nhà mới"
+  prompt-home: "Tên nhà (chữ cái, chữ số, - và _):"
+  prompt-warp-title: "Warp mới"
+  prompt-warp: "Tên warp (chữ cái, chữ số, - và _):"
+  prompt-failed: "<gray>Nhập tên bằng {command}."
+  chest-title: "Nhà và warp ({page}/{pages})"
+  home-item: "<green>Nhà {name}"
+  warp-item: "<aqua>Warp {name}"
+  travel-lore:
+    - "<yellow>Nhấn trái: mở cổng"
+  travel-delete-lore:
+    - "<yellow>Nhấn trái: mở cổng"
+    - "<gray>Nhấn phải hai lần: xóa"
+  delete-only-lore:
+    - "<gray>Bạn không được dùng warp này"
+    - "<gray>Nhấn phải hai lần: xóa"
+  armed-lore:
+    - "<red>Nhấn phải lần nữa để xóa {name}"
+    - "<gray>Bất kỳ cú nhấn nào khác sẽ giữ lại"
+  empty: "<gray>Chưa có nhà hay warp nào"
+  set-home-item: "<green>Đặt nhà tại đây"
+  set-home-lore:
+    - "<gray>Nhà của bạn: {count}/{max}"
+    - "<yellow>Nhấn rồi nhập tên"
+  set-warp-item: "<aqua>Đặt warp tại đây"
+  set-warp-lore:
+    - "<gray>Cho mọi người được dùng warp"
+    - "<yellow>Nhấn rồi nhập tên"
+  portals-item: "<yellow>Cổng"
+  spawn-section: "Spawn"
+  spawn: "Spawn"
+  spawn-hint: "Mở cổng tới spawn"
+  set-spawn: "Đặt spawn"
+  set-spawn-title: "Đặt spawn?"
+  set-spawn-text: "Spawn sẽ ở chỗ bạn đang đứng."
+  spawn-item: "<gold>Spawn"
+  spawn-lore:
+    - "<yellow>Nhấn: mở cổng tới spawn"
+  set-spawn-item: "<gold>Đặt spawn tại đây"
+  set-spawn-lore:
+    - "<gray>Cho mọi người trên máy chủ này"
+    - "<yellow>Nhấn: spawn là chỗ bạn đứng"
+  set-first: "Spawn đầu tiên"
+  set-first-hint: "Người chơi mới bắt đầu đúng chỗ bạn đứng"
+  upgrades: "Nâng cấp cổng (cấp của bạn: {levels})"
+  upgrade-size: "Kích thước cổng: {now} → {next} ({cost} cấp)"
+  upgrade-size-max: "Kích thước cổng: {now} (cấp cao nhất)"
+  upgrade-size-hint: "Cổng lớn hơn: đủ chỗ cho động vật và nhiều người cùng lúc"
+  upgrade-size-lore:
+    - "<gray>Cổng lớn hơn: đủ chỗ cho động vật và nhiều người cùng lúc"
+    - "<yellow>Nhấn: mua cấp tiếp theo"
+  upgrade-build-time: "Thời gian hình thành: {now} s → {next} s ({cost} cấp)"
+  upgrade-build-time-max: "Thời gian hình thành: {now} s (cấp cao nhất)"
+  upgrade-build-time-hint: "Cổng hình thành nhanh hơn"
+  upgrade-build-time-lore:
+    - "<gray>Cổng hình thành nhanh hơn"
+    - "<yellow>Nhấn: mua cấp tiếp theo"
+  upgrade-open-time: "Thời gian mở: {now} s → {next} s ({cost} cấp)"
+  upgrade-open-time-max: "Thời gian mở: {now} s (cấp cao nhất)"
+  upgrade-open-time-hint: "Cổng mở lâu hơn"
+  upgrade-open-time-lore:
+    - "<gray>Cổng mở lâu hơn"
+    - "<yellow>Nhấn: mua cấp tiếp theo"
+  upgrade-title: "Mua nâng cấp này?"
+  upgrade-text: "Tốn {cost} cấp kinh nghiệm."
+  upgrades-item: "<green>Nâng cấp cổng"
+  upgrades-lore:
+    - "<gray>Cấp của bạn: {levels}"
+    - "<yellow>Nhấn: kích thước, thời gian hình thành, thời gian mở"
+  upgrades-title: "Nâng cấp cổng"
+  tab-homes: "Nhà {count}/{max}"
+  tab-warps: "Warp {count}"
+  tab-upgrades: "Nâng cấp"
+  your-levels: "Cấp của bạn: {levels}"
+  go-spawn: "Về spawn"
+  new-home: "Nhà mới"
+  new-warp: "Warp mới"
+  upgrades-levels: "<green>Cấp kinh nghiệm của bạn: {levels}"
+  upgrades-back: "<yellow>Quay lại"
+  set-first-title: "Đặt spawn lần đầu vào?"
+  set-first-text: "Người chơi mới sẽ bắt đầu ở chỗ bạn đang đứng."
+  clear-first: "Xóa spawn đầu tiên"
+  clear-first-title: "Xóa spawn lần đầu vào?"
+  clear-first-text: "Người chơi mới sẽ lại bắt đầu ở spawn."
+  first-item: "<green>Spawn lần đầu vào"
+  first-lore:
+    - "<gray>Nơi người chơi mới bắt đầu"
+    - "<yellow>Nhấn trái: đặt tại đây"
+  first-lore-set:
+    - "<gray>Đã đặt: người chơi mới bắt đầu ở đó"
+    - "<yellow>Nhấn trái: đặt tại đây"
+    - "<gray>Nhấn phải: xóa"
+  menu-item: "<green>Nhà và warp"
+  menu-item-lore:
+    - "<gray>Mở cổng tới nhà hoặc warp"
+
+qol:
+  delete-trip: "Xóa hành trình"
+  hub: "Quay lại /vmenu"
+  trips: "Hành trình"
+  rename: "Đổi tên cổng"
+  trusted: "Người chơi tin cậy"
+  add: "Thêm người chơi"
+  revoke: "Thu hồi quyền của {name}"
+  new-trip: "Hành trình mới"
+  cancel: "Hủy hành trình"
+  start: "Bắt đầu hành trình"
+  save: "Lưu lộ trình"
+  stops: "Chọn các điểm dừng theo thứ tự"
+  width: "Rộng · {value}"
+  height: "Cao · {value}"
+  changed: "Điểm đến đã thay đổi. Hãy xem lại."
+  homes: "Nhà"
+  warps: "Warp"
+  filter: "Lọc theo tên"
+extras:
+  cli-done: "<green>Đã lưu cho cổng {name}."
+  cli-usage: "<yellow>/vportal extras TÊN [dest add|remove PORTAL | mode random|rotate | cmd add console|player COMMAND | cmd remove NUMBER | cmd clear]"
+  destinations: "Thêm điểm đến"
+  commands: "Lệnh khi vào"
+  mode: "Chọn: {mode}"
+  mode-random: "ngẫu nhiên"
+  mode-rotate: "lần lượt"
+  view-hint: "<gray>Dẫn tới một trong {1} nơi, được chọn {0}. Hình ảnh hiển thị {2}."
+  needs-link: "Hãy liên kết cổng trước: điểm đến thêm sẽ cộng vào liên kết của nó"
+  add-destination: "Thêm điểm đến"
+  link: "Liên kết: {name} (luôn là một trong số đó)"
+  remove-destination: "Gỡ {name}"
+  destinations-title: "Điểm đến của {name}"
+  add-console: "Thêm lệnh console"
+  add-player: "Thêm lệnh người chơi"
+  add-console-question: "Lệnh cho console, không có dấu gạch chéo. Trường trong ngoặc nhọn: player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "Lệnh do chính người chơi chạy, với quyền của họ, không có dấu gạch chéo"
+  command-empty: "<red>Lệnh trống: chưa thêm gì."
+  remove-command: "Gỡ: {command}"
+  commands-title: "Lệnh của {name}"
+  commands-permission: "<red>Chỉ người chơi có vystormportals.commands mới đặt được lệnh khi vào."
+rtp:
+  failed: "<red>Tìm nơi thất bại; xem nhật ký máy chủ."
+  searching: "<gray>Đang tìm nơi an toàn ({0})…"
+  unknown-class: "<red>Khoảng cách {0} không xác định. Chọn: {1}"
+  cooldown: "<yellow>Chờ {0} s trước lần di chuyển ngẫu nhiên tiếp theo ({1})."
+  none-found: "<red>Không tìm thấy nơi an toàn ({0}). Hãy thử lại."
+  busy: "<gray>Vẫn đang tìm nơi…"
+
+duration:
+  minutes: "{minutes}p {seconds}s"
+  seconds: "{seconds}s"

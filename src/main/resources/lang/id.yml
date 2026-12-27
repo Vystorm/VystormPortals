@@ -1,0 +1,947 @@
+area-flag:
+  portals-use: "Perjalanan portal"
+  portals-use-desc: "Menolak flag ini mencegah pemain bepergian lewat portal manual di area ini."
+  portals-create: "Pembuatan dan penautan portal"
+  portals-create-desc: "Menolak flag ini mencegah pemain membuat atau menautkan portal di area ini."
+  entity-travel: "Perjalanan entitas"
+  entity-travel-desc: "Menolak flag ini mencegah item, mob, proyektil, dan kendaraan bepergian lewat portal di area ini."
+  travel-gates: "Gerbang perjalanan"
+  travel-gates-desc: "Menolak flag ini mencegah pemain berteleportasi lewat gerbang perjalanan di area ini."
+  teleport-commands: "Perintah teleportasi"
+  teleport-commands-desc: "Menolak flag ini mencegah pemain memulai /home, /warp, atau /spawn di area ini."
+
+errors:
+  unknown-portal: "Portal tidak dikenal: {0} <gray>Lihat /vportal list."
+  not-owner: "Portal ini bukan milikmu."
+  name-exists: "Nama itu sudah ada."
+  dimensions: "Lebar dan tinggi harus antara 2 dan 8."
+  aperture: "Bukaan portal harus kosong dan termuat."
+  not-linked: "Portal {0} tidak tertaut."
+  self-link: "Portal tidak bisa menaut ke dirinya sendiri."
+  invalid-name: "Gunakan 1–40 huruf kecil, angka, garis bawah, atau tanda hubung untuk nama portal."
+  same-name: "Portal {0} sudah memakai nama itu."
+  owner-access: "Pemilik selalu bisa memakai {0}."
+  already-trusted: "Pemain ini sudah dipercaya di {0}."
+  trust-limit: "Maksimal {0} pemain tepercaya per portal."
+  not-trusted: "Pemain ini tidak dipercaya di {0}."
+  unknown-player: "Pemain tidak dikenal: {0} <gray>Periksa ejaannya – pemain harus pernah masuk ke server ini."
+  whole-number: "Masukkan bilangan bulat, bukan {0}."
+  warmup: "Waktu tunggu harus antara 0 dan 200 tick."
+  portal-limit: "Maksimal 256 portal diizinkan."
+  door-none: "Lihat ke arah pintu (maksimal 5 blok)."
+  door-taken: "Pintu itu sudah menjadi portal {0}."
+  flat-taken: "Lubang itu sudah menjadi portal {0}."
+  protected: "Kamu tidak boleh membangun di sini."
+area-blocked: "Aturan area {0} mencegah keberangkatan dari sini."
+warmup-moved: "Waktu tunggu dibatalkan. Masuk ke portal lagi dan diam di tempat."
+view-busy: "Pratinjau portal sibuk. Menunggu giliran."
+view-hint: "Blok ini adalah tampilan portal. Keluar dari tampilan untuk menjangkau blok aslinya."
+trip-stop-hours: "Perhentian {0} tutup. Periksa jam bukanya."
+trip-stop-world: "Muat dunia untuk perhentian {0} sebelum bepergian."
+trip-stop-frame: "Periksa pintu atau bingkai di perhentian {0}."
+trip-stop-unavailable: "Periksa perhentian {0} dan aksesmu ke sana."
+trip-paused: "Dijeda di {0}. Kembali ke sini dan jalankan /vportal trip resume."
+trip-repeat: "Perhentian {0} muncul dua kali."
+trip-limit: "Batas perjalanan tercapai ({0})."
+trip-name: "Gunakan 1–24 huruf a–z, angka, garis bawah, atau tanda hubung untuk nama perjalanan."
+trip-list: "<yellow>Rute perjalananmu: {0}"
+trip-saved: "<yellow>Rute {0} disimpan."
+trip-deleted: "<yellow>Rute {0} dihapus."
+trip-missing: "<yellow>Tidak ada rute pribadi dengan nama itu."
+trip-unavailable: "<yellow>Sebuah portal berubah, dijeda, atau tidak bisa diakses lagi. Perjalanan dihentikan."
+trip-preview: "<yellow>{0} → {1}"
+trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}); tunggu {6}d"
+trip-confirm: "<yellow>Di dekat portal pertama, gunakan /vportal trip confirm dalam 30d. Menjauhlah atau gunakan /vportal trip cancel untuk membatalkan."
+trip-expired: "<yellow>Pratinjau kedaluwarsa. Lihat rute lagi dengan /vportal trip start NAME."
+trip-busy: "<yellow>Sebuah perjalanan sedang berjalan atau batas perjalanan server tercapai."
+trip-origin: "<yellow>Berdirilah dalam jarak empat blok dari {0}, tanpa penumpang atau kendaraan."
+trip-started: "<yellow>Perjalanan {0} dimulai. Diam di tempat di antara perhentian."
+trip-cancelled: "<yellow>Perjalanan dibatalkan. Kamu tetap di lokasimu sekarang."
+trip-timeout: "<yellow>Perjalanan kehabisan waktu; tidak ada teleportasi lagi."
+trip-unsafe: "<yellow>Pintu keluar berikutnya tidak aman. Perjalanan dihentikan di lokasimu sekarang."
+trip-arrived: "<yellow>Tiba di {0} ({1}/{2}). → {3} d"
+trip-complete: "<yellow>Perjalanan {0} selesai. ({1})"
+trip-usage: "<yellow>/vportal trip save NAMA A B [C...] | list | show NAMA | start NAMA | confirm | cancel | delete NAMA"
+nearby-title: "<gold>Portal yang bisa diakses dalam 256 blok (10 terdekat):"
+nearby-empty: "<gray>Tidak ada portal yang bisa diakses dalam 256 blok."
+nearby-entry: "<gray>{0}: {1} blok → {2}"
+route-unavailable: "Portal {0} tidak punya koneksi yang bisa diakses."
+route-paused: "<gold>Rute ini dijeda untuk pemeliharaan."
+status-paused: "<gold>Portal {0} dijeda."
+status-open: "<green>Portal {0} terbuka (ujung lainnya juga harus terbuka)."
+denied: "<red>Kamu tidak punya izin untuk ini."
+player-only: "<red>Jalankan perintah ini di dalam game."
+list: "<gray>Portal: <white>{0}"
+created: "<green>Portal {0} dibuat. Hubungkan dengan /vportal link NAME TARGET."
+linked: "<green>{0} dan {1} kini tertaut dua arah."
+deleted: "<green>Portal {0} dihapus."
+updated: "<green>Portal {0} diperbarui."
+invalid: "<red>Input tidak valid: {0} <gray>Tekan Tab untuk melihat nilai yang valid."
+failed: "<red>Gagal menyimpan. Kondisi sebelumnya dipertahankan; lihat log server."
+warming: "<gold>Portal terbuka dalam {0} detik. Menjauhlah untuk membatalkan."
+unavailable: "<red>Dunia tujuan belum dimuat."
+unsafe: "<red>Pintu keluar belum dimuat atau tidak aman untuk dipijak."
+cancelled: "<red>Plugin lain membatalkan teleportasi."
+usage: "<gray>/vportal menu | create NAME [WIDTH HEIGHT] | link NAME TARGET | unlink NAME | delete NAME | access NAME public/private | warmup NAME TICKS | trust NAME [PLAYER] | untrust NAME PLAYER | rename NAME NEW_NAME | info NAME | list | pause PORTAL | resume PORTAL"
+unlinked: "<green>Portal {0} tidak tertaut lagi."
+renamed: "<green>Portal {0} sekarang bernama {1}."
+info: "<gray>Portal <white>{0}</white> di {1} pada {2}, ukuran {3}, akses {4}, tunggu {5} tick, tertaut ke <white>{6}</white>, pemilik {7}"
+menu-disabled: "<red>Menu portal dimatikan di server ini."
+trust-disabled: "<red>Pemain tepercaya dimatikan di server ini."
+trusted: "<green>{1} kini boleh memakai portal {0}, bahkan saat portal pribadi."
+untrusted: "<green>{1} tidak boleh lagi memakai portal {0}."
+trusted-list: "<gray>Tepercaya di {0}: <white>{1}"
+trusted-notify: "<aqua>{0} memberimu akses ke portal {1}."
+untrusted-notify: "<gray>{0} mencabut aksesmu ke portal {1}."
+flat-created: "<green>Portal datar {0} dibuat ({1}). Hubungkan dengan /vportal link NAME TARGET."
+flat-lit: "<light_purple>Portal datar {0} menyala. <gray>Nyalakan bingkai datar kedua dalam sepuluh menit untuk menghubungkannya, atau gunakan /vportal link {0} TARGET."
+flat-linked: "<light_purple>Portal datar {0} menyala dan tertaut ke {1}."
+flat-limit: "<red>Kamu sudah punya {0} portal datar. Hapus satu dengan /vportal delete NAME."
+door-created: "<green>Portal pintu {0} dibuat. <gray>Tandai pintu kedua dengan /vportal door dalam sepuluh menit untuk menghubungkannya, atau gunakan /vportal link {0} TARGET."
+door-linked: "<green>Portal pintu {0} dibuat dan tertaut ke {1}. <gray>Buka pintu dan berjalanlah masuk."
+menu:
+  style: "✦ Gaya"
+  style-lore: "Partikel bingkai, suara, dan efek kedatangan portal ini"
+  paused: "dijeda"
+  open: "terbuka"
+  pause: "<gold>Jeda portal"
+  resume: "<green>Lanjutkan portal"
+  pause-lore:
+    - "<gray>Menghentikan perjalanan dan tampilan di kedua arah."
+    - "<gray>Tautan dan daftar akses tetap ada. Klik untuk beralih."
+  entry: "Portal"
+  entry-desc: "Portalmu dan setiap portal yang boleh kamu pakai"
+  title: "Portal ({page}/{pages})"
+  detail-title: "Portal {name}"
+  link-title: "Tautkan dengan ... ({page}/{pages})"
+  portal: "<aqua>{name}"
+  portal-lore:
+    - "<gray>Status: <white>{status}"
+    - "<gray>Dunia: <white>{world}</white> di <white>{position}"
+    - "<gray>Ukuran {size}, {access}, tunggu {warmup} tick"
+    - "<gray>Tertaut ke: <white>{target}"
+    - "<gray>Pemilik: <white>{owner}"
+    - "<yellow>Klik untuk detail"
+  detail-lore:
+    - "<gray>Status: <white>{status}"
+    - "<gray>Dunia: <white>{world}</white> di <white>{position}"
+    - "<gray>Ukuran {size}, {access}, tunggu {warmup} tick"
+    - "<gray>Tertaut ke: <white>{target}"
+    - "<gray>Pemilik: <white>{owner}"
+  link-target-lore:
+    - "<gray>Status: <white>{status}"
+    - "<gray>Dunia: <white>{world}</white> di <white>{position}"
+    - "<gray>Saat ini tertaut ke: <white>{target}"
+    - "<yellow>Klik untuk menaut dua arah"
+  public: "publik"
+  private: "pribadi"
+  previous: "<yellow>Halaman sebelumnya"
+  next: "<yellow>Halaman berikutnya"
+  close: "<red>Tutup"
+  back: "<yellow>Kembali"
+  empty: "<gray>Belum ada portal"
+  empty-lore:
+    - "<gray>Belum ada portal yang boleh kamu pakai."
+  create: "<green>Buat portal di sini"
+  create-lore:
+    - "<gray>Portal 3x3 di tempatmu berdiri, menghadap arah pandangmu."
+    - "<yellow>Klik dan masukkan nama"
+  door: "Tautkan pintu"
+  door-hint: "Lihat pintu dulu; pintu berikutnya yang kamu tandai akan ditautkan dengannya"
+  door-item: "<yellow>Tautkan pintu yang kamu lihat"
+  door-lore:
+    - "<gray>Pintu berikutnya yang kamu tandai dalam sepuluh menit"
+    - "<gray>akan ditautkan dengannya"
+  create-title: "Portal baru"
+  create-question: "Nama portal baru (huruf, angka, - dan _):"
+  create-fallback: "<gray>Buat portal dengan /vportal create NAME [WIDTH HEIGHT]."
+  access-public: "<green>Akses: publik"
+  access-private: "<gray>Akses: pribadi"
+  access-lore:
+    - "<gray>Portal publik bisa dipakai semua orang"
+    - "<gray>yang berizin; item dan mob juga ikut bepergian."
+    - "<yellow>Klik untuk beralih"
+  link: "<aqua>Tautkan"
+  link-lore:
+    - "<gray>Saat ini tertaut ke: <white>{target}"
+    - "<yellow>Klik untuk memilih portal lainnya"
+  unlink: "<gold>Putuskan tautan"
+  unlink-lore:
+    - "<gray>Memutuskan dari <white>{target}</white>."
+    - "<gray>Kedua portal tetap ada."
+  warmup: "<yellow>Tunggu: {ticks} tick ({seconds} d)"
+  warmup-lore:
+    - "<gray>Klik kiri +10, klik kanan -10"
+    - "<gray>Shift: +50 / -50 (0 sampai 200 tick)"
+  delete: "<red>Hapus portal"
+  delete-lore:
+    - "<gray>Menghapus portal beserta tautannya."
+    - "<red>Shift-klik untuk meninjau penghapusan"
+  delete-hint: "<red>Shift-klik untuk meninjau penghapusan {name}."
+  locate: "<aqua>Tunjukkan di mana"
+  locate-lore:
+    - "<gray>Menandai garis portal dan memberi tahu"
+    - "<gray>seberapa jauh jaraknya."
+  locate-near: "<aqua>{name}</aqua> <gray>ada di <white>{position}</white>, berjarak {distance} blok. Cari garis tepinya."
+  locate-far: "<aqua>{name}</aqua> <gray>ada di dunia <white>{world}</white> pada <white>{position}</white>."
+trust-menu:
+  entry: "<aqua>Akses portal untuk {player}"
+  entry-lore:
+    - "<gray>{player} boleh memakai {count} dari {total} portalmu."
+    - "<yellow>Klik untuk memilih"
+  title: "Akses portal: {player}"
+  trusted: "<green>{name}"
+  trusted-lore:
+    - "<gray>{player} boleh memakai portal ini ({access})."
+    - "<yellow>Klik untuk mencabut akses"
+  not-trusted: "<gray>{name}"
+  not-trusted-lore:
+    - "<gray>{player} tidak boleh memakainya selama pribadi ({access})."
+    - "<yellow>Klik untuk memberi akses"
+
+# /vportal lewat Vystorm Core: deskripsi, bantuan, dan pelengkapan Tab per pemain. "aliases" di commands.vportal adalah
+# perintah akar tambahan (seluruh server, admin memilih bahasanya: konfigurasi Core commands.localized-aliases); "name"
+# dan "aliases" subperintah diterima di semua bahasa, bahasa Inggris selalu berfungsi.
+commands:
+  vportal:
+    description: "Buka Portal dengan /vportal atau /vportals. Gunakan /vportal list untuk daftar di chat."
+    aliases: []
+    values:
+      public: "publik"
+      private: "pribadi"
+    sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "Tujuan tambahan dan perintah masuk sebuah portal (konsol, admin)"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
+      list:
+        name: list
+        aliases: []
+        description: "Portal yang boleh kamu pakai beserta tujuannya"
+      trip:
+        name: trip
+        aliases: []
+        description: "Simpan, pratinjau, dan ikuti rute perjalanan multi-portal"
+        args:
+          action: "ACTION"
+      nearby:
+        name: nearby
+        aliases: []
+        description: "Temukan portal terdekat yang bisa diakses di duniamu"
+      menu:
+        name: menu
+        aliases: []
+        description: "Buka menu portal"
+      info:
+        name: info
+        aliases: []
+        description: "Posisi, ukuran, akses, waktu tunggu, tujuan, dan pemilik sebuah portal"
+        args:
+          name: PORTAL
+      create:
+        name: create
+        aliases: []
+        description: "Buat portal di tempatmu berdiri, menghadapmu (2-8 blok, bawaan 3x3)"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+      link:
+        name: link
+        aliases: []
+        description: "Tautkan dua portalmu dua arah"
+        args:
+          name: PORTAL
+          target: TARGET
+      unlink:
+        name: unlink
+        aliases: []
+        description: "Hapus tautan sebuah portal"
+        args:
+          name: PORTAL
+      delete:
+        name: delete
+        aliases: []
+        description: "Hapus sebuah portal"
+        args:
+          name: PORTAL
+      access:
+        name: access
+        aliases: []
+        description: "Buka portal untuk semua orang atau hanya untukmu dan pemain tepercaya"
+        args:
+          name: PORTAL
+      warmup:
+        name: warmup
+        aliases: []
+        description: "Tick yang ditunggu pemain di portal sebelum bepergian"
+        args:
+          name: PORTAL
+          ticks: TICKS
+      trust:
+        name: trust
+        aliases: []
+        description: "Izinkan pemain memakai portal pribadi; tanpa pemain: tampilkan daftar"
+        args:
+          name: PORTAL
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Cabut akses pemain ke portal pribadi"
+        args:
+          name: PORTAL
+          player: PLAYER
+      rename:
+        name: rename
+        aliases: []
+        description: "Beri portal nama baru; tautannya ikut"
+        args:
+          name: PORTAL
+          newname: NEW_NAME
+
+      pause:
+        name: pause
+        aliases: []
+        description: "Jeda portal untuk pemeliharaan tanpa menghapus tautannya"
+        args:
+          name: PORTAL
+
+      resume:
+        name: resume
+        aliases: []
+        description: "Buka kembali portal yang dijeda"
+        args:
+          name: PORTAL
+
+      home:
+        name: home
+        aliases: []
+        description: "Buka gerbang ke salah satu rumahmu"
+        args:
+          home: "HOME"
+
+      sethome:
+        name: sethome
+        aliases: []
+        description: "Atur rumah di tempatmu berdiri"
+        args:
+          home: "HOME"
+
+      delhome:
+        name: delhome
+        aliases: []
+        description: "Hapus sebuah rumah"
+        args:
+          home: "HOME"
+
+      homes:
+        name: homes
+        aliases: []
+        description: "Buka menu rumah dan warp (atau daftar rumahmu)"
+
+      warp:
+        name: warp
+        aliases: []
+        description: "Buka gerbang ke sebuah warp"
+        args:
+          warp: "WARP"
+
+      setwarp:
+        name: setwarp
+        aliases: []
+        description: "Atur warp di tempatmu berdiri (admin)"
+        args:
+          warp: "WARP"
+
+      delwarp:
+        name: delwarp
+        aliases: []
+        description: "Hapus sebuah warp (admin)"
+        args:
+          warp: "WARP"
+
+      warps:
+        name: warps
+        aliases: []
+        description: "Buka menu rumah dan warp (atau daftar warp)"
+
+      energy:
+        name: energy
+        aliases: []
+        description: "Tampilkan energi portalmu"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Peningkatan gerbang: lihat, atau beli level berikutnya untuk ukuran, waktu bangun, atau waktu buka"
+        args:
+          track: "TRACK"
+      import:
+        name: import
+        aliases: []
+        description: "Salin rumah dan warp dari HuskHomes (admin)"
+        args:
+          source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "Buka gerbang ke spawn"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "Atur spawn di tempatmu berdiri (admin)"
+        args:
+          point: "first"
+          action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Buka gerbang ke tempat acak yang aman"
+        args:
+          class: "CLASS"
+      door:
+        name: door
+        aliases: []
+        description: "Jadikan pintu yang kamu lihat sebuah portal; pintu berikutnya yang kamu tandai akan ditautkan dengannya"
+        args:
+          name: NAME
+  home:
+    description: "Buka gerbang ke salah satu rumahmu"
+    aliases: []
+    args:
+      home: "HOME"
+  sethome:
+    description: "Atur rumah di tempatmu berdiri"
+    aliases: []
+    args:
+      home: "HOME"
+  delhome:
+    description: "Hapus sebuah rumah"
+    aliases: []
+    args:
+      home: "HOME"
+  homes:
+    description: "Buka menu rumah dan warp (atau daftar rumahmu)"
+    aliases: []
+  warp:
+    description: "Buka gerbang ke sebuah warp"
+    aliases: []
+    args:
+      warp: "WARP"
+  setwarp:
+    description: "Atur warp di tempatmu berdiri (admin)"
+    aliases: []
+    args:
+      warp: "WARP"
+  delwarp:
+    description: "Hapus sebuah warp (admin)"
+    aliases: []
+    args:
+      warp: "WARP"
+  warps:
+    description: "Buka menu rumah dan warp (atau daftar warp)"
+    aliases: []
+  spawn:
+    description: "Buka gerbang ke spawn"
+    aliases: []
+  setspawn:
+    description: "Atur spawn di tempatmu berdiri (admin)"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
+  rtp:
+    description: "Buka gerbang ke tempat acak yang aman"
+    aliases: []
+    args:
+      class: "CLASS"
+style:
+  title: "Gaya: {name}"
+  particle: "Partikel bingkai: {value}"
+  sound: "Suara latar: {value}"
+  arrival: "Efek kedatangan: {value}"
+  cycle-lore: "Klik kiri: berikutnya · Klik kanan: sebelumnya"
+  preview: "Pratinjau"
+  preview-lore: "Menampilkan gaya hanya kepadamu"
+  preview-far: "Berdirilah di dunia portal untuk melihat pratinjaunya."
+  save-failed: "Gaya tidak bisa disimpan."
+  choice:
+    none: "Tidak ada"
+    end_rod: "Percikan putih"
+    portal: "Kabut portal"
+    enchant: "Rune"
+    soul_fire_flame: "Api jiwa"
+    glow: "Cahaya"
+    cherry_leaves: "Kelopak sakura"
+    snowflake: "Kepingan salju"
+    flame: "Api"
+    dragon_breath: "Napas naga"
+    happy_villager: "Bintang hijau"
+    beacon: "Dengung suar"
+    amethyst: "Denting kecubung"
+    conduit: "Denyut conduit"
+    bell: "Gema lonceng"
+    flash: "Kilatan"
+    swirl: "Pusaran"
+    sparkle: "Berkilau"
+
+hours:
+  menu: "Jam buka"
+  menu-lore: "{hours}"
+  title: "Jam buka: {name}"
+  always: "Selalu buka"
+  no-days: "tidak ada hari"
+  day-on: "{day}: buka"
+  day-off: "{day}: tutup"
+  day-lore: "Klik untuk mengalihkan hari ini"
+  open: "Buka pukul {time}"
+  close: "Tutup pukul {time}"
+  time-lore: "Kiri +1 j · Kanan −1 j · Shift ±15 mnt"
+  timed: "Berjadwal: {hours}"
+  always-item: "Selalu buka"
+  toggle-lore: "Klik untuk beralih antara selalu buka dan jam buka"
+  save-failed: "<red>Jam buka tidak bisa disimpan."
+  closed: "<gold>🕒 {name} sedang tutup. Buka dalam {time}."
+  bar-open: "<green>🕒 {name} buka · tutup dalam {time}"
+  bar-closed: "<gold>🕒 {name} tutup · buka dalam {time}"
+  bar-paused: "{name} dijeda."
+  bar-always: "<green>🕒 {name} buka"
+  bar-never: "<gray>🕒 {name} tidak punya hari buka"
+  day:
+    "1": "Sen"
+    "2": "Sel"
+    "3": "Rab"
+    "4": "Kam"
+    "5": "Jum"
+    "6": "Sab"
+    "7": "Min"
+
+panel:
+  page: "Halaman {page} dari {pages}"
+  nearby: "Terdekat"
+  nearby-desc: "Menampilkan portal terdekat yang boleh kamu pakai di dunia ini, beserta jaraknya"
+  create: "Portal baru"
+  create-desc: "Portal 3x3 di tempatmu berdiri, menghadap arah pandangmu; nama diketik berikutnya"
+  tab-edit: "Kelola"
+  tab-hours: "Jam"
+  hours-open: "Buka"
+  hours-close: "Tutup"
+  setting:
+    title: "Pengaturan"
+    public: "Akses publik"
+    public-desc: "Semua yang berizin boleh memakainya; item dan mob juga ikut bepergian"
+    paused: "Dijeda"
+    paused-desc: "Menghentikan perjalanan dan tampilan di kedua arah; tautan dan daftar akses tetap ada"
+    warmup: "Waktu tunggu dalam tick"
+    warmup-desc: "Waktu di dalam portal sebelum bepergian; 20 tick sama dengan 1 detik (0 sampai 200)"
+    style: "Gaya"
+    particle: "Partikel bingkai"
+    particle-desc: "Partikel di sepanjang bingkai portal ini"
+    sound: "Suara latar"
+    sound-desc: "Suara yang didengar pemain di dekat portal ini"
+    arrival: "Efek kedatangan"
+    arrival-desc: "Efek saat seseorang tiba lewat portal ini"
+    always-desc: "Mati: portal hanya terbuka pada hari dan jam di bawah ini"
+    day-desc: "Portal terbuka pada hari ini"
+    day-1: "Senin"
+    day-2: "Selasa"
+    day-3: "Rabu"
+    day-4: "Kamis"
+    day-5: "Jumat"
+    day-6: "Sabtu"
+    day-7: "Minggu"
+  details: "Detail"
+  world: "Dunia"
+  position: "Posisi"
+  size: "Ukuran"
+  owner: "Pemilik"
+  access: "Akses"
+  delete-confirm: "Hapus {name} dan lepas semua tautannya?"
+  link-confirm: "Tautkan {name} ke {target}? Tautan yang ada akan diganti."
+  unlink-confirm: "Hapus tautan dari {name}? Kedua portal tetap ada."
+  minutes: "Menit setelah tengah malam (0–1439)."
+  trust-help: "Izinkan {player} memakai portal ini selagi pribadi. Akses publik tidak berubah."
+  trust-title: "Akses portal"
+  change-failed: "Perubahan tidak bisa diterapkan. Lihat pesan chat."
+gate:
+  unsafe-save: "Berdirilah di lantai yang aman dengan ruang kosong di atasmu lalu coba lagi."
+  entity-used: "{0} memakai gerbang ini. Energi {1} tidak akan dikembalikan."
+  one-way: "Gerbang satu arah. Tidak ada gerbang kembali di tujuan."
+  no-recharge: "Gerbang ini butuh {0} energi. Kamu punya {1}. Pengisian dinonaktifkan."
+  opened-private: "Warp {0} terbuka untukmu selama {1} d."
+  disabled: "<red>Gerbang perjalanan dimatikan."
+  import-started: "<gray>Membaca rumah dan warp dari HuskHomes …"
+  import-failed: "<red>Impor HuskHomes gagal: {0}"
+  import-done: "<green>Impor HuskHomes: {0} rumah dan {1} warp ditambahkan. <gray>Sudah ada: {2}, dunia belum dimuat: {3}."
+  no-homes: "<gray>Kamu belum punya rumah. Atur satu dengan /sethome [NAME]."
+  unknown-home: "<red>Tidak ada rumah bernama {0}. <gray>Lihat /homes."
+  invalid-name: "<red>Gunakan 1–32 huruf kecil, angka, garis bawah, atau tanda hubung."
+  home-limit: "<red>Kamu hanya boleh punya maksimal {0} rumah. Hapus satu dengan /delhome NAME."
+  home-set: "<green>Rumah {0} diatur di sini."
+  home-deleted: "<yellow>Rumah {0} dihapus."
+  homes: "<gray>Rumahmu ({1}/{2}): <white>{0}"
+  unknown-warp: "<red>Tidak ada warp bernama {0}. <gray>Lihat /warps."
+  warp-set: "<green>Warp {0} diatur di sini."
+  warp-deleted: "<yellow>Warp {0} dihapus."
+  no-warps: "<gray>Belum ada warp."
+  warps: "<gray>Warp: <white>{0}"
+  energy-off: "<gray>Energi portal dimatikan di server ini."
+  energy: "<light_purple>Energi portal: <white>{0}/{1}</white> <gray>(penuh dalam {2})"
+  energy-title: "Energi portal"
+  energy-used: "<light_purple>Energi portal -{0}: <white>{1}/{2}"
+  no-energy: "<red>Energi portal tidak cukup: gerbang ini butuh {0}, kamu punya {1}. <gray>Siap dalam {2}."
+  refunded: "<gray>Gerbang tidak dipakai: {0} energi portal dikembalikan."
+  vehicle: "<red>Turun dari kendaraanmu dulu."
+  cooldown: "<red>Tunggu {0} d sebelum membuka gerbang lain."
+  no-room: "<red>Tidak ada ruang untuk gerbang: berdirilah di depan dinding atau ruang kosong selebar 1 blok dan setinggi 2, atau lihat ke lantai yang kosong."
+  opened-home: "<light_purple>Gerbang rumah ({0}) terbuka selama {1} d. Masuklah!"
+  opened-warp: "<light_purple>Gerbang ke warp {0} terbuka selama {1} d. Masuklah – yang lain bisa mengikuti."
+  closing: "<light_purple>Gerbang tutup dalam {0} d"
+  forming: "<light_purple>Gerbang ({0}) sedang terbentuk: {1} d."
+  forming-bar: "<light_purple>Gerbang terbentuk dalam {0} d"
+  opened-spawn: "<light_purple>Gerbang ke spawn terbuka selama {1} d. Masuklah!"
+  opened-random: "<light_purple>Gerbang ke tempat acak ({0}) terbuka selama {1} d. Injaklah!"
+  spawn-set: "<green>Spawn server kini ada di sini ({0})."
+  spawn-set-world: "<green>Spawn dunia {0} kini ada di sini."
+  first-spawn-set: "<green>Pemain baru kini mulai di sini ({0}). <gray>Dipakai selama spawn.on-first-join aktif."
+  first-spawn-set-world: "<green>Pemain baru di dunia {0} kini mulai di sini. <gray>Dipakai selama spawn.on-first-join aktif."
+  first-spawn-cleared: "<yellow>Spawn masuk pertama dihapus: pemain baru pergi ke spawn."
+  first-spawn-none: "<gray>Spawn masuk pertama belum diatur."
+  moved: "<yellow>Tempat tersimpanmu terhalang; kamu tiba {0} blok lebih tinggi."
+  setspawn-usage: "<gray>Penggunaan: /setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home sekarang membawamu ke rumah {0}."
+effects-particles-on: "<green>Partikel portal ditampilkan lagi untukmu."
+effects-particles-off: "<yellow>Partikel portal disembunyikan untukmu."
+effects-sound-on: "<green>Kamu mendengar suara portal lagi."
+effects-sound-off: "<yellow>Suara portal dibisukan untukmu."
+feature-off: "<red>Fitur ini dimatikan di server ini."
+feature-needs: "<red>Ini membutuhkan “{0}” ({1}), yang dimatikan di server ini."
+feature-names:
+  random-teleport: "Teleportasi acak"
+  random-teleport-short-commands: "Perintah singkat /rtp"
+  random-teleport-take-others-along: "Yang lain mengikuti lewat gerbang acak"
+  random-teleport-return: "Gerbang kembali dari tempat acak"
+  random-teleport-preview-marker: "Penanda pendaratan di maket"
+  more-destinations: "Tujuan tambahan"
+  entry-commands: "Perintah masuk"
+  entity-travel-riders: "Penunggang ikut bepergian"
+  native-instant-travel: "Lewati jeda Nether bawaan"
+  entity-travel-tnt-and-falling-blocks: "Izinkan TNT dan balok jatuh lewat portal publik"
+  entity-travel-private-hunters: "Izinkan mob pengejar lewat rute pribadi"
+  travel-gates-bring-from-home: "Bawa entitas lokal kembali dari rumah"
+  opening-hours-continuous-countdown: "Tampilkan jam buka terus-menerus"
+  manual-portals: "Portal sendiri"
+  trips: "Perjalanan multi-perhentian"
+  designer: "Perancang portal"
+  maintenance: "Mode pemeliharaan"
+  travel-gates-homes: "Gerbang rumah"
+  travel-gates-warps: "Gerbang warp"
+  import: "Impor HuskHomes"
+  use-world-links: "Tautan dunia"
+  tutorial: "Tutorial"
+  end-portals: "Tampilan portal End"
+  nether-portals: "Tampilan portal Nether"
+  entity-travel: "Perjalanan entitas"
+  menu: "Menu portal"
+  trust: "Pemain tepercaya"
+  opening-hours: "Jam buka"
+  travel-gates: "Gerbang perjalanan"
+  travel-gates-energy: "Energi portal"
+  instant-travel: "Perjalanan instan"
+  end-portals-gateways: "Tampilan gapura End"
+  end-portals-return-view: "Tampilan balik dari End"
+  entity-travel-objects: "Item dan objek ikut bepergian"
+  entity-travel-projectiles: "Proyektil ikut bepergian"
+  entity-travel-mobs: "Mob ikut bepergian"
+  entity-travel-vehicles: "Kendaraan ikut bepergian"
+  trust-player-menu: "Akses portal di menu pemain"
+  travel-gates-short-commands: "Perintah singkat /home dan /warp"
+  travel-gates-warps-take-others-along: "Ajak yang lain lewat warp"
+  nether-portals-prepare-counterpart: "Siapkan pasangan Nether"
+  nether-portals-match-size: "Samakan ukuran portal Nether"
+  end-portals-prepare-arrival-platform: "Siapkan platform kedatangan End"
+  end-portals-generate-destination-chunks: "Buat chunk tujuan End"
+  travel-gates-warps-permission-per-warp: "Izin per warp"
+  rankings: "Peringkat"
+  spawn: "Spawn"
+  flat-portals: "Portal datar"
+  doors: "Portal pintu"
+  spawn-short-commands: "Perintah singkat /spawn dan /setspawn"
+  spawn-use-gate: "Spawn lewat gerbang"
+  spawn-energy: "Gerbang spawn butuh energi"
+  spawn-take-others-along: "Gerbang spawn mengajak yang lain"
+  spawn-on-first-join: "Spawn saat pertama masuk"
+  spawn-on-join: "Spawn setiap masuk"
+  spawn-on-respawn: "Spawn saat bangkit kembali"
+  doors-view: "Lihat lewat pintu tertaut"
+  travel-gates-upgrades: "Peningkatan gerbang"
+  travel-gates-return: "Jalan kembali lewat gerbang"
+  travel-gates-floor-gates: "Gerbang di lantai"
+  travel-gates-entities: "Mob dan item melewati gerbang"
+features:
+  random-teleport: "/rtp: gerbang lantai ke tempat acak yang aman, lengkap dengan maketnya"
+  random-teleport-short-commands: "Perintah singkat /rtp; perlu restart"
+  random-teleport-take-others-along: "Yang lain dengan /rtp boleh mengikuti lewat gerbang yang sama"
+  random-teleport-return: "Gerbang kembali berdiri di tujuan selama gerbang terbuka"
+  random-teleport-preview-marker: "Tiang merah menandai tempat mendarat di maket"
+  more-destinations: "Sebuah portal bisa punya tujuan lain selain tautannya, dipilih acak atau bergiliran"
+  entry-commands: "Perintah yang dijalankan saat seseorang melewati portal (diatur admin)"
+  entity-travel-riders: "Perahu, kereta, kuda, atau babi yang ditunggangi pemain ikut lewat bersama semua penumpangnya"
+  native-instant-travel: "Lewati jeda Nether bawaan"
+  entity-travel-tnt-and-falling-blocks: "Izinkan TNT dan balok jatuh lewat portal publik"
+  entity-travel-private-hunters: "Izinkan mob pengejar lewat rute pribadi"
+  travel-gates-bring-from-home: "Bawa entitas lokal kembali dari rumah"
+  opening-hours-continuous-countdown: "Tampilkan jam buka terus-menerus"
+  manual-portals: "Portal sendiri: tampilan, perjalanan, dan perintah portal /vportal"
+  trips: "Perjalanan multi-perhentian lewat beberapa portal"
+  designer: "Perancang portal: partikel, suara, dan efek kedatangan"
+  maintenance: "Mode pemeliharaan per portal (jeda dan lanjutkan)"
+  travel-gates-homes: "Gerbang rumah: /home, /sethome, /delhome, /homes"
+  travel-gates-warps: "Gerbang warp: /warp, /warps, /setwarp, /delwarp"
+  import: "Impor rumah dan warp dari HuskHomes"
+  use-world-links: "Pakai tautan dunia plugin multiworld untuk portal bawaan"
+  tutorial: "Tutorial di menu utama Core; perlu restart"
+  end-portals: "Portal End menampilkan area kedatangan"
+  nether-portals: "Portal Nether menampilkan sisi seberang"
+  entity-travel: "Item, mob, dan kendaraan melewati portal publik"
+  menu: "Menu portal (/vportal menu dan menu utama Core)"
+  trust: "Pemain tepercaya untuk portal pribadi"
+  opening-hours: "Jam buka per portal"
+  travel-gates: "Gerbang perjalanan untuk rumah dan warp"
+  travel-gates-energy: "Energi portal yang dikonsumsi gerbang"
+  instant-travel: "Perjalanan instan tanpa menunggu Nether"
+  end-portals-gateways: "Gapura End menampilkan jendela ke jalan keluarnya"
+  end-portals-return-view: "Tampilan balik dari End"
+  entity-travel-objects: "Item, XP, TNT, dan balok jatuh ikut bepergian"
+  entity-travel-projectiles: "Panah, bola salju, dan mutiara ender ikut bepergian"
+  entity-travel-mobs: "Mob bepergian lewat portal"
+  entity-travel-vehicles: "Kereta tambang kosong dan perahu ikut bepergian"
+  trust-player-menu: "Entri akses portal di menu pemain Core"
+  travel-gates-short-commands: "Perintah singkat /home dan /warp; perlu restart"
+  travel-gates-warps-take-others-along: "Gerbang warp mengajak pemain lain"
+  nether-portals-prepare-counterpart: "Siapkan pasangan portal Nether"
+  nether-portals-match-size: "Siapkan pasangan Nether dengan ukuran bukaan dan arah yang sama"
+  end-portals-prepare-arrival-platform: "Siapkan platform kedatangan di End"
+  end-portals-generate-destination-chunks: "Buat chunk tujuan portal End"
+  travel-gates-warps-permission-per-warp: "Setiap warp butuh izinnya sendiri"
+  rankings: "Peringkat perjalanan portal dan portal buatan, untuk Vystorm Boards (Core 0.67.0 atau lebih baru)"
+  spawn: "/spawn dan /setspawn: gerbang ke spawn server"
+  flat-portals: "Portal yang terletak di lantai atau langit-langit, juga dinyalakan dari bingkai obsidian datar"
+  doors: "Dua pintu asli yang ditautkan sebagai pasangan portal"
+  spawn-short-commands: "Perintah singkat /spawn dan /setspawn; perlu restart"
+  spawn-use-gate: "/spawn membuka gerbang; mati: langsung bepergian"
+  spawn-energy: "Gerbang spawn memakai energi portal seperti warp"
+  spawn-take-others-along: "Gerbang spawn mengajak pemain lain"
+  spawn-on-first-join: "Pemain baru mulai di spawn"
+  spawn-on-join: "Setiap pemain dikirim ke spawn saat masuk"
+  spawn-on-respawn: "Pemain tanpa kasur atau jangkar bangkit di spawn"
+  doors-view: "Pintu tertaut yang terbuka menampilkan sisi seberang"
+  travel-gates-upgrades: "Pemain meningkatkan gerbang dengan level pengalaman: ukuran, waktu terbentuk, waktu buka"
+  travel-gates-return: "Gerbang punya gerbang kedua di tujuan untuk berjalan kembali"
+  travel-gates-floor-gates: "Melihat ke bawah membuka gerbang di lantai depan"
+  travel-gates-entities: "Mob, hewan, dan item melewati gerbang terbuka; mob pemburu mengikuti"
+upgrade:
+  track-size: "Ukuran gerbang"
+  track-build-time: "Waktu terbentuk"
+  track-open-time: "Waktu buka"
+  bought: "<green>{0} ditingkatkan: sekarang {1}. <gray>({2} level)"
+  maxed: "<gray>{0} sudah di level tertinggi."
+  too-few: "<red>{0}: level berikutnya butuh {1} level pengalaman, kamu punya {2}."
+  unknown: "<red>Tidak ada peningkatan bernama {0}. <gray>Gunakan size, build-time, atau open-time."
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>({3} level, /vportal upgrades)"
+  line-max: "<gray>{0}: <white>{1}</white> (level tertinggi)"
+placeholder:
+  energy: "Energi portal pemain; kosong jika energi mati"
+  energy_max: "Energi portal tertinggi"
+  energy_percent: "Energi portal dalam persen"
+  energy_full_in: "Waktu sampai energi penuh; kosong jika penuh"
+  energy_enabled: "true atau false: energi portal aktif"
+  homes_count: "Rumah pemain; kosong jika gerbang rumah mati"
+  homes_max: "Rumah yang boleh dimiliki pemain"
+  warps_count: "Warp di server; kosong jika gerbang warp mati"
+  portals_owned: "Portal milik pemain; kosong jika portal manual mati"
+  portals_total: "Semua portal manual"
+  portal_open: "true atau false: portal yang disebut sedang terbuka"
+rankings:
+  travels:
+    label: "Perjalanan portal"
+    description: "Perjalanan lewat portal dan gerbang perjalanan"
+  built:
+    label: "Portal buatan"
+    description: "Portal yang dimiliki pemain"
+travel:
+  tab-random: "Acak"
+  random-button: "{name}: {min}–{max} blok"
+  random-hint: "Membuka gerbang lantai ke tempat acak yang aman"
+  entry: "Rumah & warp"
+  entry-desc: "Rumah dan warp-mu: buka gerbang, atur, atau hapus"
+  title: "Rumah dan warp"
+  homes: "Rumah ({count}/{max})"
+  warps: "Warp ({count})"
+  set-home: "Atur rumah di sini"
+  set-home-hint: "Ketik nama; rumah adalah tempat kamu berdiri sekarang"
+  set-warp: "Atur warp di sini"
+  set-warp-hint: "Ketik nama; warp adalah tempat kamu berdiri sekarang"
+  name-hint: "nama"
+  no-homes: "Belum ada rumah"
+  no-warps: "Belum ada warp"
+  home-hint: "Buka gerbang ke rumah ini"
+  warp-hint: "Buka gerbang ke warp ini"
+  delete: "Hapus {name}"
+  delete-home-title: "Hapus rumah?"
+  delete-home-text: "Rumah {name} akan dihapus."
+  delete-warp-title: "Hapus warp?"
+  delete-warp-text: "Warp {name} akan dihapus untuk semua orang."
+  portals: "Portal"
+  close: "Tutup"
+  prompt-home-title: "Rumah baru"
+  prompt-home: "Nama rumah (huruf, angka, - dan _):"
+  prompt-warp-title: "Warp baru"
+  prompt-warp: "Nama warp (huruf, angka, - dan _):"
+  prompt-failed: "<gray>Ketik nama dengan {command}."
+  chest-title: "Rumah dan warp ({page}/{pages})"
+  home-item: "<green>Rumah {name}"
+  warp-item: "<aqua>Warp {name}"
+  travel-lore:
+    - "<yellow>Klik kiri: buka gerbang"
+  travel-delete-lore:
+    - "<yellow>Klik kiri: buka gerbang"
+    - "<gray>Klik kanan dua kali: hapus"
+  delete-only-lore:
+    - "<gray>Kamu tidak boleh memakai warp ini"
+    - "<gray>Klik kanan dua kali: hapus"
+  armed-lore:
+    - "<red>Klik kanan lagi untuk menghapus {name}"
+    - "<gray>Klik lainnya akan mempertahankannya"
+  empty: "<gray>Belum ada rumah atau warp"
+  set-home-item: "<green>Atur rumah di sini"
+  set-home-lore:
+    - "<gray>Rumahmu: {count}/{max}"
+    - "<yellow>Klik dan masukkan nama"
+  set-warp-item: "<aqua>Atur warp di sini"
+  set-warp-lore:
+    - "<gray>Untuk semua yang boleh memakai warp"
+    - "<yellow>Klik dan masukkan nama"
+  portals-item: "<yellow>Portal"
+  spawn-section: "Spawn"
+  spawn: "Spawn"
+  spawn-hint: "Buka gerbang ke spawn"
+  set-spawn: "Atur spawn"
+  set-spawn-title: "Atur spawn?"
+  set-spawn-text: "Spawn akan berada di tempatmu berdiri sekarang."
+  spawn-item: "<gold>Spawn"
+  spawn-lore:
+    - "<yellow>Klik: buka gerbang ke spawn"
+  set-spawn-item: "<gold>Atur spawn di sini"
+  set-spawn-lore:
+    - "<gray>Untuk semua orang di server ini"
+    - "<yellow>Klik: spawn ada di tempatmu berdiri"
+  set-first: "Spawn pertama"
+  set-first-hint: "Pemain baru mulai tepat di tempatmu berdiri"
+  upgrades: "Peningkatan gerbang (levelmu: {levels})"
+  upgrade-size: "Ukuran gerbang: {now} → {next} ({cost} level)"
+  upgrade-size-max: "Ukuran gerbang: {now} (level tertinggi)"
+  upgrade-size-hint: "Gerbang lebih besar: muat hewan dan beberapa orang sekaligus"
+  upgrade-size-lore:
+    - "<gray>Gerbang lebih besar: muat hewan dan beberapa orang sekaligus"
+    - "<yellow>Klik: beli level berikutnya"
+  upgrade-build-time: "Waktu terbentuk: {now} d → {next} d ({cost} level)"
+  upgrade-build-time-max: "Waktu terbentuk: {now} d (level tertinggi)"
+  upgrade-build-time-hint: "Gerbang terbentuk lebih cepat"
+  upgrade-build-time-lore:
+    - "<gray>Gerbang terbentuk lebih cepat"
+    - "<yellow>Klik: beli level berikutnya"
+  upgrade-open-time: "Waktu buka: {now} d → {next} d ({cost} level)"
+  upgrade-open-time-max: "Waktu buka: {now} d (level tertinggi)"
+  upgrade-open-time-hint: "Gerbang tetap terbuka lebih lama"
+  upgrade-open-time-lore:
+    - "<gray>Gerbang tetap terbuka lebih lama"
+    - "<yellow>Klik: beli level berikutnya"
+  upgrade-title: "Beli peningkatan ini?"
+  upgrade-text: "Biayanya {cost} level pengalaman."
+  upgrades-item: "<green>Peningkatan gerbang"
+  upgrades-lore:
+    - "<gray>Levelmu: {levels}"
+    - "<yellow>Klik: ukuran, waktu terbentuk, waktu buka"
+  upgrades-title: "Peningkatan gerbang"
+  tab-homes: "Rumah {count}/{max}"
+  tab-warps: "Warp {count}"
+  tab-upgrades: "Upgrade"
+  your-levels: "Levelmu: {levels}"
+  go-spawn: "Ke spawn"
+  new-home: "Rumah baru"
+  new-warp: "Warp baru"
+  upgrades-levels: "<green>Level pengalamanmu: {levels}"
+  upgrades-back: "<yellow>Kembali"
+  set-first-title: "Atur spawn masuk pertama?"
+  set-first-text: "Pemain baru akan mulai di tempatmu berdiri sekarang."
+  clear-first: "Hapus yang pertama"
+  clear-first-title: "Hapus spawn masuk pertama?"
+  clear-first-text: "Pemain baru akan mulai di spawn lagi."
+  first-item: "<green>Spawn masuk pertama"
+  first-lore:
+    - "<gray>Tempat pemain baru mulai"
+    - "<yellow>Klik kiri: atur di sini"
+  first-lore-set:
+    - "<gray>Diatur: pemain baru mulai di sana"
+    - "<yellow>Klik kiri: atur di sini"
+    - "<gray>Klik kanan: hapus"
+  menu-item: "<green>Rumah dan warp"
+  menu-item-lore:
+    - "<gray>Buka gerbang ke rumah atau warp"
+
+qol:
+  delete-trip: "Hapus perjalanan"
+  hub: "Kembali ke /vmenu"
+  trips: "Perjalanan"
+  rename: "Ganti nama portal"
+  trusted: "Pemain tepercaya"
+  add: "Tambah pemain"
+  revoke: "Cabut akses {name}"
+  new-trip: "Perjalanan baru"
+  cancel: "Batalkan perjalanan"
+  start: "Mulai perjalanan"
+  save: "Simpan rute"
+  stops: "Pilih perhentian berurutan"
+  width: "Lebar · {value}"
+  height: "Tinggi · {value}"
+  changed: "Tujuan berubah. Periksa lagi."
+  homes: "Rumah"
+  warps: "Warp"
+  filter: "Saring menurut nama"
+extras:
+  cli-done: "<green>Disimpan untuk portal {name}."
+  cli-usage: "<yellow>/vportal extras NAMA [dest add|remove PORTAL | mode random|rotate | cmd add console|player COMMAND | cmd remove NUMBER | cmd clear]"
+  destinations: "Tujuan tambahan"
+  commands: "Perintah masuk"
+  mode: "Pilihan: {mode}"
+  mode-random: "acak"
+  mode-rotate: "bergiliran"
+  view-hint: "<gray>Mengarah ke salah satu dari {1} tempat, dipilih {0}. Tampilan menunjukkan {2}."
+  needs-link: "Tautkan portal dulu: tujuan tambahan menambah tautannya"
+  add-destination: "Tambah tujuan"
+  link: "Tautan: {name} (selalu salah satunya)"
+  remove-destination: "Hapus {name}"
+  destinations-title: "Tujuan {name}"
+  add-console: "Tambah perintah konsol"
+  add-player: "Tambah perintah pemain"
+  add-console-question: "Perintah untuk konsol, tanpa garis miring. Bidang dalam kurung kurawal: player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "Perintah yang dijalankan pemain sendiri, dengan izinnya sendiri, tanpa garis miring"
+  command-empty: "<red>Perintah kosong: tidak ada yang ditambahkan."
+  remove-command: "Hapus: {command}"
+  commands-title: "Perintah {name}"
+  commands-permission: "<red>Hanya pemain dengan vystormportals.commands yang bisa mengatur perintah masuk."
+rtp:
+  failed: "<red>Pencarian tempat gagal; lihat log server."
+  searching: "<gray>Mencari tempat aman ({0})…"
+  unknown-class: "<red>Jarak {0} tidak dikenal. Pilih: {1}"
+  cooldown: "<yellow>Tunggu {0} d sebelum perjalanan acak berikutnya ({1})."
+  none-found: "<red>Tempat aman tidak ditemukan ({0}). Coba lagi."
+  busy: "<gray>Masih mencari tempat…"
+
+duration:
+  minutes: "{minutes}m {seconds}d"
+  seconds: "{seconds}d"

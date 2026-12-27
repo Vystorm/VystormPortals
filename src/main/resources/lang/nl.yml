@@ -1,0 +1,947 @@
+area-flag:
+  portals-use: "Portaalreizen"
+  portals-use-desc: "Als je deze vlag weigert, kunnen spelers in dit gebied niet door handmatige portalen reizen."
+  portals-create: "Portalen maken en koppelen"
+  portals-create-desc: "Als je deze vlag weigert, kunnen spelers in dit gebied geen portalen maken of koppelen."
+  entity-travel: "Reizen van entiteiten"
+  entity-travel-desc: "Als je deze vlag weigert, kunnen voorwerpen, mobs, projectielen en voertuigen in dit gebied niet door portalen reizen."
+  travel-gates: "Reispoorten"
+  travel-gates-desc: "Als je deze vlag weigert, kunnen spelers in dit gebied niet via reispoorten teleporteren."
+  teleport-commands: "Teleportcommando's"
+  teleport-commands-desc: "Als je deze vlag weigert, kunnen spelers in dit gebied /home, /warp of /spawn niet starten."
+
+errors:
+  unknown-portal: "Onbekend portaal: {0} <gray>Zie /vportal list."
+  not-owner: "Dit portaal is niet van jou."
+  name-exists: "Die naam bestaat al."
+  dimensions: "Breedte en hoogte moeten tussen 2 en 8 liggen."
+  aperture: "De portaalopening moet vrij en geladen zijn."
+  not-linked: "Portaal {0} is niet gekoppeld."
+  self-link: "Een portaal kan niet aan zichzelf koppelen."
+  invalid-name: "Gebruik 1–40 kleine letters, cijfers, underscores of koppeltekens voor de portaalnaam."
+  same-name: "Portaal {0} heet al zo."
+  owner-access: "De eigenaar kan {0} altijd gebruiken."
+  already-trusted: "Deze speler is al vertrouwd op {0}."
+  trust-limit: "Per portaal zijn maximaal {0} vertrouwde spelers toegestaan."
+  not-trusted: "Deze speler is niet vertrouwd op {0}."
+  unknown-player: "Onbekende speler: {0} <gray>Controleer de spelling – de speler moet eerder op deze server zijn geweest."
+  whole-number: "Voer een geheel getal in in plaats van {0}."
+  warmup: "De wachttijd moet tussen 0 en 200 ticks liggen."
+  portal-limit: "Er zijn maximaal 256 portalen toegestaan."
+  door-none: "Kijk naar een deur (maximaal 5 blokken)."
+  door-taken: "Die deur is al portaal {0}."
+  flat-taken: "Dat gat is al portaal {0}."
+  protected: "Je mag hier niet bouwen."
+area-blocked: "Gebiedsregel {0} voorkomt vertrek hier."
+warmup-moved: "Wachttijd geannuleerd. Stap opnieuw in het portaal en blijf stilstaan."
+view-busy: "Portaalvoorbeeld bezet. Wachten op een beurt."
+view-hint: "Dit blok is een portaalweergave. Stap uit de weergave om bij het echte blok te komen."
+trip-stop-hours: "Stop {0} is gesloten. Controleer de openingstijden."
+trip-stop-world: "Laad de wereld van stop {0} voordat je reist."
+trip-stop-frame: "Controleer de deur of rand bij stop {0}."
+trip-stop-unavailable: "Controleer stop {0} en je toegang ertoe."
+trip-paused: "Gepauzeerd bij {0}. Keer hier terug en voer /vportal trip resume uit."
+trip-repeat: "Stop {0} komt twee keer voor."
+trip-limit: "Reislimiet bereikt ({0})."
+trip-name: "Gebruik 1–24 letters a–z, cijfers, underscores of koppeltekens voor de reisnaam."
+trip-list: "<yellow>Je reisroutes: {0}"
+trip-saved: "<yellow>Reisroute {0} opgeslagen."
+trip-deleted: "<yellow>Reisroute {0} verwijderd."
+trip-missing: "<yellow>Geen persoonlijke reisroute met die naam."
+trip-unavailable: "<yellow>Een portaal is veranderd, gepauzeerd of niet meer toegankelijk. Reis gestopt."
+trip-preview: "<yellow>{0} → {1}"
+trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}); wachttijd {6}s"
+trip-confirm: "<yellow>Gebruik bij het eerste portaal binnen 30s /vportal trip confirm. Loop weg of gebruik /vportal trip cancel om te annuleren."
+trip-expired: "<yellow>Voorbeeld verlopen. Bekijk de route opnieuw met /vportal trip start NAME."
+trip-busy: "<yellow>Er is al een reis bezig of de reislimiet van de server is bereikt."
+trip-origin: "<yellow>Sta binnen vier blokken van {0}, zonder passagiers of voertuig."
+trip-started: "<yellow>Reis {0} gestart. Blijf stilstaan tussen de stops."
+trip-cancelled: "<yellow>Reis geannuleerd. Je blijft op je huidige plek."
+trip-timeout: "<yellow>Reis verlopen; er volgt geen teleport meer."
+trip-unsafe: "<yellow>De volgende uitgang is onveilig. Reis gestopt op je huidige plek."
+trip-arrived: "<yellow>Aangekomen bij {0} ({1}/{2}). → {3} s"
+trip-complete: "<yellow>Reis {0} voltooid. ({1})"
+trip-usage: "<yellow>/vportal trip save NAAM A B [C...] | list | show NAAM | start NAAM | confirm | cancel | delete NAAM"
+nearby-title: "<gold>Toegankelijke portalen binnen 256 blokken (dichtstbijzijnde 10):"
+nearby-empty: "<gray>Geen toegankelijke portalen binnen 256 blokken."
+nearby-entry: "<gray>{0}: {1} blokken → {2}"
+route-unavailable: "Portaal {0} heeft geen toegankelijke verbinding."
+route-paused: "<gold>Deze route is gepauzeerd voor onderhoud."
+status-paused: "<gold>Portaal {0} is gepauzeerd."
+status-open: "<green>Portaal {0} is open (het andere uiteinde moet ook open zijn)."
+denied: "<red>Je hebt hier geen toestemming voor."
+player-only: "<red>Voer dit commando in het spel uit."
+list: "<gray>Portalen: <white>{0}"
+created: "<green>Portaal {0} gemaakt. Koppel het met /vportal link NAME TARGET."
+linked: "<green>{0} en {1} zijn nu in beide richtingen gekoppeld."
+deleted: "<green>Portaal {0} verwijderd."
+updated: "<green>Portaal {0} bijgewerkt."
+invalid: "<red>Ongeldige invoer: {0} <gray>Druk op Tab voor geldige waarden."
+failed: "<red>Opslaan mislukt. De vorige staat blijft behouden; zie het serverlogboek."
+warming: "<gold>Portaal opent over {0} seconden. Loop weg om te annuleren."
+unavailable: "<red>De doelwereld is niet geladen."
+unsafe: "<red>De uitgang is niet geladen of niet veilig om op te staan."
+cancelled: "<red>Een andere plugin heeft de teleport geannuleerd."
+usage: "<gray>/vportal menu | create NAME [WIDTH HEIGHT] | link NAME TARGET | unlink NAME | delete NAME | access NAME public/private | warmup NAME TICKS | trust NAME [PLAYER] | untrust NAME PLAYER | rename NAME NEW_NAME | info NAME | list | pause PORTAL | resume PORTAL"
+unlinked: "<green>Portaal {0} is niet meer gekoppeld."
+renamed: "<green>Portaal {0} heet nu {1}."
+info: "<gray>Portaal <white>{0}</white> in {1} op {2}, grootte {3}, toegang {4}, wachttijd {5} ticks, gekoppeld aan <white>{6}</white>, eigenaar {7}"
+menu-disabled: "<red>Het portaalmenu is op deze server uitgeschakeld."
+trust-disabled: "<red>Vertrouwde spelers zijn op deze server uitgeschakeld."
+trusted: "<green>{1} mag portaal {0} nu gebruiken, ook als het privé is."
+untrusted: "<green>{1} mag portaal {0} niet meer gebruiken."
+trusted-list: "<gray>Vertrouwd op {0}: <white>{1}"
+trusted-notify: "<aqua>{0} heeft je toegang gegeven tot portaal {1}."
+untrusted-notify: "<gray>{0} heeft je toegang tot portaal {1} ingetrokken."
+flat-created: "<green>Plat portaal {0} gemaakt ({1}). Koppel het met /vportal link NAME TARGET."
+flat-lit: "<light_purple>Plat portaal {0} is aangestoken. <gray>Steek binnen tien minuten een tweede plat frame aan om ze te koppelen, of gebruik /vportal link {0} TARGET."
+flat-linked: "<light_purple>Plat portaal {0} is aangestoken en gekoppeld aan {1}."
+flat-limit: "<red>Je hebt al {0} platte portalen. Verwijder er een met /vportal delete NAME."
+door-created: "<green>Deurportaal {0} gemaakt. <gray>Markeer binnen tien minuten een tweede deur met /vportal door om ze te koppelen, of gebruik /vportal link {0} TARGET."
+door-linked: "<green>Deurportaal {0} gemaakt en gekoppeld aan {1}. <gray>Open de deur en loop erdoor."
+menu:
+  style: "✦ Stijl"
+  style-lore: "Frame-deeltjes, geluid en aankomsteffect van dit portaal"
+  paused: "gepauzeerd"
+  open: "open"
+  pause: "<gold>Portaal pauzeren"
+  resume: "<green>Portaal hervatten"
+  pause-lore:
+    - "<gray>Stopt reizen en weergaven in beide richtingen."
+    - "<gray>Koppelingen en toegangslijsten blijven. Klik om te wisselen."
+  entry: "Portalen"
+  entry-desc: "Je portalen en elk portaal dat je mag gebruiken"
+  title: "Portalen ({page}/{pages})"
+  detail-title: "Portaal {name}"
+  link-title: "Koppelen met ... ({page}/{pages})"
+  portal: "<aqua>{name}"
+  portal-lore:
+    - "<gray>Status: <white>{status}"
+    - "<gray>Wereld: <white>{world}</white> op <white>{position}"
+    - "<gray>Grootte {size}, {access}, wachttijd {warmup} ticks"
+    - "<gray>Gekoppeld aan: <white>{target}"
+    - "<gray>Eigenaar: <white>{owner}"
+    - "<yellow>Klik voor details"
+  detail-lore:
+    - "<gray>Status: <white>{status}"
+    - "<gray>Wereld: <white>{world}</white> op <white>{position}"
+    - "<gray>Grootte {size}, {access}, wachttijd {warmup} ticks"
+    - "<gray>Gekoppeld aan: <white>{target}"
+    - "<gray>Eigenaar: <white>{owner}"
+  link-target-lore:
+    - "<gray>Status: <white>{status}"
+    - "<gray>Wereld: <white>{world}</white> op <white>{position}"
+    - "<gray>Nu gekoppeld aan: <white>{target}"
+    - "<yellow>Klik om in beide richtingen te koppelen"
+  public: "openbaar"
+  private: "privé"
+  previous: "<yellow>Vorige pagina"
+  next: "<yellow>Volgende pagina"
+  close: "<red>Sluiten"
+  back: "<yellow>Terug"
+  empty: "<gray>Nog geen portalen"
+  empty-lore:
+    - "<gray>Je mag nog geen portaal gebruiken."
+  create: "<green>Maak hier een portaal"
+  create-lore:
+    - "<gray>3x3-portaal waar je staat, in je kijkrichting."
+    - "<yellow>Klik en voer een naam in"
+  door: "Deur koppelen"
+  door-hint: "Kijk eerst naar een deur; de volgende deur die je markeert wordt eraan gekoppeld"
+  door-item: "<yellow>Koppel de deur waar je naar kijkt"
+  door-lore:
+    - "<gray>De volgende deur die je binnen tien minuten markeert"
+    - "<gray>wordt eraan gekoppeld"
+  create-title: "Nieuw portaal"
+  create-question: "Naam van het nieuwe portaal (letters, cijfers, - en _):"
+  create-fallback: "<gray>Maak een portaal met /vportal create NAME [WIDTH HEIGHT]."
+  access-public: "<green>Toegang: openbaar"
+  access-private: "<gray>Toegang: privé"
+  access-lore:
+    - "<gray>Openbare portalen kan iedereen gebruiken"
+    - "<gray>met toestemming; voorwerpen en mobs reizen ook mee."
+    - "<yellow>Klik om te wisselen"
+  link: "<aqua>Koppelen"
+  link-lore:
+    - "<gray>Nu gekoppeld aan: <white>{target}"
+    - "<yellow>Klik om het andere portaal te kiezen"
+  unlink: "<gold>Ontkoppelen"
+  unlink-lore:
+    - "<gray>Verbreekt de verbinding met <white>{target}</white>."
+    - "<gray>Beide portalen blijven bestaan."
+  warmup: "<yellow>Wachttijd: {ticks} ticks ({seconds} s)"
+  warmup-lore:
+    - "<gray>Linksklik +10, rechtsklik -10"
+    - "<gray>Shift: +50 / -50 (0 tot 200 ticks)"
+  delete: "<red>Portaal verwijderen"
+  delete-lore:
+    - "<gray>Verwijdert het portaal en zijn koppelingen."
+    - "<red>Shift-klik om het verwijderen te controleren"
+  delete-hint: "<red>Shift-klik om het verwijderen van {name} te controleren."
+  locate: "<aqua>Toon me waar"
+  locate-lore:
+    - "<gray>Tekent het portaal uit en vertelt je"
+    - "<gray>hoe ver het weg is."
+  locate-near: "<aqua>{name}</aqua> <gray>staat op <white>{position}</white>, {distance} blokken verderop. Zoek de omtrek."
+  locate-far: "<aqua>{name}</aqua> <gray>staat in wereld <white>{world}</white> op <white>{position}</white>."
+trust-menu:
+  entry: "<aqua>Portaaltoegang voor {player}"
+  entry-lore:
+    - "<gray>{player} mag {count} van je {total} portalen gebruiken."
+    - "<yellow>Klik om te kiezen"
+  title: "Portaaltoegang: {player}"
+  trusted: "<green>{name}"
+  trusted-lore:
+    - "<gray>{player} mag dit portaal gebruiken ({access})."
+    - "<yellow>Klik om de toegang in te trekken"
+  not-trusted: "<gray>{name}"
+  not-trusted-lore:
+    - "<gray>{player} mag het niet gebruiken zolang het privé is ({access})."
+    - "<yellow>Klik om toegang te geven"
+
+# /vportal via Vystorm Core: beschrijving, hulp en tabaanvulling per speler. "aliases" onder commands.vportal zijn
+# extra hoofdcommando's (serverbreed, de beheerder kiest welke talen: Core-config commands.localized-aliases); "name"
+# en "aliases" van een subcommando worden in elke taal geaccepteerd, Engels werkt altijd.
+commands:
+  vportal:
+    description: "Open Portalen met /vportal of /vportals. Gebruik /vportal list voor de lijst in de chat."
+    aliases: []
+    values:
+      public: "openbaar"
+      private: "privé"
+    sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "Meer bestemmingen en ingangscommando's van een portaal (console, beheerders)"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
+      list:
+        name: list
+        aliases: []
+        description: "Portalen die je mag gebruiken en hun doelen"
+      trip:
+        name: trip
+        aliases: []
+        description: "Een reisroute langs meerdere portalen opslaan, bekijken en volgen"
+        args:
+          action: "ACTION"
+      nearby:
+        name: nearby
+        aliases: []
+        description: "Vind de dichtstbijzijnde toegankelijke portalen in je wereld"
+      menu:
+        name: menu
+        aliases: []
+        description: "Open het portaalmenu"
+      info:
+        name: info
+        aliases: []
+        description: "Positie, grootte, toegang, wachttijd, doel en eigenaar van een portaal"
+        args:
+          name: PORTAL
+      create:
+        name: create
+        aliases: []
+        description: "Maak een portaal waar je staat, naar je toe gericht (2-8 blokken, standaard 3x3)"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+      link:
+        name: link
+        aliases: []
+        description: "Koppel twee van je portalen in beide richtingen"
+        args:
+          name: PORTAL
+          target: TARGET
+      unlink:
+        name: unlink
+        aliases: []
+        description: "Verwijder de koppeling van een portaal"
+        args:
+          name: PORTAL
+      delete:
+        name: delete
+        aliases: []
+        description: "Verwijder een portaal"
+        args:
+          name: PORTAL
+      access:
+        name: access
+        aliases: []
+        description: "Open een portaal voor iedereen of alleen voor jou en vertrouwde spelers"
+        args:
+          name: PORTAL
+      warmup:
+        name: warmup
+        aliases: []
+        description: "Ticks die een speler in het portaal wacht voordat hij reist"
+        args:
+          name: PORTAL
+          ticks: TICKS
+      trust:
+        name: trust
+        aliases: []
+        description: "Laat een speler een privéportaal gebruiken; zonder speler: toon de lijst"
+        args:
+          name: PORTAL
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Trek de toegang van een speler tot een privéportaal in"
+        args:
+          name: PORTAL
+          player: PLAYER
+      rename:
+        name: rename
+        aliases: []
+        description: "Geef een portaal een nieuwe naam; de koppeling blijft"
+        args:
+          name: PORTAL
+          newname: NEW_NAME
+
+      pause:
+        name: pause
+        aliases: []
+        description: "Pauzeer een portaal voor onderhoud zonder de koppeling te verwijderen"
+        args:
+          name: PORTAL
+
+      resume:
+        name: resume
+        aliases: []
+        description: "Heropen een gepauzeerd portaal"
+        args:
+          name: PORTAL
+
+      home:
+        name: home
+        aliases: []
+        description: "Open een poort naar een van je huizen"
+        args:
+          home: "HOME"
+
+      sethome:
+        name: sethome
+        aliases: []
+        description: "Stel een huis in waar je staat"
+        args:
+          home: "HOME"
+
+      delhome:
+        name: delhome
+        aliases: []
+        description: "Verwijder een huis"
+        args:
+          home: "HOME"
+
+      homes:
+        name: homes
+        aliases: []
+        description: "Open het menu met huizen en warps (of toon je huizen)"
+
+      warp:
+        name: warp
+        aliases: []
+        description: "Open een poort naar een warp"
+        args:
+          warp: "WARP"
+
+      setwarp:
+        name: setwarp
+        aliases: []
+        description: "Stel een warp in waar je staat (beheerders)"
+        args:
+          warp: "WARP"
+
+      delwarp:
+        name: delwarp
+        aliases: []
+        description: "Verwijder een warp (beheerders)"
+        args:
+          warp: "WARP"
+
+      warps:
+        name: warps
+        aliases: []
+        description: "Open het menu met huizen en warps (of toon de warps)"
+
+      energy:
+        name: energy
+        aliases: []
+        description: "Toon je portaalenergie"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Poortupgrades: bekijk ze of koop het volgende niveau voor grootte, bouwtijd of open tijd"
+        args:
+          track: "TRACK"
+      import:
+        name: import
+        aliases: []
+        description: "Kopieer huizen en warps uit HuskHomes (beheerders)"
+        args:
+          source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "Open een poort naar de spawn"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "Stel de spawn in waar je staat (beheerders)"
+        args:
+          point: "first"
+          action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Open een poort naar een willekeurige veilige plek"
+        args:
+          class: "CLASS"
+      door:
+        name: door
+        aliases: []
+        description: "Maak van de deur waar je naar kijkt een portaal; de volgende deur die je markeert wordt eraan gekoppeld"
+        args:
+          name: NAME
+  home:
+    description: "Open een poort naar een van je huizen"
+    aliases: []
+    args:
+      home: "HOME"
+  sethome:
+    description: "Stel een huis in waar je staat"
+    aliases: []
+    args:
+      home: "HOME"
+  delhome:
+    description: "Verwijder een huis"
+    aliases: []
+    args:
+      home: "HOME"
+  homes:
+    description: "Open het menu met huizen en warps (of toon je huizen)"
+    aliases: []
+  warp:
+    description: "Open een poort naar een warp"
+    aliases: []
+    args:
+      warp: "WARP"
+  setwarp:
+    description: "Stel een warp in waar je staat (beheerders)"
+    aliases: []
+    args:
+      warp: "WARP"
+  delwarp:
+    description: "Verwijder een warp (beheerders)"
+    aliases: []
+    args:
+      warp: "WARP"
+  warps:
+    description: "Open het menu met huizen en warps (of toon de warps)"
+    aliases: []
+  spawn:
+    description: "Open een poort naar de spawn"
+    aliases: []
+  setspawn:
+    description: "Stel de spawn in waar je staat (beheerders)"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
+  rtp:
+    description: "Open een poort naar een willekeurige veilige plek"
+    aliases: []
+    args:
+      class: "CLASS"
+style:
+  title: "Stijl: {name}"
+  particle: "Frame-deeltjes: {value}"
+  sound: "Omgevingsgeluid: {value}"
+  arrival: "Aankomsteffect: {value}"
+  cycle-lore: "Linksklik: volgende · Rechtsklik: vorige"
+  preview: "Voorbeeld"
+  preview-lore: "Toont de stijl alleen aan jou"
+  preview-far: "Sta in de wereld van het portaal om het te bekijken."
+  save-failed: "De stijl kon niet worden opgeslagen."
+  choice:
+    none: "Geen"
+    end_rod: "Witte vonken"
+    portal: "Portaalnevel"
+    enchant: "Runen"
+    soul_fire_flame: "Zielvlammen"
+    glow: "Gloed"
+    cherry_leaves: "Kersenbloesems"
+    snowflake: "Sneeuwvlokken"
+    flame: "Vlammen"
+    dragon_breath: "Drakenadem"
+    happy_villager: "Groene sterren"
+    beacon: "Bakengezoem"
+    amethyst: "Amethistgerinkel"
+    conduit: "Conduitpuls"
+    bell: "Klokecho"
+    flash: "Flits"
+    swirl: "Wervel"
+    sparkle: "Schitter"
+
+hours:
+  menu: "Openingstijden"
+  menu-lore: "{hours}"
+  title: "Openingstijden: {name}"
+  always: "Altijd open"
+  no-days: "geen dagen"
+  day-on: "{day}: open"
+  day-off: "{day}: gesloten"
+  day-lore: "Klik om deze dag te wisselen"
+  open: "Opent om {time}"
+  close: "Sluit om {time}"
+  time-lore: "Links +1 u · Rechts −1 u · Shift ±15 min"
+  timed: "Met tijden: {hours}"
+  always-item: "Altijd open"
+  toggle-lore: "Klik om te wisselen tussen altijd open en openingstijden"
+  save-failed: "<red>De openingstijden konden niet worden opgeslagen."
+  closed: "<gold>🕒 {name} is nu gesloten. Opent over {time}."
+  bar-open: "<green>🕒 {name} is open · sluit over {time}"
+  bar-closed: "<gold>🕒 {name} is gesloten · opent over {time}"
+  bar-paused: "{name} is gepauzeerd."
+  bar-always: "<green>🕒 {name} is open"
+  bar-never: "<gray>🕒 {name} heeft geen open dagen"
+  day:
+    "1": "Ma"
+    "2": "Di"
+    "3": "Wo"
+    "4": "Do"
+    "5": "Vr"
+    "6": "Za"
+    "7": "Zo"
+
+panel:
+  page: "Pagina {page} van {pages}"
+  nearby: "In de buurt"
+  nearby-desc: "Toont de dichtstbijzijnde portalen die je in deze wereld mag gebruiken, met afstand"
+  create: "Nieuw portaal"
+  create-desc: "3x3-portaal waar je staat, in je kijkrichting; je typt daarna de naam"
+  tab-edit: "Beheren"
+  tab-hours: "Tijden"
+  hours-open: "Opent"
+  hours-close: "Sluit"
+  setting:
+    title: "Instellingen"
+    public: "Openbare toegang"
+    public-desc: "Iedereen met toestemming mag het gebruiken; voorwerpen en mobs reizen ook mee"
+    paused: "Gepauzeerd"
+    paused-desc: "Stopt reizen en weergaven in beide richtingen; koppelingen en toegangslijsten blijven"
+    warmup: "Wachttijd in ticks"
+    warmup-desc: "Tijd in het portaal vóór het reizen; 20 ticks zijn 1 seconde (0 tot 200)"
+    style: "Stijl"
+    particle: "Frame-deeltjes"
+    particle-desc: "Deeltjes langs het frame van dit portaal"
+    sound: "Omgevingsgeluid"
+    sound-desc: "Geluid dat spelers bij dit portaal horen"
+    arrival: "Aankomsteffect"
+    arrival-desc: "Effect wanneer iemand via dit portaal aankomt"
+    always-desc: "Uit: het portaal opent alleen op de dagen en tussen de tijden hieronder"
+    day-desc: "Het portaal opent op deze dag"
+    day-1: "Maandag"
+    day-2: "Dinsdag"
+    day-3: "Woensdag"
+    day-4: "Donderdag"
+    day-5: "Vrijdag"
+    day-6: "Zaterdag"
+    day-7: "Zondag"
+  details: "Details"
+  world: "Wereld"
+  position: "Positie"
+  size: "Grootte"
+  owner: "Eigenaar"
+  access: "Toegang"
+  delete-confirm: "{name} verwijderen en de koppelingen opheffen?"
+  link-confirm: "{name} koppelen aan {target}? Bestaande koppelingen worden vervangen."
+  unlink-confirm: "De koppeling van {name} verwijderen? Beide portalen blijven bestaan."
+  minutes: "Minuten na middernacht (0–1439)."
+  trust-help: "Sta {player} toe dit portaal te gebruiken terwijl het privé is. Openbare toegang blijft ongewijzigd."
+  trust-title: "Portaaltoegang"
+  change-failed: "De wijziging kon niet worden toegepast. Zie het chatbericht."
+gate:
+  unsafe-save: "Ga op een veilige vloer staan met vrije ruimte boven je en probeer het opnieuw."
+  entity-used: "{0} gebruikte deze poort. De {1} energie wordt niet terugbetaald."
+  one-way: "Eenrichtingspoort. Er is geen terugpoort bij de bestemming."
+  no-recharge: "Deze poort heeft {0} energie nodig. Je hebt {1}. Opladen is uitgeschakeld."
+  opened-private: "Warp {0} is {1} s voor je open."
+  disabled: "<red>Reispoorten zijn uitgeschakeld."
+  import-started: "<gray>Huizen en warps uit HuskHomes lezen …"
+  import-failed: "<red>HuskHomes-import mislukt: {0}"
+  import-done: "<green>HuskHomes-import: {0} huizen en {1} warps toegevoegd. <gray>Al aanwezig: {2}, wereld niet geladen: {3}."
+  no-homes: "<gray>Je hebt nog geen huizen. Stel er een in met /sethome [NAME]."
+  unknown-home: "<red>Geen huis met de naam {0}. <gray>Zie /homes."
+  invalid-name: "<red>Gebruik 1–32 kleine letters, cijfers, underscores of koppeltekens."
+  home-limit: "<red>Je kunt maximaal {0} huizen hebben. Verwijder er een met /delhome NAME."
+  home-set: "<green>Huis {0} hier ingesteld."
+  home-deleted: "<yellow>Huis {0} verwijderd."
+  homes: "<gray>Je huizen ({1}/{2}): <white>{0}"
+  unknown-warp: "<red>Geen warp met de naam {0}. <gray>Zie /warps."
+  warp-set: "<green>Warp {0} hier ingesteld."
+  warp-deleted: "<yellow>Warp {0} verwijderd."
+  no-warps: "<gray>Er zijn nog geen warps."
+  warps: "<gray>Warps: <white>{0}"
+  energy-off: "<gray>Portaalenergie is op deze server uitgeschakeld."
+  energy: "<light_purple>Portaalenergie: <white>{0}/{1}</white> <gray>(vol over {2})"
+  energy-title: "Portaalenergie"
+  energy-used: "<light_purple>Portaalenergie -{0}: <white>{1}/{2}"
+  no-energy: "<red>Niet genoeg portaalenergie: deze poort heeft {0} nodig, je hebt {1}. <gray>Klaar over {2}."
+  refunded: "<gray>De poort is niet gebruikt: {0} portaalenergie teruggegeven."
+  vehicle: "<red>Stap eerst uit je voertuig."
+  cooldown: "<red>Wacht {0} s voordat je een nieuwe poort opent."
+  no-room: "<red>Geen ruimte voor een poort: ga voor een muur of een vrije ruimte van 1 blok breed en 2 hoog staan, of kijk naar een vrije vloer."
+  opened-home: "<light_purple>Thuispoort ({0}) is {1} s open. Loop erin!"
+  opened-warp: "<light_purple>Poort naar warp {0} is {1} s open. Loop erin – anderen kunnen volgen."
+  closing: "<light_purple>Poort sluit over {0} s"
+  forming: "<light_purple>De poort ({0}) wordt gevormd: {1} s."
+  forming-bar: "<light_purple>Poort gevormd over {0} s"
+  opened-spawn: "<light_purple>Poort naar de spawn is {1} s open. Loop erin!"
+  opened-random: "<light_purple>Poort naar een willekeurige plek ({0}) is {1} s open. Stap erop!"
+  spawn-set: "<green>De spawn van de server is nu hier ({0})."
+  spawn-set-world: "<green>De spawn van wereld {0} is nu hier."
+  first-spawn-set: "<green>Nieuwe spelers beginnen nu hier ({0}). <gray>Gebruikt zolang spawn.on-first-join aan staat."
+  first-spawn-set-world: "<green>Nieuwe spelers in wereld {0} beginnen nu hier. <gray>Gebruikt zolang spawn.on-first-join aan staat."
+  first-spawn-cleared: "<yellow>Spawn voor eerste bezoek verwijderd: nieuwe spelers gaan naar de spawn."
+  first-spawn-none: "<gray>Er is geen spawn voor het eerste bezoek ingesteld."
+  moved: "<yellow>Je opgeslagen plek was geblokkeerd; je bent {0} blok(ken) hoger aangekomen."
+  setspawn-usage: "<gray>Gebruik: /setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home brengt je nu naar huis {0}."
+effects-particles-on: "<green>Portaaldeeltjes worden weer aan je getoond."
+effects-particles-off: "<yellow>Portaaldeeltjes zijn voor jou verborgen."
+effects-sound-on: "<green>Je hoort weer portaalgeluiden."
+effects-sound-off: "<yellow>Portaalgeluiden zijn voor jou gedempt."
+feature-off: "<red>Deze functie is op deze server uitgeschakeld."
+feature-needs: "<red>Hiervoor is “{0}” ({1}) nodig, dat op deze server is uitgeschakeld."
+feature-names:
+  random-teleport: "Willekeurige teleport"
+  random-teleport-short-commands: "Kort commando /rtp"
+  random-teleport-take-others-along: "Anderen volgen door willekeurige poorten"
+  random-teleport-return: "Poort terug van willekeurige plekken"
+  random-teleport-preview-marker: "Landingsmarkering in het model"
+  more-destinations: "Meer bestemmingen"
+  entry-commands: "Ingangscommando's"
+  entity-travel-riders: "Berijders reizen mee"
+  native-instant-travel: "Native Nether-vertraging overslaan"
+  entity-travel-tnt-and-falling-blocks: "TNT en vallende blokken door openbare portalen toestaan"
+  entity-travel-private-hunters: "Achtervolgende mobs door privéroutes toestaan"
+  travel-gates-bring-from-home: "Lokale entiteiten van huis terugbrengen"
+  opening-hours-continuous-countdown: "Openingstijden continu tonen"
+  manual-portals: "Eigen portalen"
+  trips: "Reizen met meerdere stops"
+  designer: "Portaalontwerper"
+  maintenance: "Onderhoudsmodus"
+  travel-gates-homes: "Thuispoorten"
+  travel-gates-warps: "Warppoorten"
+  import: "HuskHomes-import"
+  use-world-links: "Wereldkoppelingen"
+  tutorial: "Tutorial"
+  end-portals: "Endportaalweergaven"
+  nether-portals: "Netherportaalweergaven"
+  entity-travel: "Reizen van entiteiten"
+  menu: "Portaalmenu"
+  trust: "Vertrouwde spelers"
+  opening-hours: "Openingstijden"
+  travel-gates: "Reispoorten"
+  travel-gates-energy: "Portaalenergie"
+  instant-travel: "Directe reis"
+  end-portals-gateways: "End-gatewayweergaven"
+  end-portals-return-view: "Terugkijken vanuit de End"
+  entity-travel-objects: "Voorwerpen en objecten reizen"
+  entity-travel-projectiles: "Projectielen reizen"
+  entity-travel-mobs: "Mobs reizen"
+  entity-travel-vehicles: "Voertuigen reizen"
+  trust-player-menu: "Portaaltoegang in het spelersmenu"
+  travel-gates-short-commands: "Korte commando's /home en /warp"
+  travel-gates-warps-take-others-along: "Anderen meenemen bij warps"
+  nether-portals-prepare-counterpart: "Nether-tegenhanger voorbereiden"
+  nether-portals-match-size: "Netherportaalgrootte aanpassen"
+  end-portals-prepare-arrival-platform: "End-aankomstplatform voorbereiden"
+  end-portals-generate-destination-chunks: "End-bestemmingschunks genereren"
+  travel-gates-warps-permission-per-warp: "Permissie per warp"
+  rankings: "Ranglijsten"
+  spawn: "Spawn"
+  flat-portals: "Platte portalen"
+  doors: "Deurportalen"
+  spawn-short-commands: "Korte commando's /spawn en /setspawn"
+  spawn-use-gate: "Spawn via een poort"
+  spawn-energy: "Spawnpoort kost energie"
+  spawn-take-others-along: "Spawnpoort neemt anderen mee"
+  spawn-on-first-join: "Spawn bij eerste bezoek"
+  spawn-on-join: "Spawn bij elke login"
+  spawn-on-respawn: "Spawn bij respawn"
+  doors-view: "Doorkijken door gekoppelde deuren"
+  travel-gates-upgrades: "Poortupgrades"
+  travel-gates-return: "Terugwandelen door poorten"
+  travel-gates-floor-gates: "Poorten in de vloer"
+  travel-gates-entities: "Mobs en voorwerpen passeren poorten"
+features:
+  random-teleport: "/rtp: een vloerpoort naar een willekeurige veilige plek, met een model ervan"
+  random-teleport-short-commands: "Kort commando /rtp; vereist een herstart"
+  random-teleport-take-others-along: "Anderen met /rtp mogen door dezelfde poort volgen"
+  random-teleport-return: "Bij de bestemming staat een terugpoort zolang de poort open is"
+  random-teleport-preview-marker: "Een rode paal markeert de landingsplek in het model"
+  more-destinations: "Een portaal kan naast zijn koppeling meer bestemmingen hebben, willekeurig of om de beurt gekozen"
+  entry-commands: "Commando's die worden uitgevoerd wanneer iemand door een portaal komt (door beheerders ingesteld)"
+  entity-travel-riders: "Een boot, kar, paard of varken waarop een speler zit gaat met iedereen erop door het portaal"
+  native-instant-travel: "Native Nether-vertraging overslaan"
+  entity-travel-tnt-and-falling-blocks: "TNT en vallende blokken door openbare portalen toestaan"
+  entity-travel-private-hunters: "Achtervolgende mobs door privéroutes toestaan"
+  travel-gates-bring-from-home: "Lokale entiteiten van huis terugbrengen"
+  opening-hours-continuous-countdown: "Openingstijden continu tonen"
+  manual-portals: "Eigen portalen: weergaven, reizen en de /vportal-portaalcommando's"
+  trips: "Reizen met meerdere stops langs verschillende portalen"
+  designer: "Portaalontwerper: deeltjes, geluid en aankomsteffect"
+  maintenance: "Onderhoudsmodus per portaal (pauzeren en hervatten)"
+  travel-gates-homes: "Thuispoorten: /home, /sethome, /delhome, /homes"
+  travel-gates-warps: "Warppoorten: /warp, /warps, /setwarp, /delwarp"
+  import: "Huizen en warps importeren uit HuskHomes"
+  use-world-links: "De wereldkoppelingen van multiworld-plugins voor native portalen gebruiken"
+  tutorial: "Tutorial in het Core-hoofdmenu; vereist een herstart"
+  end-portals: "End-portalen tonen het aankomstgebied"
+  nether-portals: "Nether-portalen tonen de andere kant"
+  entity-travel: "Voorwerpen, mobs en voertuigen passeren openbare portalen"
+  menu: "Portaalmenu (/vportal menu en het Core-hoofdmenu)"
+  trust: "Vertrouwde spelers voor privéportalen"
+  opening-hours: "Openingstijden per portaal"
+  travel-gates: "Reispoorten voor huizen en warps"
+  travel-gates-energy: "Portaalenergie die poorten kosten"
+  instant-travel: "Directe reis zonder de Nether-wachttijd"
+  end-portals-gateways: "End-gateways tonen een venster op hun uitgang"
+  end-portals-return-view: "Terugkijken vanuit de End"
+  entity-travel-objects: "Voorwerpen, XP, TNT en vallende blokken reizen"
+  entity-travel-projectiles: "Pijlen, sneeuwballen en endparels reizen"
+  entity-travel-mobs: "Mobs reizen door portalen"
+  entity-travel-vehicles: "Lege mijnkarren en boten reizen"
+  trust-player-menu: "Portaaltoegang in het Core-spelersmenu"
+  travel-gates-short-commands: "Korte commando's /home en /warp; vereist een herstart"
+  travel-gates-warps-take-others-along: "Warppoorten nemen andere spelers mee"
+  nether-portals-prepare-counterpart: "De tegenhanger van een Netherportaal voorbereiden"
+  nether-portals-match-size: "Een Nether-tegenhanger voorbereiden met dezelfde openingsgrootte en oriëntatie"
+  end-portals-prepare-arrival-platform: "Het aankomstplatform in de End voorbereiden"
+  end-portals-generate-destination-chunks: "De bestemmingschunks van End-portalen genereren"
+  travel-gates-warps-permission-per-warp: "Elke warp heeft zijn eigen permissie nodig"
+  rankings: "Ranglijsten van portaalreizen en gebouwde portalen, voor Vystorm Boards (Core 0.67.0 of nieuwer)"
+  spawn: "/spawn en /setspawn: een poort naar de serverspawn"
+  flat-portals: "Portalen in een vloer of plafond, ook aangestoken vanuit een plat obsidiaanframe"
+  doors: "Twee echte deuren gekoppeld als portaalpaar"
+  spawn-short-commands: "Korte commando's /spawn en /setspawn; vereist een herstart"
+  spawn-use-gate: "/spawn opent een poort; uit: direct reizen"
+  spawn-energy: "De spawnpoort kost portaalenergie zoals een warp"
+  spawn-take-others-along: "De spawnpoort neemt andere spelers mee"
+  spawn-on-first-join: "Nieuwe spelers beginnen bij de spawn"
+  spawn-on-join: "Elke speler wordt bij het inloggen naar de spawn gestuurd"
+  spawn-on-respawn: "Spelers zonder bed of anker respawnen bij de spawn"
+  doors-view: "Een open gekoppelde deur toont de andere kant"
+  travel-gates-upgrades: "Spelers verbeteren hun poorten met ervaringsniveaus: grootte, vormtijd, open tijd"
+  travel-gates-return: "Een poort heeft bij de bestemming een tweede poort om terug doorheen te lopen"
+  travel-gates-floor-gates: "Naar beneden kijken opent de poort in de vloer voor je"
+  travel-gates-entities: "Mobs, dieren en voorwerpen passeren open poorten; jagende mobs volgen"
+upgrade:
+  track-size: "Poortgrootte"
+  track-build-time: "Vormtijd"
+  track-open-time: "Open tijd"
+  bought: "<green>{0} verbeterd: nu {1}. <gray>({2} niveaus)"
+  maxed: "<gray>{0} is op het hoogste niveau."
+  too-few: "<red>{0}: het volgende niveau kost {1} ervaringsniveaus, je hebt er {2}."
+  unknown: "<red>Geen upgrade met de naam {0}. <gray>Gebruik size, build-time of open-time."
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>({3} niveaus, /vportal upgrades)"
+  line-max: "<gray>{0}: <white>{1}</white> (hoogste niveau)"
+placeholder:
+  energy: "Portaalenergie van de speler; leeg als energie uit staat"
+  energy_max: "Hoogste portaalenergie"
+  energy_percent: "Portaalenergie in procenten"
+  energy_full_in: "Tijd tot de energie vol is; leeg als vol"
+  energy_enabled: "true of false: portaalenergie is aan"
+  homes_count: "Huizen van de speler; leeg als thuispoorten uit staan"
+  homes_max: "Huizen die de speler mag hebben"
+  warps_count: "Warps op de server; leeg als warppoorten uit staan"
+  portals_owned: "Eigen portalen van de speler; leeg als handmatige portalen uit staan"
+  portals_total: "Alle handmatige portalen"
+  portal_open: "true of false: het genoemde portaal is nu open"
+rankings:
+  travels:
+    label: "Portaalreizen"
+    description: "Reizen via portalen en reispoorten"
+  built:
+    label: "Gebouwde portalen"
+    description: "Portalen die de speler bezit"
+travel:
+  tab-random: "Willekeurig"
+  random-button: "{name}: {min}–{max} blokken"
+  random-hint: "Opent een vloerpoort naar een willekeurige veilige plek"
+  entry: "Huizen & warps"
+  entry-desc: "Je huizen en de warps: open een poort, stel in of verwijder"
+  title: "Huizen en warps"
+  homes: "Huizen ({count}/{max})"
+  warps: "Warps ({count})"
+  set-home: "Huis hier instellen"
+  set-home-hint: "Typ een naam; het huis is de plek waar je nu staat"
+  set-warp: "Warp hier instellen"
+  set-warp-hint: "Typ een naam; de warp is de plek waar je nu staat"
+  name-hint: "naam"
+  no-homes: "Nog geen huizen"
+  no-warps: "Nog geen warps"
+  home-hint: "Open een poort naar dit huis"
+  warp-hint: "Open een poort naar deze warp"
+  delete: "{name} verwijderen"
+  delete-home-title: "Huis verwijderen?"
+  delete-home-text: "Huis {name} wordt verwijderd."
+  delete-warp-title: "Warp verwijderen?"
+  delete-warp-text: "Warp {name} wordt voor iedereen verwijderd."
+  portals: "Portalen"
+  close: "Sluiten"
+  prompt-home-title: "Nieuw huis"
+  prompt-home: "Naam van het huis (letters, cijfers, - en _):"
+  prompt-warp-title: "Nieuwe warp"
+  prompt-warp: "Naam van de warp (letters, cijfers, - en _):"
+  prompt-failed: "<gray>Typ de naam met {command}."
+  chest-title: "Huizen en warps ({page}/{pages})"
+  home-item: "<green>Huis {name}"
+  warp-item: "<aqua>Warp {name}"
+  travel-lore:
+    - "<yellow>Linksklik: open een poort"
+  travel-delete-lore:
+    - "<yellow>Linksklik: open een poort"
+    - "<gray>Twee keer rechtsklikken: verwijderen"
+  delete-only-lore:
+    - "<gray>Je mag deze warp niet gebruiken"
+    - "<gray>Twee keer rechtsklikken: verwijderen"
+  armed-lore:
+    - "<red>Klik nogmaals rechts om {name} te verwijderen"
+    - "<gray>Elke andere klik behoudt het"
+  empty: "<gray>Nog geen huizen of warps"
+  set-home-item: "<green>Huis hier instellen"
+  set-home-lore:
+    - "<gray>Je huizen: {count}/{max}"
+    - "<yellow>Klik en voer een naam in"
+  set-warp-item: "<aqua>Warp hier instellen"
+  set-warp-lore:
+    - "<gray>Voor iedereen die warps mag gebruiken"
+    - "<yellow>Klik en voer een naam in"
+  portals-item: "<yellow>Portalen"
+  spawn-section: "Spawn"
+  spawn: "Spawn"
+  spawn-hint: "Open een poort naar de spawn"
+  set-spawn: "Spawn instellen"
+  set-spawn-title: "Spawn instellen?"
+  set-spawn-text: "De spawn komt te liggen waar je nu staat."
+  spawn-item: "<gold>Spawn"
+  spawn-lore:
+    - "<yellow>Klik: open een poort naar de spawn"
+  set-spawn-item: "<gold>Spawn hier instellen"
+  set-spawn-lore:
+    - "<gray>Voor iedereen op deze server"
+    - "<yellow>Klik: de spawn is waar je staat"
+  set-first: "Eerste spawn"
+  set-first-hint: "Nieuwe spelers beginnen precies waar je staat"
+  upgrades: "Poortupgrades (je niveaus: {levels})"
+  upgrade-size: "Poortgrootte: {now} → {next} ({cost} niveaus)"
+  upgrade-size-max: "Poortgrootte: {now} (hoogste niveau)"
+  upgrade-size-hint: "Een grotere poort: ruimte voor dieren en voor meerderen tegelijk"
+  upgrade-size-lore:
+    - "<gray>Een grotere poort: ruimte voor dieren en voor meerderen tegelijk"
+    - "<yellow>Klik: koop het volgende niveau"
+  upgrade-build-time: "Vormtijd: {now} s → {next} s ({cost} niveaus)"
+  upgrade-build-time-max: "Vormtijd: {now} s (hoogste niveau)"
+  upgrade-build-time-hint: "De poort vormt sneller"
+  upgrade-build-time-lore:
+    - "<gray>De poort vormt sneller"
+    - "<yellow>Klik: koop het volgende niveau"
+  upgrade-open-time: "Open tijd: {now} s → {next} s ({cost} niveaus)"
+  upgrade-open-time-max: "Open tijd: {now} s (hoogste niveau)"
+  upgrade-open-time-hint: "De poort blijft langer open"
+  upgrade-open-time-lore:
+    - "<gray>De poort blijft langer open"
+    - "<yellow>Klik: koop het volgende niveau"
+  upgrade-title: "Deze upgrade kopen?"
+  upgrade-text: "Kost {cost} ervaringsniveaus."
+  upgrades-item: "<green>Poortupgrades"
+  upgrades-lore:
+    - "<gray>Je niveaus: {levels}"
+    - "<yellow>Klik: grootte, vormtijd, open tijd"
+  upgrades-title: "Poortupgrades"
+  tab-homes: "Huizen {count}/{max}"
+  tab-warps: "Warps {count}"
+  tab-upgrades: "Upgrades"
+  your-levels: "Je niveaus: {levels}"
+  go-spawn: "Naar spawn"
+  new-home: "Nieuw huis"
+  new-warp: "Nieuwe warp"
+  upgrades-levels: "<green>Je ervaringsniveaus: {levels}"
+  upgrades-back: "<yellow>Terug"
+  set-first-title: "De spawn voor eerste bezoek instellen?"
+  set-first-text: "Nieuwe spelers beginnen waar je nu staat."
+  clear-first: "Eerste wissen"
+  clear-first-title: "De spawn voor eerste bezoek wissen?"
+  clear-first-text: "Nieuwe spelers beginnen weer bij de spawn."
+  first-item: "<green>Spawn voor eerste bezoek"
+  first-lore:
+    - "<gray>Waar nieuwe spelers beginnen"
+    - "<yellow>Linksklik: hier instellen"
+  first-lore-set:
+    - "<gray>Ingesteld: nieuwe spelers beginnen daar"
+    - "<yellow>Linksklik: hier instellen"
+    - "<gray>Rechtsklik: wissen"
+  menu-item: "<green>Huizen en warps"
+  menu-item-lore:
+    - "<gray>Open een poort naar een huis of warp"
+
+qol:
+  delete-trip: "Reis verwijderen"
+  hub: "Terug naar /vmenu"
+  trips: "Reizen"
+  rename: "Portaal hernoemen"
+  trusted: "Vertrouwde spelers"
+  add: "Speler toevoegen"
+  revoke: "Toegang van {name} intrekken"
+  new-trip: "Nieuwe reis"
+  cancel: "Reis annuleren"
+  start: "Reis starten"
+  save: "Route opslaan"
+  stops: "Kies de stops op volgorde"
+  width: "Breedte · {value}"
+  height: "Hoogte · {value}"
+  changed: "De bestemming is veranderd. Controleer hem opnieuw."
+  homes: "Huizen"
+  warps: "Warps"
+  filter: "Filteren op naam"
+extras:
+  cli-done: "<green>Opgeslagen voor portaal {name}."
+  cli-usage: "<yellow>/vportal extras NAAM [dest add|remove PORTAL | mode random|rotate | cmd add console|player COMMAND | cmd remove NUMBER | cmd clear]"
+  destinations: "Meer bestemmingen"
+  commands: "Ingangscommando's"
+  mode: "Keuze: {mode}"
+  mode-random: "willekeurig"
+  mode-rotate: "om de beurt"
+  view-hint: "<gray>Leidt naar een van {1} plaatsen, {0} gekozen. De weergave toont {2}."
+  needs-link: "Koppel eerst het portaal: meer bestemmingen komen bij zijn koppeling"
+  add-destination: "Bestemming toevoegen"
+  link: "Koppeling: {name} (altijd een van de bestemmingen)"
+  remove-destination: "{name} verwijderen"
+  destinations-title: "Bestemmingen van {name}"
+  add-console: "Consolecommando toevoegen"
+  add-player: "Spelercommando toevoegen"
+  add-console-question: "Commando voor de console, zonder schuine streep. Velden tussen accolades: player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "Commando dat de speler zelf uitvoert, met zijn eigen permissies, zonder schuine streep"
+  command-empty: "<red>Leeg commando: niets toegevoegd."
+  remove-command: "Verwijderen: {command}"
+  commands-title: "Commando's van {name}"
+  commands-permission: "<red>Alleen spelers met vystormportals.commands kunnen ingangscommando's instellen."
+rtp:
+  failed: "<red>Het zoeken naar een plek is misgegaan; zie het serverlogboek."
+  searching: "<gray>Zoeken naar een veilige plek ({0})…"
+  unknown-class: "<red>Onbekende afstand {0}. Kies: {1}"
+  cooldown: "<yellow>Wacht {0} s voor de volgende willekeurige reis ({1})."
+  none-found: "<red>Geen veilige plek gevonden ({0}). Probeer het opnieuw."
+  busy: "<gray>Nog bezig met zoeken naar een plek…"
+
+duration:
+  minutes: "{minutes}m {seconds}s"
+  seconds: "{seconds}s"

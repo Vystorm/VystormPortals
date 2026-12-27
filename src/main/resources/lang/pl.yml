@@ -1,0 +1,947 @@
+area-flag:
+  portals-use: "Podróże przez portale"
+  portals-use-desc: "Odmowa tej flagi uniemożliwia graczom podróżowanie przez ręczne portale na tym obszarze."
+  portals-create: "Tworzenie i łączenie portali"
+  portals-create-desc: "Odmowa tej flagi uniemożliwia graczom tworzenie i łączenie portali na tym obszarze."
+  entity-travel: "Podróże istot i przedmiotów"
+  entity-travel-desc: "Odmowa tej flagi uniemożliwia przedmiotom, mobom, pociskom i pojazdom podróżowanie przez portale na tym obszarze."
+  travel-gates: "Bramy podróży"
+  travel-gates-desc: "Odmowa tej flagi uniemożliwia graczom teleportację przez bramy podróży na tym obszarze."
+  teleport-commands: "Komendy teleportacji"
+  teleport-commands-desc: "Odmowa tej flagi uniemożliwia graczom użycie /home, /warp lub /spawn na tym obszarze."
+
+errors:
+  unknown-portal: "Nieznany portal: {0} <gray>Zobacz /vportal list."
+  not-owner: "Ten portal do ciebie nie należy."
+  name-exists: "Ta nazwa już istnieje."
+  dimensions: "Szerokość i wysokość muszą mieścić się między 2 a 8."
+  aperture: "Otwór portalu musi być wolny i załadowany."
+  not-linked: "Portal {0} nie jest połączony."
+  self-link: "Portal nie może łączyć się sam ze sobą."
+  invalid-name: "Użyj 1–40 małych liter, cyfr, podkreślników lub myślników w nazwie portalu."
+  same-name: "Portal {0} już ma taką nazwę."
+  owner-access: "Właściciel zawsze może używać {0}."
+  already-trusted: "Ten gracz jest już zaufany w {0}."
+  trust-limit: "Na portal przypada maksymalnie {0} zaufanych graczy."
+  not-trusted: "Ten gracz nie jest zaufany w {0}."
+  unknown-player: "Nieznany gracz: {0} <gray>Sprawdź pisownię – gracz musi wcześniej wejść na ten serwer."
+  whole-number: "Wpisz liczbę całkowitą zamiast {0}."
+  warmup: "Opóźnienie musi mieścić się między 0 a 200 ticków."
+  portal-limit: "Dozwolone jest maksymalnie 256 portali."
+  door-none: "Spójrz na drzwi (maksymalnie 5 bloków)."
+  door-taken: "Te drzwi są już portalem {0}."
+  flat-taken: "Ten otwór jest już portalem {0}."
+  protected: "Nie możesz tu budować."
+area-blocked: "Reguła obszaru {0} uniemożliwia stąd wyjście."
+warmup-moved: "Opóźnienie anulowane. Wejdź w portal jeszcze raz i stój nieruchomo."
+view-busy: "Podgląd portalu zajęty. Czekanie na swoją kolej."
+view-hint: "Ten blok to podgląd portalu. Wyjdź poza podgląd, aby dotrzeć do prawdziwego bloku."
+trip-stop-hours: "Przystanek {0} jest zamknięty. Sprawdź jego godziny otwarcia."
+trip-stop-world: "Załaduj świat przystanku {0} przed podróżą."
+trip-stop-frame: "Sprawdź drzwi lub ramę przy przystanku {0}."
+trip-stop-unavailable: "Sprawdź przystanek {0} i swój dostęp do niego."
+trip-paused: "Wstrzymano przy {0}. Wróć tutaj i użyj /vportal trip resume."
+trip-repeat: "Przystanek {0} występuje dwa razy."
+trip-limit: "Osiągnięto limit podróży ({0})."
+trip-name: "Użyj 1–24 liter a–z, cyfr, podkreślników lub myślników w nazwie podróży."
+trip-list: "<yellow>Twoje trasy: {0}"
+trip-saved: "<yellow>Zapisano trasę {0}."
+trip-deleted: "<yellow>Usunięto trasę {0}."
+trip-missing: "<yellow>Brak osobistej trasy o tej nazwie."
+trip-unavailable: "<yellow>Portal się zmienił, jest wstrzymany lub nie jest już dostępny. Podróż przerwana."
+trip-preview: "<yellow>{0} → {1}"
+trip-stop: "<yellow>{0}. {1} — {2} ({3}, {4}, {5}); opóźnienie {6}s"
+trip-confirm: "<yellow>Przy pierwszym portalu użyj /vportal trip confirm w ciągu 30s. Odejdź lub użyj /vportal trip cancel, aby anulować."
+trip-expired: "<yellow>Podgląd wygasł. Obejrzyj trasę ponownie przez /vportal trip start NAME."
+trip-busy: "<yellow>Podróż już trwa albo osiągnięto limit podróży serwera."
+trip-origin: "<yellow>Stań w odległości do czterech bloków od {0}, bez pasażerów i pojazdu."
+trip-started: "<yellow>Podróż {0} rozpoczęta. Stój nieruchomo między przystankami."
+trip-cancelled: "<yellow>Podróż anulowana. Zostajesz w obecnym miejscu."
+trip-timeout: "<yellow>Czas podróży minął; nie nastąpi kolejna teleportacja."
+trip-unsafe: "<yellow>Następne wyjście jest niebezpieczne. Podróż przerwana w obecnym miejscu."
+trip-arrived: "<yellow>Dotarłeś do {0} ({1}/{2}). → {3} s"
+trip-complete: "<yellow>Podróż {0} zakończona. ({1})"
+trip-usage: "<yellow>/vportal trip save NAZWA A B [C...] | list | show NAZWA | start NAZWA | confirm | cancel | delete NAZWA"
+nearby-title: "<gold>Dostępne portale w promieniu 256 bloków (najbliższe 10):"
+nearby-empty: "<gray>Brak dostępnych portali w promieniu 256 bloków."
+nearby-entry: "<gray>{0}: {1} bloków → {2}"
+route-unavailable: "Portal {0} nie ma dostępnego połączenia."
+route-paused: "<gold>Ta trasa jest wstrzymana z powodu konserwacji."
+status-paused: "<gold>Portal {0} jest wstrzymany."
+status-open: "<green>Portal {0} jest otwarty (drugi koniec też musi być otwarty)."
+denied: "<red>Nie masz do tego uprawnień."
+player-only: "<red>Użyj tej komendy w grze."
+list: "<gray>Portale: <white>{0}"
+created: "<green>Utworzono portal {0}. Połącz go przez /vportal link NAME TARGET."
+linked: "<green>{0} i {1} są teraz połączone w obie strony."
+deleted: "<green>Usunięto portal {0}."
+updated: "<green>Zaktualizowano portal {0}."
+invalid: "<red>Nieprawidłowe dane: {0} <gray>Naciśnij Tab, aby zobaczyć poprawne wartości."
+failed: "<red>Zapis nie powiódł się. Zachowano poprzedni stan; sprawdź log serwera."
+warming: "<gold>Portal otworzy się za {0} s. Odejdź, aby anulować."
+unavailable: "<red>Świat docelowy nie jest załadowany."
+unsafe: "<red>Wyjście nie jest załadowane lub nie da się na nim bezpiecznie stanąć."
+cancelled: "<red>Inna wtyczka anulowała teleportację."
+usage: "<gray>/vportal menu | create NAME [WIDTH HEIGHT] | link NAME TARGET | unlink NAME | delete NAME | access NAME public/private | warmup NAME TICKS | trust NAME [PLAYER] | untrust NAME PLAYER | rename NAME NEW_NAME | info NAME | list | pause PORTAL | resume PORTAL"
+unlinked: "<green>Portal {0} nie jest już połączony."
+renamed: "<green>Portal {0} nazywa się teraz {1}."
+info: "<gray>Portal <white>{0}</white> w {1} na {2}, rozmiar {3}, dostęp {4}, opóźnienie {5} ticków, połączony z <white>{6}</white>, właściciel {7}"
+menu-disabled: "<red>Menu portali jest wyłączone na tym serwerze."
+trust-disabled: "<red>Zaufani gracze są wyłączeni na tym serwerze."
+trusted: "<green>{1} może teraz używać portalu {0}, nawet gdy jest prywatny."
+untrusted: "<green>{1} nie może już używać portalu {0}."
+trusted-list: "<gray>Zaufani w {0}: <white>{1}"
+trusted-notify: "<aqua>{0} dał ci dostęp do portalu {1}."
+untrusted-notify: "<gray>{0} cofnął ci dostęp do portalu {1}."
+flat-created: "<green>Utworzono płaski portal {0} ({1}). Połącz go przez /vportal link NAME TARGET."
+flat-lit: "<light_purple>Płaski portal {0} jest zapalony. <gray>Zapal drugą płaską ramę w ciągu dziesięciu minut, aby je połączyć, albo użyj /vportal link {0} TARGET."
+flat-linked: "<light_purple>Płaski portal {0} jest zapalony i połączony z {1}."
+flat-limit: "<red>Masz już {0} płaskich portali. Usuń jeden przez /vportal delete NAME."
+door-created: "<green>Utworzono portal drzwiowy {0}. <gray>Zaznacz drugie drzwi przez /vportal door w ciągu dziesięciu minut, aby je połączyć, albo użyj /vportal link {0} TARGET."
+door-linked: "<green>Utworzono portal drzwiowy {0} i połączono go z {1}. <gray>Otwórz drzwi i przejdź."
+menu:
+  style: "✦ Styl"
+  style-lore: "Cząsteczki ramy, dźwięk i efekt przybycia tego portalu"
+  paused: "wstrzymany"
+  open: "otwarty"
+  pause: "<gold>Wstrzymaj portal"
+  resume: "<green>Wznów portal"
+  pause-lore:
+    - "<gray>Wstrzymuje podróże i podglądy w obie strony."
+    - "<gray>Połączenia i listy dostępu zostają. Kliknij, aby przełączyć."
+  entry: "Portale"
+  entry-desc: "Twoje portale i każdy portal, którego możesz używać"
+  title: "Portale ({page}/{pages})"
+  detail-title: "Portal {name}"
+  link-title: "Połącz z ... ({page}/{pages})"
+  portal: "<aqua>{name}"
+  portal-lore:
+    - "<gray>Stan: <white>{status}"
+    - "<gray>Świat: <white>{world}</white> na <white>{position}"
+    - "<gray>Rozmiar {size}, {access}, opóźnienie {warmup} ticków"
+    - "<gray>Połączony z: <white>{target}"
+    - "<gray>Właściciel: <white>{owner}"
+    - "<yellow>Kliknij, aby zobaczyć szczegóły"
+  detail-lore:
+    - "<gray>Stan: <white>{status}"
+    - "<gray>Świat: <white>{world}</white> na <white>{position}"
+    - "<gray>Rozmiar {size}, {access}, opóźnienie {warmup} ticków"
+    - "<gray>Połączony z: <white>{target}"
+    - "<gray>Właściciel: <white>{owner}"
+  link-target-lore:
+    - "<gray>Stan: <white>{status}"
+    - "<gray>Świat: <white>{world}</white> na <white>{position}"
+    - "<gray>Obecnie połączony z: <white>{target}"
+    - "<yellow>Kliknij, aby połączyć w obie strony"
+  public: "publiczny"
+  private: "prywatny"
+  previous: "<yellow>Poprzednia strona"
+  next: "<yellow>Następna strona"
+  close: "<red>Zamknij"
+  back: "<yellow>Wstecz"
+  empty: "<gray>Brak portali"
+  empty-lore:
+    - "<gray>Nie masz jeszcze portalu, którego możesz używać."
+  create: "<green>Utwórz tu portal"
+  create-lore:
+    - "<gray>Portal 3x3 tam, gdzie stoisz, zwrócony w stronę twojego spojrzenia."
+    - "<yellow>Kliknij i wpisz nazwę"
+  door: "Połącz drzwi"
+  door-hint: "Najpierw spójrz na drzwi; kolejne zaznaczone drzwi zostaną z nimi połączone"
+  door-item: "<yellow>Połącz drzwi, na które patrzysz"
+  door-lore:
+    - "<gray>Kolejne drzwi zaznaczone w ciągu dziesięciu minut"
+    - "<gray>zostaną z nimi połączone"
+  create-title: "Nowy portal"
+  create-question: "Nazwa nowego portalu (litery, cyfry, - i _):"
+  create-fallback: "<gray>Utwórz portal przez /vportal create NAME [WIDTH HEIGHT]."
+  access-public: "<green>Dostęp: publiczny"
+  access-private: "<gray>Dostęp: prywatny"
+  access-lore:
+    - "<gray>Z publicznych portali może korzystać każdy"
+    - "<gray>z uprawnieniem; przedmioty i moby też podróżują."
+    - "<yellow>Kliknij, aby przełączyć"
+  link: "<aqua>Połącz"
+  link-lore:
+    - "<gray>Obecnie połączony z: <white>{target}"
+    - "<yellow>Kliknij, aby wybrać drugi portal"
+  unlink: "<gold>Rozłącz"
+  unlink-lore:
+    - "<gray>Odłącza od <white>{target}</white>."
+    - "<gray>Oba portale zostają."
+  warmup: "<yellow>Opóźnienie: {ticks} ticków ({seconds} s)"
+  warmup-lore:
+    - "<gray>LPM +10, PPM -10"
+    - "<gray>Shift: +50 / -50 (od 0 do 200 ticków)"
+  delete: "<red>Usuń portal"
+  delete-lore:
+    - "<gray>Usuwa portal i jego połączenia."
+    - "<red>Shift + kliknięcie, aby przejrzeć usunięcie"
+  delete-hint: "<red>Shift + kliknięcie, aby przejrzeć usuwanie {name}."
+  locate: "<aqua>Pokaż, gdzie"
+  locate-lore:
+    - "<gray>Zaznacza obrys portalu i mówi,"
+    - "<gray>jak daleko jest."
+  locate-near: "<aqua>{name}</aqua> <gray>jest na <white>{position}</white>, {distance} bloków stąd. Szukaj obrysu."
+  locate-far: "<aqua>{name}</aqua> <gray>jest w świecie <white>{world}</white> na <white>{position}</white>."
+trust-menu:
+  entry: "<aqua>Dostęp do portali dla {player}"
+  entry-lore:
+    - "<gray>{player} może używać {count} z twoich {total} portali."
+    - "<yellow>Kliknij, aby wybrać"
+  title: "Dostęp do portali: {player}"
+  trusted: "<green>{name}"
+  trusted-lore:
+    - "<gray>{player} może używać tego portalu ({access})."
+    - "<yellow>Kliknij, aby cofnąć dostęp"
+  not-trusted: "<gray>{name}"
+  not-trusted-lore:
+    - "<gray>{player} nie może go używać, dopóki jest prywatny ({access})."
+    - "<yellow>Kliknij, aby dać dostęp"
+
+# /vportal przez Vystorm Core: opis, pomoc i uzupełnianie Tab dla każdego gracza. "aliases" w commands.vportal to
+# dodatkowe komendy główne (dla całego serwera, admin wybiera języki: konfiguracja Core commands.localized-aliases); "name"
+# i "aliases" podkomendy są akceptowane w każdym języku, angielski zawsze działa.
+commands:
+  vportal:
+    description: "Otwórz Portale przez /vportal lub /vportals. Użyj /vportal list, aby zobaczyć listę na czacie."
+    aliases: []
+    values:
+      public: "publiczny"
+      private: "prywatny"
+    sub:
+      extras:
+        name: extras
+        aliases: []
+        description: "Więcej celów i komend wejścia portalu (konsola, admini)"
+        args:
+          name: "PORTAL"
+          change: "CHANGE"
+      list:
+        name: list
+        aliases: []
+        description: "Portale, których możesz używać, i ich cele"
+      trip:
+        name: trip
+        aliases: []
+        description: "Zapisz, obejrzyj i przejdź trasę przez wiele portali"
+        args:
+          action: "ACTION"
+      nearby:
+        name: nearby
+        aliases: []
+        description: "Znajdź najbliższe dostępne portale w swoim świecie"
+      menu:
+        name: menu
+        aliases: []
+        description: "Otwórz menu portali"
+      info:
+        name: info
+        aliases: []
+        description: "Pozycja, rozmiar, dostęp, opóźnienie, cel i właściciel portalu"
+        args:
+          name: PORTAL
+      create:
+        name: create
+        aliases: []
+        description: "Utwórz portal tam, gdzie stoisz, zwrócony do ciebie (2–8 bloków, domyślnie 3x3)"
+        args:
+          name: NAME
+          width: WIDTH
+          height: HEIGHT
+      link:
+        name: link
+        aliases: []
+        description: "Połącz dwa swoje portale w obie strony"
+        args:
+          name: PORTAL
+          target: TARGET
+      unlink:
+        name: unlink
+        aliases: []
+        description: "Usuń połączenie portalu"
+        args:
+          name: PORTAL
+      delete:
+        name: delete
+        aliases: []
+        description: "Usuń portal"
+        args:
+          name: PORTAL
+      access:
+        name: access
+        aliases: []
+        description: "Otwórz portal dla wszystkich albo tylko dla siebie i zaufanych graczy"
+        args:
+          name: PORTAL
+      warmup:
+        name: warmup
+        aliases: []
+        description: "Ticki, jakie gracz czeka w portalu przed podróżą"
+        args:
+          name: PORTAL
+          ticks: TICKS
+      trust:
+        name: trust
+        aliases: []
+        description: "Pozwól graczowi używać prywatnego portalu; bez gracza: pokaż listę"
+        args:
+          name: PORTAL
+          player: PLAYER
+      untrust:
+        name: untrust
+        aliases: []
+        description: "Cofnij graczowi dostęp do prywatnego portalu"
+        args:
+          name: PORTAL
+          player: PLAYER
+      rename:
+        name: rename
+        aliases: []
+        description: "Nadaj portalowi nową nazwę; połączenie zostaje"
+        args:
+          name: PORTAL
+          newname: NEW_NAME
+
+      pause:
+        name: pause
+        aliases: []
+        description: "Wstrzymaj portal na czas konserwacji bez usuwania połączenia"
+        args:
+          name: PORTAL
+
+      resume:
+        name: resume
+        aliases: []
+        description: "Otwórz ponownie wstrzymany portal"
+        args:
+          name: PORTAL
+
+      home:
+        name: home
+        aliases: []
+        description: "Otwórz bramę do jednego ze swoich domów"
+        args:
+          home: "HOME"
+
+      sethome:
+        name: sethome
+        aliases: []
+        description: "Ustaw dom tam, gdzie stoisz"
+        args:
+          home: "HOME"
+
+      delhome:
+        name: delhome
+        aliases: []
+        description: "Usuń dom"
+        args:
+          home: "HOME"
+
+      homes:
+        name: homes
+        aliases: []
+        description: "Otwórz menu domów i warpów (lub wypisz swoje domy)"
+
+      warp:
+        name: warp
+        aliases: []
+        description: "Otwórz bramę do warpa"
+        args:
+          warp: "WARP"
+
+      setwarp:
+        name: setwarp
+        aliases: []
+        description: "Ustaw warp tam, gdzie stoisz (admini)"
+        args:
+          warp: "WARP"
+
+      delwarp:
+        name: delwarp
+        aliases: []
+        description: "Usuń warp (admini)"
+        args:
+          warp: "WARP"
+
+      warps:
+        name: warps
+        aliases: []
+        description: "Otwórz menu domów i warpów (lub wypisz warpy)"
+
+      energy:
+        name: energy
+        aliases: []
+        description: "Pokaż swoją energię portali"
+      upgrades:
+        name: upgrades
+        aliases: []
+        description: "Ulepszenia bram: pokaż je lub kup następny poziom rozmiaru, czasu budowy lub czasu otwarcia"
+        args:
+          track: "TRACK"
+      import:
+        name: import
+        aliases: []
+        description: "Skopiuj domy i warpy z HuskHomes (admini)"
+        args:
+          source: SOURCE
+      spawn:
+        name: spawn
+        aliases: []
+        description: "Otwórz bramę na spawn"
+      setspawn:
+        name: setspawn
+        aliases: []
+        description: "Ustaw spawn tam, gdzie stoisz (admini)"
+        args:
+          point: "first"
+          action: "clear"
+      rtp:
+        name: rtp
+        aliases: []
+        description: "Otwórz bramę do losowego bezpiecznego miejsca"
+        args:
+          class: "CLASS"
+      door:
+        name: door
+        aliases: []
+        description: "Zamień drzwi, na które patrzysz, w portal; kolejne zaznaczone drzwi zostaną z nim połączone"
+        args:
+          name: NAME
+  home:
+    description: "Otwórz bramę do jednego ze swoich domów"
+    aliases: []
+    args:
+      home: "HOME"
+  sethome:
+    description: "Ustaw dom tam, gdzie stoisz"
+    aliases: []
+    args:
+      home: "HOME"
+  delhome:
+    description: "Usuń dom"
+    aliases: []
+    args:
+      home: "HOME"
+  homes:
+    description: "Otwórz menu domów i warpów (lub wypisz swoje domy)"
+    aliases: []
+  warp:
+    description: "Otwórz bramę do warpa"
+    aliases: []
+    args:
+      warp: "WARP"
+  setwarp:
+    description: "Ustaw warp tam, gdzie stoisz (admini)"
+    aliases: []
+    args:
+      warp: "WARP"
+  delwarp:
+    description: "Usuń warp (admini)"
+    aliases: []
+    args:
+      warp: "WARP"
+  warps:
+    description: "Otwórz menu domów i warpów (lub wypisz warpy)"
+    aliases: []
+  spawn:
+    description: "Otwórz bramę na spawn"
+    aliases: []
+  setspawn:
+    description: "Ustaw spawn tam, gdzie stoisz (admini)"
+    aliases: []
+    args:
+      point: "first"
+      action: "clear"
+  rtp:
+    description: "Otwórz bramę do losowego bezpiecznego miejsca"
+    aliases: []
+    args:
+      class: "CLASS"
+style:
+  title: "Styl: {name}"
+  particle: "Cząsteczki ramy: {value}"
+  sound: "Dźwięk otoczenia: {value}"
+  arrival: "Efekt przybycia: {value}"
+  cycle-lore: "LPM: następny · PPM: poprzedni"
+  preview: "Podgląd"
+  preview-lore: "Pokazuje styl tylko tobie"
+  preview-far: "Stań w świecie portalu, aby go obejrzeć."
+  save-failed: "Nie udało się zapisać stylu."
+  choice:
+    none: "Brak"
+    end_rod: "Białe iskry"
+    portal: "Mgła portalu"
+    enchant: "Runy"
+    soul_fire_flame: "Płomienie dusz"
+    glow: "Blask"
+    cherry_leaves: "Płatki wiśni"
+    snowflake: "Płatki śniegu"
+    flame: "Płomienie"
+    dragon_breath: "Oddech smoka"
+    happy_villager: "Zielone gwiazdy"
+    beacon: "Szum latarni"
+    amethyst: "Dźwięk ametystu"
+    conduit: "Puls przewodu"
+    bell: "Echo dzwonu"
+    flash: "Błysk"
+    swirl: "Wir"
+    sparkle: "Iskrzenie"
+
+hours:
+  menu: "Godziny otwarcia"
+  menu-lore: "{hours}"
+  title: "Godziny otwarcia: {name}"
+  always: "Zawsze otwarty"
+  no-days: "brak dni"
+  day-on: "{day}: otwarte"
+  day-off: "{day}: zamknięte"
+  day-lore: "Kliknij, aby przełączyć ten dzień"
+  open: "Otwiera się o {time}"
+  close: "Zamyka się o {time}"
+  time-lore: "Lewy +1 h · Prawy −1 h · Shift ±15 min"
+  timed: "Czasowy: {hours}"
+  always-item: "Zawsze otwarty"
+  toggle-lore: "Kliknij, aby przełączyć między zawsze otwartym a godzinami otwarcia"
+  save-failed: "<red>Nie udało się zapisać godzin otwarcia."
+  closed: "<gold>🕒 {name} jest teraz zamknięty. Otworzy się za {time}."
+  bar-open: "<green>🕒 {name} jest otwarty · zamknie się za {time}"
+  bar-closed: "<gold>🕒 {name} jest zamknięty · otworzy się za {time}"
+  bar-paused: "{name} jest wstrzymany."
+  bar-always: "<green>🕒 {name} jest otwarty"
+  bar-never: "<gray>🕒 {name} nie ma dni otwarcia"
+  day:
+    "1": "Pon"
+    "2": "Wt"
+    "3": "Śr"
+    "4": "Czw"
+    "5": "Pt"
+    "6": "Sob"
+    "7": "Niedz"
+
+panel:
+  page: "Strona {page} z {pages}"
+  nearby: "W pobliżu"
+  nearby-desc: "Wypisuje najbliższe portale, których możesz używać w tym świecie, wraz z odległością"
+  create: "Nowy portal"
+  create-desc: "Portal 3x3 tam, gdzie stoisz, zwrócony w stronę spojrzenia; nazwę wpiszesz zaraz potem"
+  tab-edit: "Zarządzaj"
+  tab-hours: "Godziny"
+  hours-open: "Otwiera"
+  hours-close: "Zamyka"
+  setting:
+    title: "Ustawienia"
+    public: "Dostęp publiczny"
+    public-desc: "Może go używać każdy z uprawnieniem; przedmioty i moby też podróżują"
+    paused: "Wstrzymany"
+    paused-desc: "Wstrzymuje podróże i podglądy w obie strony; połączenia i listy dostępu zostają"
+    warmup: "Opóźnienie w tickach"
+    warmup-desc: "Czas w portalu przed podróżą; 20 ticków to 1 sekunda (od 0 do 200)"
+    style: "Styl"
+    particle: "Cząsteczki ramy"
+    particle-desc: "Cząsteczki wzdłuż ramy tego portalu"
+    sound: "Dźwięk otoczenia"
+    sound-desc: "Dźwięk słyszany przez graczy w pobliżu tego portalu"
+    arrival: "Efekt przybycia"
+    arrival-desc: "Efekt, gdy ktoś przybywa przez ten portal"
+    always-desc: "Wyłączone: portal otwiera się tylko w dni i godziny podane poniżej"
+    day-desc: "Portal otwiera się w ten dzień"
+    day-1: "Poniedziałek"
+    day-2: "Wtorek"
+    day-3: "Środa"
+    day-4: "Czwartek"
+    day-5: "Piątek"
+    day-6: "Sobota"
+    day-7: "Niedziela"
+  details: "Szczegóły"
+  world: "Świat"
+  position: "Pozycja"
+  size: "Rozmiar"
+  owner: "Właściciel"
+  access: "Dostęp"
+  delete-confirm: "Usunąć {name} wraz z jego połączeniami?"
+  link-confirm: "Połączyć {name} z {target}? Istniejące połączenia zostaną zastąpione."
+  unlink-confirm: "Usunąć połączenie portalu {name}? Oba portale zostaną."
+  minutes: "Minuty po północy (0–1439)."
+  trust-help: "Pozwól graczowi {player} używać tego portalu, gdy jest prywatny. Dostęp publiczny pozostaje bez zmian."
+  trust-title: "Dostęp do portalu"
+  change-failed: "Nie udało się zastosować zmiany. Zobacz wiadomość na czacie."
+gate:
+  unsafe-save: "Stań na bezpiecznej podłodze z wolną przestrzenią nad głową i spróbuj ponownie."
+  entity-used: "{0} użył tej bramy. Jej energia ({1}) nie zostanie zwrócona."
+  one-way: "Brama jednokierunkowa. Przy celu nie ma bramy powrotnej."
+  no-recharge: "Ta brama wymaga {0} energii. Masz {1}. Ładowanie jest wyłączone."
+  opened-private: "Warp {0} jest otwarty dla ciebie przez {1} s."
+  disabled: "<red>Bramy podróży są wyłączone."
+  import-started: "<gray>Wczytywanie domów i warpów z HuskHomes …"
+  import-failed: "<red>Import z HuskHomes nie powiódł się: {0}"
+  import-done: "<green>Import z HuskHomes: dodano {0} domów i {1} warpów. <gray>Już istniały: {2}, świat niezaładowany: {3}."
+  no-homes: "<gray>Nie masz jeszcze domów. Ustaw jeden przez /sethome [NAME]."
+  unknown-home: "<red>Brak domu o nazwie {0}. <gray>Zobacz /homes."
+  invalid-name: "<red>Użyj 1–32 małych liter, cyfr, podkreślników lub myślników."
+  home-limit: "<red>Możesz mieć najwyżej {0} domów. Usuń jeden przez /delhome NAME."
+  home-set: "<green>Dom {0} ustawiony tutaj."
+  home-deleted: "<yellow>Dom {0} usunięty."
+  homes: "<gray>Twoje domy ({1}/{2}): <white>{0}"
+  unknown-warp: "<red>Brak warpa o nazwie {0}. <gray>Zobacz /warps."
+  warp-set: "<green>Warp {0} ustawiony tutaj."
+  warp-deleted: "<yellow>Warp {0} usunięty."
+  no-warps: "<gray>Nie ma jeszcze warpów."
+  warps: "<gray>Warpy: <white>{0}"
+  energy-off: "<gray>Energia portali jest wyłączona na tym serwerze."
+  energy: "<light_purple>Energia portali: <white>{0}/{1}</white> <gray>(pełna za {2})"
+  energy-title: "Energia portali"
+  energy-used: "<light_purple>Energia portali -{0}: <white>{1}/{2}"
+  no-energy: "<red>Za mało energii portali: ta brama wymaga {0}, masz {1}. <gray>Gotowe za {2}."
+  refunded: "<gray>Brama nie została użyta: zwrócono {0} energii portali."
+  vehicle: "<red>Najpierw wysiądź z pojazdu."
+  cooldown: "<red>Poczekaj {0} s, zanim otworzysz kolejną bramę."
+  no-room: "<red>Brak miejsca na bramę: stań przed ścianą lub wolnym miejscem o szerokości 1 bloku i wysokości 2, albo spójrz na wolną podłogę."
+  opened-home: "<light_purple>Brama domu ({0}) jest otwarta przez {1} s. Wejdź!"
+  opened-warp: "<light_purple>Brama do warpa {0} jest otwarta przez {1} s. Wejdź – inni mogą podążyć."
+  closing: "<light_purple>Brama zamknie się za {0} s"
+  forming: "<light_purple>Brama ({0}) się tworzy: {1} s."
+  forming-bar: "<light_purple>Brama powstanie za {0} s"
+  opened-spawn: "<light_purple>Brama na spawn jest otwarta przez {1} s. Wejdź!"
+  opened-random: "<light_purple>Brama do losowego miejsca ({0}) jest otwarta przez {1} s. Wejdź na nią!"
+  spawn-set: "<green>Spawn serwera jest teraz tutaj ({0})."
+  spawn-set-world: "<green>Spawn świata {0} jest teraz tutaj."
+  first-spawn-set: "<green>Nowi gracze zaczynają teraz tutaj ({0}). <gray>Używane, gdy spawn.on-first-join jest włączone."
+  first-spawn-set-world: "<green>Nowi gracze w świecie {0} zaczynają teraz tutaj. <gray>Używane, gdy spawn.on-first-join jest włączone."
+  first-spawn-cleared: "<yellow>Usunięto spawn pierwszego wejścia: nowi gracze trafiają na spawn."
+  first-spawn-none: "<gray>Nie ustawiono spawnu pierwszego wejścia."
+  moved: "<yellow>Twoje zapisane miejsce było zablokowane; pojawiasz się {0} blok(i) wyżej."
+  setspawn-usage: "<gray>Użycie: /setspawn | /setspawn first | /setspawn first clear"
+  default-home: "<green>/home przenosi cię teraz do domu {0}."
+effects-particles-on: "<green>Cząsteczki portali znów są ci pokazywane."
+effects-particles-off: "<yellow>Cząsteczki portali są dla ciebie ukryte."
+effects-sound-on: "<green>Znów słyszysz dźwięki portali."
+effects-sound-off: "<yellow>Dźwięki portali są dla ciebie wyciszone."
+feature-off: "<red>Ta funkcja jest wyłączona na tym serwerze."
+feature-needs: "<red>Wymaga to „{0}” ({1}), co jest wyłączone na tym serwerze."
+feature-names:
+  random-teleport: "Losowa teleportacja"
+  random-teleport-short-commands: "Krótka komenda /rtp"
+  random-teleport-take-others-along: "Inni podążają przez losowe bramy"
+  random-teleport-return: "Brama powrotna z losowych miejsc"
+  random-teleport-preview-marker: "Znacznik lądowania w makiecie"
+  more-destinations: "Więcej celów"
+  entry-commands: "Komendy wejścia"
+  entity-travel-riders: "Podróż jeźdźców"
+  native-instant-travel: "Pomiń natywne opóźnienie Netheru"
+  entity-travel-tnt-and-falling-blocks: "Pozwól TNT i spadającym blokom przechodzić przez publiczne portale"
+  entity-travel-private-hunters: "Pozwól ścigającym mobom przechodzić przez prywatne trasy"
+  travel-gates-bring-from-home: "Sprowadzaj lokalne istoty z domu"
+  opening-hours-continuous-countdown: "Pokazuj godziny otwarcia na bieżąco"
+  manual-portals: "Własne portale"
+  trips: "Podróże z wieloma przystankami"
+  designer: "Projektant portali"
+  maintenance: "Tryb konserwacji"
+  travel-gates-homes: "Bramy domu"
+  travel-gates-warps: "Bramy warpów"
+  import: "Import z HuskHomes"
+  use-world-links: "Połączenia światów"
+  tutorial: "Samouczek"
+  end-portals: "Podglądy portali do Endu"
+  nether-portals: "Podglądy netherowych portali"
+  entity-travel: "Podróże istot i przedmiotów"
+  menu: "Menu portali"
+  trust: "Zaufani gracze"
+  opening-hours: "Godziny otwarcia"
+  travel-gates: "Bramy podróży"
+  travel-gates-energy: "Energia portali"
+  instant-travel: "Natychmiastowa podróż"
+  end-portals-gateways: "Podglądy bram Endu"
+  end-portals-return-view: "Podgląd powrotny z Endu"
+  entity-travel-objects: "Podróż przedmiotów i obiektów"
+  entity-travel-projectiles: "Podróż pocisków"
+  entity-travel-mobs: "Podróż mobów"
+  entity-travel-vehicles: "Podróż pojazdów"
+  trust-player-menu: "Dostęp do portali w menu gracza"
+  travel-gates-short-commands: "Krótkie komendy /home i /warp"
+  travel-gates-warps-take-others-along: "Zabieranie innych przez warpy"
+  nether-portals-prepare-counterpart: "Przygotuj odpowiednik w Netherze"
+  nether-portals-match-size: "Dopasuj rozmiar netherowego portalu"
+  end-portals-prepare-arrival-platform: "Przygotuj platformę przybycia w Endzie"
+  end-portals-generate-destination-chunks: "Generuj chunki celu w Endzie"
+  travel-gates-warps-permission-per-warp: "Uprawnienie dla każdego warpa"
+  rankings: "Rankingi"
+  spawn: "Spawn"
+  flat-portals: "Płaskie portale"
+  doors: "Portale drzwiowe"
+  spawn-short-commands: "Krótkie komendy /spawn i /setspawn"
+  spawn-use-gate: "Spawn przez bramę"
+  spawn-energy: "Brama spawnu kosztuje energię"
+  spawn-take-others-along: "Brama spawnu zabiera innych"
+  spawn-on-first-join: "Spawn przy pierwszym wejściu"
+  spawn-on-join: "Spawn przy każdym wejściu"
+  spawn-on-respawn: "Spawn po odrodzeniu"
+  doors-view: "Podgląd przez połączone drzwi"
+  travel-gates-upgrades: "Ulepszenia bram"
+  travel-gates-return: "Powrót przez bramy"
+  travel-gates-floor-gates: "Bramy w podłodze"
+  travel-gates-entities: "Moby i przedmioty przechodzą przez bramy"
+features:
+  random-teleport: "/rtp: brama w podłodze do losowego bezpiecznego miejsca, z jego makietą"
+  random-teleport-short-commands: "Krótka komenda /rtp; wymaga restartu"
+  random-teleport-take-others-along: "Inni z /rtp mogą podążyć przez tę samą bramę"
+  random-teleport-return: "Przy celu stoi brama powrotna, dopóki brama jest otwarta"
+  random-teleport-preview-marker: "Czerwony słupek oznacza miejsce lądowania w makiecie"
+  more-destinations: "Portal może mieć obok połączenia więcej celów, wybieranych losowo lub po kolei"
+  entry-commands: "Komendy uruchamiane, gdy ktoś przejdzie przez portal (ustawiane przez adminów)"
+  entity-travel-riders: "Łódź, wagonik, koń lub świnia, na której jedzie gracz, przechodzi razem ze wszystkimi na niej"
+  native-instant-travel: "Pomiń natywne opóźnienie Netheru"
+  entity-travel-tnt-and-falling-blocks: "Pozwól TNT i spadającym blokom przechodzić przez publiczne portale"
+  entity-travel-private-hunters: "Pozwól ścigającym mobom przechodzić przez prywatne trasy"
+  travel-gates-bring-from-home: "Sprowadzaj lokalne istoty z domu"
+  opening-hours-continuous-countdown: "Pokazuj godziny otwarcia na bieżąco"
+  manual-portals: "Własne portale: podglądy, podróże i komendy portali /vportal"
+  trips: "Podróże z wieloma przystankami przez kilka portali"
+  designer: "Projektant portali: cząsteczki, dźwięk i efekt przybycia"
+  maintenance: "Tryb konserwacji dla każdego portalu (wstrzymanie i wznowienie)"
+  travel-gates-homes: "Bramy domu: /home, /sethome, /delhome, /homes"
+  travel-gates-warps: "Bramy warpów: /warp, /warps, /setwarp, /delwarp"
+  import: "Importuj domy i warpy z HuskHomes"
+  use-world-links: "Używaj połączeń światów wtyczek multiworld dla natywnych portali"
+  tutorial: "Samouczek w głównym menu Core; wymaga restartu"
+  end-portals: "Portale Endu pokazują miejsce przybycia"
+  nether-portals: "Portale Netheru pokazują drugą stronę"
+  entity-travel: "Przedmioty, moby i pojazdy przechodzą przez publiczne portale"
+  menu: "Menu portali (/vportal menu i główne menu Core)"
+  trust: "Zaufani gracze dla prywatnych portali"
+  opening-hours: "Godziny otwarcia dla każdego portalu"
+  travel-gates: "Bramy podróży dla domów i warpów"
+  travel-gates-energy: "Energia portali, którą kosztują bramy"
+  instant-travel: "Natychmiastowa podróż bez oczekiwania w Netherze"
+  end-portals-gateways: "Bramy Endu pokazują okno na swoje wyjście"
+  end-portals-return-view: "Widok powrotny z Endu"
+  entity-travel-objects: "Przedmioty, XP, TNT i spadające bloki podróżują"
+  entity-travel-projectiles: "Strzały, śnieżki i perły kresu podróżują"
+  entity-travel-mobs: "Moby podróżują przez portale"
+  entity-travel-vehicles: "Puste wagoniki i łodzie podróżują"
+  trust-player-menu: "Dostęp do portali w menu gracza Core"
+  travel-gates-short-commands: "Krótkie komendy /home i /warp; wymaga restartu"
+  travel-gates-warps-take-others-along: "Bramy warpów zabierają innych graczy"
+  nether-portals-prepare-counterpart: "Przygotuj odpowiednik netherowego portalu"
+  nether-portals-match-size: "Przygotuj odpowiednik w Netherze o tym samym rozmiarze i orientacji otworu"
+  end-portals-prepare-arrival-platform: "Przygotuj platformę przybycia w Endzie"
+  end-portals-generate-destination-chunks: "Generuj chunki celu portali Endu"
+  travel-gates-warps-permission-per-warp: "Każdy warp wymaga własnego uprawnienia"
+  rankings: "Rankingi podróży portalami i zbudowanych portali dla Vystorm Boards (Core 0.67.0 lub nowszy)"
+  spawn: "/spawn i /setspawn: brama na spawn serwera"
+  flat-portals: "Portale leżące w podłodze lub suficie, także zapalane z płaskiej ramy z obsydianu"
+  doors: "Dwoje prawdziwych drzwi połączonych w parę portali"
+  spawn-short-commands: "Krótkie komendy /spawn i /setspawn; wymaga restartu"
+  spawn-use-gate: "/spawn otwiera bramę; wyłączone: podróż od razu"
+  spawn-energy: "Brama spawnu kosztuje energię portali jak warp"
+  spawn-take-others-along: "Brama spawnu zabiera innych graczy"
+  spawn-on-first-join: "Nowi gracze zaczynają na spawnie"
+  spawn-on-join: "Każdy gracz trafia na spawn po wejściu"
+  spawn-on-respawn: "Gracze bez łóżka lub kotwicy odradzają się na spawnie"
+  doors-view: "Otwarte połączone drzwi pokazują drugą stronę"
+  travel-gates-upgrades: "Gracze ulepszają swoje bramy za poziomy doświadczenia: rozmiar, czas tworzenia, czas otwarcia"
+  travel-gates-return: "Brama ma drugą bramę przy celu, przez którą można wrócić"
+  travel-gates-floor-gates: "Spojrzenie w dół otwiera bramę w podłodze przed tobą"
+  travel-gates-entities: "Moby, zwierzęta i przedmioty przechodzą przez otwarte bramy; polujące moby podążają"
+upgrade:
+  track-size: "Rozmiar bramy"
+  track-build-time: "Czas tworzenia"
+  track-open-time: "Czas otwarcia"
+  bought: "<green>Ulepszono {0}: teraz {1}. <gray>({2} poziomów)"
+  maxed: "<gray>{0} jest na najwyższym poziomie."
+  too-few: "<red>{0}: następny poziom kosztuje {1} poziomów doświadczenia, a masz {2}."
+  unknown: "<red>Brak ulepszenia o nazwie {0}. <gray>Użyj size, build-time lub open-time."
+  line: "<gray>{0}: <white>{1}</white> → <white>{2}</white> <gray>({3} poziomów, /vportal upgrades)"
+  line-max: "<gray>{0}: <white>{1}</white> (najwyższy poziom)"
+placeholder:
+  energy: "Energia portali gracza; pusta, gdy energia jest wyłączona"
+  energy_max: "Najwyższa energia portali"
+  energy_percent: "Energia portali w procentach"
+  energy_full_in: "Czas do pełnej energii; pusty, gdy pełna"
+  energy_enabled: "true lub false: energia portali jest włączona"
+  homes_count: "Domy gracza; puste, gdy bramy domu są wyłączone"
+  homes_max: "Liczba domów, które gracz może mieć"
+  warps_count: "Warpy na serwerze; puste, gdy bramy warpów są wyłączone"
+  portals_owned: "Własne portale gracza; puste, gdy ręczne portale są wyłączone"
+  portals_total: "Wszystkie ręczne portale"
+  portal_open: "true lub false: wskazany portal jest teraz otwarty"
+rankings:
+  travels:
+    label: "Podróże portalami"
+    description: "Podróże przez portale i bramy podróży"
+  built:
+    label: "Zbudowane portale"
+    description: "Portale należące do gracza"
+travel:
+  tab-random: "Losowo"
+  random-button: "{name}: {min}–{max} bloków"
+  random-hint: "Otwiera bramę w podłodze do losowego bezpiecznego miejsca"
+  entry: "Domy i warpy"
+  entry-desc: "Twoje domy i warpy: otwórz bramę, ustaw lub usuń"
+  title: "Domy i warpy"
+  homes: "Domy ({count}/{max})"
+  warps: "Warpy ({count})"
+  set-home: "Ustaw dom tutaj"
+  set-home-hint: "Wpisz nazwę; dom to miejsce, w którym teraz stoisz"
+  set-warp: "Ustaw warp tutaj"
+  set-warp-hint: "Wpisz nazwę; warp to miejsce, w którym teraz stoisz"
+  name-hint: "nazwa"
+  no-homes: "Brak domów"
+  no-warps: "Brak warpów"
+  home-hint: "Otwórz bramę do tego domu"
+  warp-hint: "Otwórz bramę do tego warpa"
+  delete: "Usuń {name}"
+  delete-home-title: "Usunąć dom?"
+  delete-home-text: "Dom {name} zostanie usunięty."
+  delete-warp-title: "Usunąć warp?"
+  delete-warp-text: "Warp {name} zostanie usunięty dla wszystkich."
+  portals: "Portale"
+  close: "Zamknij"
+  prompt-home-title: "Nowy dom"
+  prompt-home: "Nazwa domu (litery, cyfry, - i _):"
+  prompt-warp-title: "Nowy warp"
+  prompt-warp: "Nazwa warpa (litery, cyfry, - i _):"
+  prompt-failed: "<gray>Wpisz nazwę przez {command}."
+  chest-title: "Domy i warpy ({page}/{pages})"
+  home-item: "<green>Dom {name}"
+  warp-item: "<aqua>Warp {name}"
+  travel-lore:
+    - "<yellow>LPM: otwórz bramę"
+  travel-delete-lore:
+    - "<yellow>LPM: otwórz bramę"
+    - "<gray>Dwukrotny PPM: usuń"
+  delete-only-lore:
+    - "<gray>Nie możesz używać tego warpa"
+    - "<gray>Dwukrotny PPM: usuń"
+  armed-lore:
+    - "<red>Kliknij PPM ponownie, aby usunąć {name}"
+    - "<gray>Każde inne kliknięcie go zachowuje"
+  empty: "<gray>Brak domów i warpów"
+  set-home-item: "<green>Ustaw dom tutaj"
+  set-home-lore:
+    - "<gray>Twoje domy: {count}/{max}"
+    - "<yellow>Kliknij i wpisz nazwę"
+  set-warp-item: "<aqua>Ustaw warp tutaj"
+  set-warp-lore:
+    - "<gray>Dla wszystkich, którzy mogą używać warpów"
+    - "<yellow>Kliknij i wpisz nazwę"
+  portals-item: "<yellow>Portale"
+  spawn-section: "Spawn"
+  spawn: "Spawn"
+  spawn-hint: "Otwórz bramę na spawn"
+  set-spawn: "Ustaw spawn"
+  set-spawn-title: "Ustawić spawn?"
+  set-spawn-text: "Spawn będzie tam, gdzie teraz stoisz."
+  spawn-item: "<gold>Spawn"
+  spawn-lore:
+    - "<yellow>Kliknij: otwórz bramę na spawn"
+  set-spawn-item: "<gold>Ustaw spawn tutaj"
+  set-spawn-lore:
+    - "<gray>Dla wszystkich na tym serwerze"
+    - "<yellow>Kliknij: spawn jest tam, gdzie stoisz"
+  set-first: "Pierwszy spawn"
+  set-first-hint: "Nowi gracze zaczynają dokładnie tam, gdzie stoisz"
+  upgrades: "Ulepszenia bram (twoje poziomy: {levels})"
+  upgrade-size: "Rozmiar bramy: {now} → {next} ({cost} poziomów)"
+  upgrade-size-max: "Rozmiar bramy: {now} (najwyższy poziom)"
+  upgrade-size-hint: "Większa brama: miejsce dla zwierząt i kilku osób naraz"
+  upgrade-size-lore:
+    - "<gray>Większa brama: miejsce dla zwierząt i kilku osób naraz"
+    - "<yellow>Kliknij: kup następny poziom"
+  upgrade-build-time: "Czas tworzenia: {now} s → {next} s ({cost} poziomów)"
+  upgrade-build-time-max: "Czas tworzenia: {now} s (najwyższy poziom)"
+  upgrade-build-time-hint: "Brama tworzy się szybciej"
+  upgrade-build-time-lore:
+    - "<gray>Brama tworzy się szybciej"
+    - "<yellow>Kliknij: kup następny poziom"
+  upgrade-open-time: "Czas otwarcia: {now} s → {next} s ({cost} poziomów)"
+  upgrade-open-time-max: "Czas otwarcia: {now} s (najwyższy poziom)"
+  upgrade-open-time-hint: "Brama zostaje otwarta dłużej"
+  upgrade-open-time-lore:
+    - "<gray>Brama zostaje otwarta dłużej"
+    - "<yellow>Kliknij: kup następny poziom"
+  upgrade-title: "Kupić to ulepszenie?"
+  upgrade-text: "Kosztuje {cost} poziomów doświadczenia."
+  upgrades-item: "<green>Ulepszenia bram"
+  upgrades-lore:
+    - "<gray>Twoje poziomy: {levels}"
+    - "<yellow>Kliknij: rozmiar, czas tworzenia, czas otwarcia"
+  upgrades-title: "Ulepszenia bram"
+  tab-homes: "Domy {count}/{max}"
+  tab-warps: "Warpy {count}"
+  tab-upgrades: "Ulepszenia"
+  your-levels: "Twoje poziomy: {levels}"
+  go-spawn: "Idź na spawn"
+  new-home: "Nowy dom"
+  new-warp: "Nowy warp"
+  upgrades-levels: "<green>Twoje poziomy doświadczenia: {levels}"
+  upgrades-back: "<yellow>Wstecz"
+  set-first-title: "Ustawić spawn pierwszego wejścia?"
+  set-first-text: "Nowi gracze zaczną tam, gdzie teraz stoisz."
+  clear-first: "Wyczyść pierwszy"
+  clear-first-title: "Wyczyścić spawn pierwszego wejścia?"
+  clear-first-text: "Nowi gracze znów zaczną na spawnie."
+  first-item: "<green>Spawn pierwszego wejścia"
+  first-lore:
+    - "<gray>Tu zaczynają nowi gracze"
+    - "<yellow>LPM: ustaw tutaj"
+  first-lore-set:
+    - "<gray>Ustawiono: nowi gracze zaczynają tam"
+    - "<yellow>LPM: ustaw tutaj"
+    - "<gray>PPM: wyczyść"
+  menu-item: "<green>Domy i warpy"
+  menu-item-lore:
+    - "<gray>Otwórz bramę do domu lub warpa"
+
+qol:
+  delete-trip: "Usuń podróż"
+  hub: "Wróć do /vmenu"
+  trips: "Podróże"
+  rename: "Zmień nazwę portalu"
+  trusted: "Zaufani gracze"
+  add: "Dodaj gracza"
+  revoke: "Cofnij dostęp dla {name}"
+  new-trip: "Nowa podróż"
+  cancel: "Anuluj podróż"
+  start: "Rozpocznij podróż"
+  save: "Zapisz trasę"
+  stops: "Wybierz przystanki po kolei"
+  width: "Szerokość · {value}"
+  height: "Wysokość · {value}"
+  changed: "Cel się zmienił. Sprawdź go jeszcze raz."
+  homes: "Domy"
+  warps: "Warpy"
+  filter: "Filtruj po nazwie"
+extras:
+  cli-done: "<green>Zapisano dla portalu {name}."
+  cli-usage: "<yellow>/vportal extras NAZWA [dest add|remove PORTAL | mode random|rotate | cmd add console|player COMMAND | cmd remove NUMBER | cmd clear]"
+  destinations: "Więcej celów"
+  commands: "Komendy wejścia"
+  mode: "Wybór: {mode}"
+  mode-random: "losowo"
+  mode-rotate: "po kolei"
+  view-hint: "<gray>Prowadzi do jednego z {1} miejsc, wybieranego {0}. Podgląd pokazuje {2}."
+  needs-link: "Najpierw połącz portal: dodatkowe cele dodają się do jego połączenia"
+  add-destination: "Dodaj cel"
+  link: "Połączenie: {name} (zawsze jeden z celów)"
+  remove-destination: "Usuń {name}"
+  destinations-title: "Cele portalu {name}"
+  add-console: "Dodaj komendę konsoli"
+  add-player: "Dodaj komendę gracza"
+  add-console-question: "Komenda dla konsoli, bez ukośnika. Pola w nawiasach klamrowych: player, uuid, portal, destination, world, x, y, z"
+  add-player-question: "Komenda wykonywana przez samego gracza, z jego uprawnieniami, bez ukośnika"
+  command-empty: "<red>Pusta komenda: nic nie dodano."
+  remove-command: "Usuń: {command}"
+  commands-title: "Komendy portalu {name}"
+  commands-permission: "<red>Tylko gracze z vystormportals.commands mogą ustawiać komendy wejścia."
+rtp:
+  failed: "<red>Szukanie miejsca nie powiodło się; sprawdź log serwera."
+  searching: "<gray>Szukanie bezpiecznego miejsca ({0})…"
+  unknown-class: "<red>Nieznana odległość {0}. Wybierz: {1}"
+  cooldown: "<yellow>Poczekaj {0} s przed następną losową podróżą ({1})."
+  none-found: "<red>Nie znaleziono bezpiecznego miejsca ({0}). Spróbuj ponownie."
+  busy: "<gray>Wciąż szukam miejsca…"
+
+duration:
+  minutes: "{minutes}m {seconds}s"
+  seconds: "{seconds}s"

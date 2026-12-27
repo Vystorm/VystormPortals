@@ -1,0 +1,15 @@
+title: 'Cổng'
+pages:
+  - title: 'Xây một cổng'
+    gif: "tutorial/build.gif"
+    text: |
+      Đứng ở nơi muốn đặt cổng rồi tạo nó từ /vportal (hoặc /portal). Liên kết hai cổng của bạn và bạn sẽ thấy phía bên kia qua chúng.
+  - title: 'Truy cập và tin cậy'
+    gif: "tutorial/access.gif"
+    text: |
+      Mở cổng cho mọi người hoặc giữ riêng tư và tin cậy từng người chơi. Cổng Nether và End cũng hiển thị phía bên kia.
+      Gõ /vportal help để xem mọi lệnh.
+  - title: 'Cổng nhà và warp'
+    gif: "tutorial/gates.gif"
+    text: |
+      Đặt nhà bằng /sethome rồi mở cổng ở đó bằng /home. Một cổng cỡ cánh cửa hiện ra trên tường trước mặt bạn (hoặc ngoài trời) và hiển thị điểm đến – hãy bước vào trong 10 giây. /warp NAME mở cổng tới một warp của máy chủ để bạn bè đi theo. Khi bật năng lượng cổng, hành trình càng xa càng tốn năng lượng và năng lượng tự hồi theo thời gian (/vportal energy).

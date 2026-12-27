@@ -1,0 +1,15 @@
+title: '포탈'
+pages:
+  - title: '포탈 만들기'
+    gif: "tutorial/build.gif"
+    text: |
+      포탈을 둘 곳에 서서 /vportal (또는 /portal)로 만드세요. 내 포탈 두 개를 연결하면 반대편이 보입니다.
+  - title: '접근과 신뢰'
+    gif: "tutorial/access.gif"
+    text: |
+      포탈을 모두에게 열거나 비공개로 두고 특정 플레이어만 신뢰할 수 있습니다. 네더와 엔드 차원문도 반대편을 보여 줍니다.
+      /vportal help로 모든 명령어를 볼 수 있습니다.
+  - title: '집·워프 게이트'
+    gif: "tutorial/gates.gif"
+    text: |
+      /sethome으로 집을 설정하고 /home으로 그곳에 게이트를 엽니다. 문 크기의 포탈이 눈앞의 벽(또는 허공)에 생겨 목적지를 보여 주니 10초 안에 들어가세요. /warp NAME은 친구도 따라올 수 있는 서버 워프로 가는 게이트를 엽니다. 포탈 에너지가 켜져 있으면 먼 여행일수록 더 많이 들고 에너지는 시간이 지나면 회복됩니다 (/vportal energy).

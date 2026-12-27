@@ -1,0 +1,15 @@
+title: 'Portalen'
+pages:
+  - title: 'Bouw een portaal'
+    gif: "tutorial/build.gif"
+    text: |
+      Ga staan waar het portaal moet komen en maak het met /vportal (of /portal). Koppel twee van je portalen en je ziet er de andere kant doorheen.
+  - title: 'Toegang en vertrouwen'
+    gif: "tutorial/access.gif"
+    text: |
+      Open een portaal voor iedereen of houd het privé en vertrouw afzonderlijke spelers. Nether- en End-portalen krijgen ook een blik op de andere kant.
+      Typ /vportal help om alle commando's te zien.
+  - title: 'Thuis- en warppoorten'
+    gif: "tutorial/gates.gif"
+    text: |
+      Stel met /sethome een huis in en open er met /home een poort. Een deurgroot portaal verschijnt in de muur voor je (of in de open lucht) en toont de bestemming – loop er binnen 10 seconden in. /warp NAME opent een poort naar een serverwarp die vrienden kunnen volgen. Met portaalenergie aan kosten langere reizen meer en laadt de energie in de loop van de tijd op (/vportal energy).
